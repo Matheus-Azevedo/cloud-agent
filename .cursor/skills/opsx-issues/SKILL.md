@@ -1,11 +1,11 @@
 ---
 name: opsx-issues
 description: >-
-  Sync OpenSpec tasks.md with a GitHub Issue on the public Remote-Agent repo.
+  Sync OpenSpec tasks.md with a GitHub Issue on the public cloud-agent repo.
   Use when proposing a change, completing or revising tasks, archiving,
   or when the user asks to create, update, pull, or close the Issue checklist.
 ---
 
 Follow `.cursor/commands/opsx-issues.md` exactly.
 
-`tasks.md` is the source. The Issue on `Matheus-Azevedo/Remote-Agent` is the view. Never push app code unless the user asked. Never create an Issue for work that has no OpenSpec change.
+`tasks.md` is the source. The Issue on `Matheus-Azevedo/cloud-agent` is the view. Never push app code unless the user asked. Never create an Issue for work that has no OpenSpec change.

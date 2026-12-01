@@ -9,7 +9,7 @@ Fonte de produto: [visão](01-visao-e-escopo.md), [requisitos](02-requisitos.md)
 
 ## Repositório
 
-- Este repositório é o projeto Remote-Agent e é público, licença Apache-2.0.
+- Este repositório é o `cloud-agent` e é público, licença Apache-2.0.
 - `docs/` é o caderno de produto. Spec de comportamento fica no OpenSpec, não espalhada em comentário de código.
 - O código da app, quando existir, fica em `app/`. O processo na máquina é o repositório irmão `../workspace-agent`.
 - Nunca commitar chave, `local.properties`, keystore de assinatura, `.env` nem log com header `Authorization`.
@@ -37,9 +37,9 @@ Pasta da change: `openspec/changes/<nome>/`
 
 Ao arquivar, a spec viva vai para `openspec/specs/<capacidade>/spec.md`. A change arquivada fica como histórico.
 
-O GitHub acompanha com uma issue por change, no repositório público `Matheus-Azevedo/Remote-Agent`. A issue não substitui o cenário. O checklist da issue é o `tasks.md`.
+O GitHub acompanha com uma issue por change, no repositório público `Matheus-Azevedo/cloud-agent`. A issue não substitui o cenário. O checklist da issue é o `tasks.md`.
 
-O comando é `/opsx-issues` (`.cursor/commands/opsx-issues.md`, skill `opsx-issues`). A fonte é o `tasks.md`. A ponte fica na primeira linha: `<!-- github-issue: Matheus-Azevedo/Remote-Agent#N -->`.
+O comando é `/opsx-issues` (`.cursor/commands/opsx-issues.md`, skill `opsx-issues`). A fonte é o `tasks.md`. A ponte fica na primeira linha: `<!-- github-issue: Matheus-Azevedo/cloud-agent#N -->`.
 
 | Comando             | Efeito na issue                                          |
 | ------------------- | -------------------------------------------------------- |

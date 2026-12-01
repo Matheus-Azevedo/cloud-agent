@@ -1,7 +1,7 @@
 schema: spec-driven
 
 context: |
-  Projeto: Remote-Agent. Cliente Android não oficial da Cloud Agents API
+  Projeto: cloud-agent. Cliente Android não oficial da Cloud Agents API
   do Grok Build (https://api.cursor.com, v1, Bearer). Cada pessoa cola a
   própria chave. Plano com cloud agents é necessário para iniciar agente.
   A chave fica no Android Keystore e fora de backup, log e repositório.
@@ -42,7 +42,7 @@ context: |
     openspec/changes/<nome>/tasks.md
     openspec/changes/<nome>/code-spec.md antes de implementar
   Spec viva depois do archive: openspec/specs/<capacidade>/spec.md
-  Issue no GitHub: uma por change, em Matheus-Azevedo/Remote-Agent. Checklist = tasks.md.
+  Issue no GitHub: uma por change, em Matheus-Azevedo/cloud-agent. Checklist = tasks.md.
   Comando: /opsx-issues (.cursor/commands/opsx-issues.md).
   /opsx-propose, /opsx-apply, /opsx-update e /opsx-archive chamam esse comando.
   Fluxo completo: /opsx-fluxo. Review: /opsx-review. Code spec: /opsx-code-spec.
