@@ -61,7 +61,7 @@ Quando a construção mudar o que estava escrito:
 1. Acrescentar em `openspec/changes/<nome>/alteracoes.md` a data, o que mudou e por quê.
 2. Atualizar `proposal.md`, `design.md`, `specs/` ou `tasks.md` para o código e a spec ficarem iguais.
 3. Se a decisão do caderno mudou, atualizar o arquivo em `docs/` e, se for stack ou canal, um ADR.
-4. Comentar na issue `Matheus-Azevedo/Remote-Agent` o mesmo texto. O comentário não substitui o corpo. O corpo continua sendo o `tasks.md`, via `/opsx-issues`.
+4. Comentar na issue `Matheus-Azevedo/cloud-agent` o mesmo texto. O comentário não substitui o corpo. O corpo continua sendo o `tasks.md`, via `/opsx-issues`.
 5. Commitar só `docs/` e `openspec/` e fazer push. Não incluir `app/` nesse commit.
 
 Sem `alteracoes.md` e sem o comentário, a review marca ❌ e o fluxo não chega no `testar`.

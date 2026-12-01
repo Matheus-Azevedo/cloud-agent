@@ -9,11 +9,11 @@ Manter duas vistas da mesma checklist: `tasks.md` no git e uma Issue no reposit�
 
 **Não implementa código.** Não cria Issue em outro repositório. Sem push.
 
-|           |                                                                                       |
-| --------- | ------------------------------------------------------------------------------------- |
-| Repo      | `Matheus-Azevedo/Remote-Agent`                                                        |
-| Uma Issue | por change OpenSpec                                                                   |
-| Ponte     | primeira linha de `tasks.md`: `<!-- github-issue: Matheus-Azevedo/Remote-Agent#N -->` |
+|           |                                                                                      |
+| --------- | ------------------------------------------------------------------------------------ |
+| Repo      | `Matheus-Azevedo/cloud-agent`                                                        |
+| Uma Issue | por change OpenSpec                                                                  |
+| Ponte     | primeira linha de `tasks.md`: `<!-- github-issue: Matheus-Azevedo/cloud-agent#N -->` |
 
 **Invocação:** `/opsx-issues` · `/opsx-issues <nome>` · `/opsx-issues pull <nome>`
 
@@ -42,8 +42,8 @@ Inferir do argumento ou do contexto. Se ambíguo: `openspec list --json` e pergu
 
 ### 2. Achar a Issue
 
-1. Comentário `<!-- github-issue: Matheus-Azevedo/Remote-Agent#N -->` no `tasks.md`
-2. Senão: `gh -R Matheus-Azevedo/Remote-Agent issue list --state all --search "<name> in:title"`
+1. Comentário `<!-- github-issue: Matheus-Azevedo/cloud-agent#N -->` no `tasks.md`
+2. Senão: `gh -R Matheus-Azevedo/cloud-agent issue list --state all --search "<name> in:title"`
 3. Nada encontrado + `sync` → criar
 4. Nada encontrado + `pull`/`close` → abortar com o que falta
 
@@ -53,7 +53,7 @@ Se a issue já existe, não mudar o título. Os títulos `01 — fundacao`, `02 
 
 Se for criar, o título é `NN — <slug> — <resumo>`, com o slug da change no meio, para a busca por nome continuar achando a issue.
 
-Label da change em execução: `openspec`. Criar se faltar: `gh -R Matheus-Azevedo/Remote-Agent label create openspec --force`. Só neste repositório. Não remover a label `planejada` enquanto a spec não existir. Quando o `tasks.md` passar a ser o corpo, trocar `planejada` por `openspec`.
+Label da change em execução: `openspec`. Criar se faltar: `gh -R Matheus-Azevedo/cloud-agent label create openspec --force`. Só neste repositório. Não remover a label `planejada` enquanto a spec não existir. Quando o `tasks.md` passar a ser o corpo, trocar `planejada` por `openspec`.
 
 Comentário na issue não entra no corpo. O corpo é só o `tasks.md`. Anotação de mudança durante a construção é comentário, feito pelo `/opsx-fluxo`.
 
@@ -67,7 +67,7 @@ Change: `<name>`
 <conteúdo de tasks.md sem a linha <!-- github-issue: ... -->>
 ```
 
-`gh -R Matheus-Azevedo/Remote-Agent issue create` ou `issue edit N --body`. Depois de criar, gravar a ponte no topo de `tasks.md` se ainda não existir.
+`gh -R Matheus-Azevedo/cloud-agent issue create` ou `issue edit N --body`. Depois de criar, gravar a ponte no topo de `tasks.md` se ainda não existir.
 
 ### 5. `pull`
 
@@ -75,7 +75,7 @@ Para cada item `- [ ]` / `- [x]`, casar pelo id `N.M` (ex. `2.2`). Se a Issue te
 
 ### 6. `close`
 
-`gh -R Matheus-Azevedo/Remote-Agent issue close N --comment "Change <name> arquivada."`
+`gh -R Matheus-Azevedo/cloud-agent issue close N --comment "Change <name> arquivada."`
 
 Não falhar o archive se `gh` falhar. Avisar.
 
@@ -92,13 +92,13 @@ Não bloquear propose, apply, update nem archive. Dizer o URL ou o erro numa lin
 | --- | --- |
 | Change | `<name>` |
 | Ação | sync / pull / close |
-| Issue | https://github.com/Matheus-Azevedo/Remote-Agent/issues/N |
+| Issue | https://github.com/Matheus-Azevedo/cloud-agent/issues/N |
 | Checkboxes | N/M |
 ```
 
 ## Guardrails
 
-- Só `Matheus-Azevedo/Remote-Agent`
+- Só `Matheus-Azevedo/cloud-agent`
 - `tasks.md` manda; a Issue espelha
 - `pull` só promove `[x]`, não desmarca
 - Sem `git add -A`, sem push
