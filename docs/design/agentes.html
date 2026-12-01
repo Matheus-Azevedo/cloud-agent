@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agentes — Remote-Agent</title>
+    <link rel="stylesheet" href="base.css" />
+  </head>
+  <body>
+    <main class="sheet">
+      <nav class="mocknav" aria-label="Telas">
+        <a href="index.html">Índice</a>
+        <a href="chave.html">Chave</a>
+        <a class="on" href="agentes.html">Agentes</a>
+        <a href="novo.html">Novo agente</a>
+        <a href="agente.html">Agente</a>
+        <a href="pastas.html">Pastas</a>
+        <a href="ajustes.html">Ajustes</a>
+      </nav>
+      <h1>Agentes</h1>
+      <p class="lead">
+        Lista da conta, mais recentes primeiro. Arquivado não entra. Em curso e Parado são os
+        estados ACTIVE e IDLE.
+      </p>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Com agentes</h2>
+          <p>Nome, estado e data. O fim pede a página seguinte quando a API manda cursor.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <h1 style="padding-left: 12px">Agentes</h1>
+              <span class="spacer"></span
+              ><button class="iconbtn" type="button" aria-label="Ajustes">
+                <i class="ic i-cog"></i>
+              </button>
+            </div>
+            <div class="body">
+              <p class="phrase">Agentes de nuvem desta conta. Puxe a lista para atualizar.</p>
+              <a class="item" href="agente.html">
+                <div class="row between">
+                  <span class="name">Acrescentar health check</span
+                  ><span class="badge b-curso">Em curso</span>
+                </div>
+                <div class="sub">1 dez, 16:40</div>
+              </a>
+              <a class="item" href="agente.html">
+                <div class="row between">
+                  <span class="name">README de instalação</span
+                  ><span class="badge b-parado">Parado</span>
+                </div>
+                <div class="sub">30 nov, 11:02</div>
+              </a>
+              <button class="btn btn-block" type="button">Mostrar mais</button>
+              <button class="btn btn-primary btn-block" type="button">Novo agente</button>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Carregando</h2>
+          <p>A primeira leitura, antes de haver linha.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <h1 style="padding-left: 12px">Agentes</h1>
+              <span class="spacer"></span
+              ><button class="iconbtn" type="button" aria-label="Ajustes">
+                <i class="ic i-cog"></i>
+              </button>
+            </div>
+            <div class="body">
+              <p class="phrase">Agentes de nuvem desta conta. Puxe a lista para atualizar.</p>
+              <div class="skel"></div>
+              <div class="skel"></div>
+              <div class="skel"></div>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Vazia</h2>
+          <p>A conta não tem agente fora do arquivo.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <h1 style="padding-left: 12px">Agentes</h1>
+              <span class="spacer"></span
+              ><button class="iconbtn" type="button" aria-label="Ajustes">
+                <i class="ic i-cog"></i>
+              </button>
+            </div>
+            <div class="body">
+              <p class="phrase">Agentes de nuvem desta conta. Puxe a lista para atualizar.</p>
+              <p class="sub">
+                Nenhum agente ainda. Crie um com o repositório e o que ele deve fazer.
+              </p>
+              <button class="btn btn-primary btn-block" type="button">Novo agente</button>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Erro</h2>
+          <p>A lista que já estava na tela permanece. O aviso pede outra tentativa.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <h1 style="padding-left: 12px">Agentes</h1>
+              <span class="spacer"></span
+              ><button class="iconbtn" type="button" aria-label="Ajustes">
+                <i class="ic i-cog"></i>
+              </button>
+            </div>
+            <div class="body">
+              <p class="phrase">Agentes de nuvem desta conta. Puxe a lista para atualizar.</p>
+              <a class="item" href="agente.html">
+                <div class="row between">
+                  <span class="name">README de instalação</span
+                  ><span class="badge b-parado">Parado</span>
+                </div>
+                <div class="sub">30 nov, 11:02</div>
+              </a>
+              <button class="btn btn-block" type="button">Tentar de novo</button>
+            </div>
+            <div class="notice err">Não foi possível atualizar os agentes.</div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Sem chave</h2>
+          <p>A lista não abre. A pessoa volta para colar a chave.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar"><h1 style="padding-left: 12px">Remote-Agent</h1></div>
+            <div class="body">
+              <p class="phrase">A chave é da sua conta e fica só neste aparelho.</p>
+              <div class="field">
+                <label for="ks">Chave da API</label>
+                <input id="ks" class="input mono" placeholder="crsr_…" />
+                <div class="help">Crie em Grok Dashboard → API Keys.</div>
+              </div>
+              <button class="btn btn-primary btn-block" type="button">Validar</button>
+            </div>
+            <div class="notice">Entre com a sua chave para ver os agentes.</div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

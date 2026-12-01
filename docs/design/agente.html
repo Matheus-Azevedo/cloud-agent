@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agente — Remote-Agent</title>
+    <link rel="stylesheet" href="base.css" />
+  </head>
+  <body>
+    <main class="sheet">
+      <nav class="mocknav" aria-label="Telas">
+        <a href="index.html">Índice</a>
+        <a href="chave.html">Chave</a>
+        <a href="agentes.html">Agentes</a>
+        <a href="novo.html">Novo agente</a>
+        <a class="on" href="agente.html">Agente</a>
+        <a href="pastas.html">Pastas</a>
+        <a href="ajustes.html">Ajustes</a>
+      </nav>
+      <h1>Agente</h1>
+      <p class="lead">
+        Uma run por vez, com a tela aberta. O ícone de canto abre o agente no navegador. Cancelar só
+        aparece com run ativa.
+      </p>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Carregando</h2>
+          <p>Ainda sem texto da run.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <button class="iconbtn" type="button" aria-label="Voltar">
+                <i class="ic i-back"></i>
+              </button>
+              <h1>Agente</h1>
+            </div>
+            <div class="body">
+              <div class="skel"></div>
+              <div class="skel"></div>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Acompanhando</h2>
+          <p>
+            Texto do assistente e cada ferramenta numa linha. A branch aparece quando a API devolve
+            git.
+          </p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <button class="iconbtn" type="button" aria-label="Voltar">
+                <i class="ic i-back"></i>
+              </button>
+              <h1>Acrescentar health check</h1>
+              <span class="spacer"></span>
+              <button class="iconbtn" type="button" aria-label="Abrir na web">
+                <i class="ic i-ext"></i>
+              </button>
+            </div>
+            <div class="body">
+              <p class="phrase">
+                Esta run está em curso. Você pode mandar uma continuação quando ela terminar, ou
+                cancelar agora.
+              </p>
+              <div class="row between">
+                <span class="badge b-run">Trabalhando</span><span class="sub">loja-api · main</span>
+              </div>
+              <p class="bubble">
+                Vou acrescentar <span class="mono">GET /health</span> e um teste curto.
+              </p>
+              <div class="tool"><span class="badge b-ok">concluída</span> leu README.md</div>
+              <div class="tool"><span class="badge b-run">em curso</span> editou src/health.ts</div>
+              <p class="mono">cursor/health-a1b2</p>
+              <div class="field">
+                <label for="cont">Continuação</label>
+                <textarea id="cont" class="area" placeholder="O que falta"></textarea>
+              </div>
+              <button class="btn btn-primary btn-block" type="button" disabled>Enviar</button>
+              <button class="btn btn-danger btn-block" type="button">Cancelar run</button>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Concluída</h2>
+          <p>O resultado fica no balão. O link abre o pull request. Cancelar sai da tela.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <button class="iconbtn" type="button" aria-label="Voltar">
+                <i class="ic i-back"></i>
+              </button>
+              <h1>Acrescentar health check</h1>
+              <span class="spacer"></span>
+              <button class="iconbtn" type="button" aria-label="Abrir na web">
+                <i class="ic i-ext"></i>
+              </button>
+            </div>
+            <div class="body">
+              <div class="row between">
+                <span class="badge b-ok">Concluída</span><span class="sub">2 min</span>
+              </div>
+              <p class="bubble">Health check em /health, com teste.</p>
+              <a class="repo" href="#">github.com/loja/loja-api/pull/128</a>
+              <div class="field">
+                <label for="cont2">Continuação</label>
+                <textarea id="cont2" class="area">Cubra também o caso sem banco.</textarea>
+              </div>
+              <button class="btn btn-primary btn-block" type="button">Enviar</button>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Cancelada, falha e ocupado</h2>
+          <p>
+            Cancelada não retoma. Falha mostra o motivo. Ocupado oferece cancelar a run que já
+            existe.
+          </p>
+        </header>
+        <div class="gallery">
+          <div class="bezel">
+            <div class="phone">
+              <div class="status"><span>9:41</span><span>5G</span></div>
+              <div class="appbar">
+                <button class="iconbtn" type="button" aria-label="Voltar">
+                  <i class="ic i-back"></i>
+                </button>
+                <h1>Acrescentar health check</h1>
+              </div>
+              <div class="body">
+                <span class="badge b-parado">Cancelada</span>
+                <p class="bubble">A run parou no meio. Outra continuação abre uma run nova.</p>
+                <div class="field">
+                  <label>Continuação</label
+                  ><textarea class="area" placeholder="O que falta"></textarea>
+                </div>
+                <button class="btn btn-primary btn-block" type="button">Enviar</button>
+              </div>
+              <div class="notice">Run cancelada.</div>
+              <div class="gesture"></div>
+            </div>
+          </div>
+          <div class="bezel">
+            <div class="phone">
+              <div class="status"><span>9:41</span><span>5G</span></div>
+              <div class="appbar">
+                <button class="iconbtn" type="button" aria-label="Voltar">
+                  <i class="ic i-back"></i>
+                </button>
+                <h1>Acrescentar health check</h1>
+              </div>
+              <div class="body">
+                <span class="badge b-falha">Falhou</span>
+                <p class="bubble">A run terminou com erro antes de abrir o pull request.</p>
+                <button class="btn btn-primary btn-block" type="button">Enviar continuação</button>
+              </div>
+              <div class="notice err">A run falhou. Uma continuação começa outra.</div>
+              <div class="gesture"></div>
+            </div>
+          </div>
+          <div class="bezel">
+            <div class="phone">
+              <div class="status"><span>9:41</span><span>5G</span></div>
+              <div class="appbar">
+                <button class="iconbtn" type="button" aria-label="Voltar">
+                  <i class="ic i-back"></i>
+                </button>
+                <h1>Acrescentar health check</h1>
+              </div>
+              <div class="body">
+                <span class="badge b-run">Trabalhando</span>
+                <p class="bubble">Vou acrescentar o health check.</p>
+                <button class="btn btn-danger btn-block" type="button">Cancelar run</button>
+              </div>
+              <div class="notice wait">
+                Este agente já está numa run. Cancele essa run para mandar outro prompt.
+              </div>
+              <div class="gesture"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Ao vivo expirado</h2>
+          <p>O stream acabou. A tela mostra a run já lida, sem ficar tentando o ao vivo.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <button class="iconbtn" type="button" aria-label="Voltar">
+                <i class="ic i-back"></i>
+              </button>
+              <h1>Acrescentar health check</h1>
+            </div>
+            <div class="body">
+              <span class="badge b-ok">Concluída</span>
+              <p class="bubble">Health check em /health, com teste.</p>
+            </div>
+            <div class="notice">O ao vivo expirou. Mostrando o resultado já gravado.</div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Sem rede ao voltar</h2>
+          <p>O que já estava na tela fica. O aviso diz que a busca recomeça quando houver rede.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span></span></div>
+            <div class="appbar">
+              <button class="iconbtn" type="button" aria-label="Voltar">
+                <i class="ic i-back"></i>
+              </button>
+              <h1>Acrescentar health check</h1>
+            </div>
+            <div class="body">
+              <span class="badge b-run">Trabalhando</span>
+              <p class="bubble">Vou acrescentar o health check.</p>
+              <div class="tool"><span class="badge b-ok">concluída</span> leu README.md</div>
+            </div>
+            <div class="notice err">Sem rede. Ao voltar a conexão, a tela busca de novo.</div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

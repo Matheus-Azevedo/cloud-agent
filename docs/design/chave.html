@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chave — Remote-Agent</title>
+    <link rel="stylesheet" href="base.css" />
+  </head>
+  <body>
+    <main class="sheet">
+      <nav class="mocknav" aria-label="Telas">
+        <a href="index.html">Índice</a>
+        <a class="on" href="chave.html">Chave</a>
+        <a href="agentes.html">Agentes</a>
+        <a href="novo.html">Novo agente</a>
+        <a href="agente.html">Agente</a>
+        <a href="pastas.html">Pastas</a>
+        <a href="ajustes.html">Ajustes</a>
+      </nav>
+      <h1>Chave</h1>
+      <p class="lead">
+        Primeira tela sem credencial. A chave fica neste aparelho. O segredo não permanece no campo
+        depois de gravar.
+      </p>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Ociosa</h2>
+          <p>Pronta para colar. O botão ocupa a largura da tela.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar"><h1 style="padding-left: 12px">Remote-Agent</h1></div>
+            <div class="body">
+              <p class="phrase">A chave é da sua conta e fica só neste aparelho.</p>
+              <div class="field">
+                <label for="k1">Chave da API</label>
+                <input id="k1" class="input mono" placeholder="crsr_…" />
+                <div class="help">Crie em Grok Dashboard → API Keys.</div>
+              </div>
+              <button class="btn btn-primary btn-block" type="button">Validar</button>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Validando</h2>
+          <p>O indicador substitui a palavra e o botão não muda de tamanho.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar"><h1 style="padding-left: 12px">Remote-Agent</h1></div>
+            <div class="body">
+              <p class="phrase">A chave é da sua conta e fica só neste aparelho.</p>
+              <div class="field">
+                <label for="k2">Chave da API</label>
+                <input id="k2" class="input mono" value="••••••••••••" disabled />
+                <div class="help">Conferindo a conta.</div>
+              </div>
+              <button class="btn btn-primary btn-block busy" type="button" disabled>Validar</button>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Chave recusada</h2>
+          <p>Nada é gravado. A pessoa pode colar de novo.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar"><h1 style="padding-left: 12px">Remote-Agent</h1></div>
+            <div class="body">
+              <p class="phrase">A chave é da sua conta e fica só neste aparelho.</p>
+              <div class="field">
+                <label for="k3">Chave da API</label>
+                <input id="k3" class="input mono err" value="" />
+                <div class="help err">Esta chave não serve.</div>
+              </div>
+              <button class="btn btn-primary btn-block" type="button">Validar</button>
+            </div>
+            <div class="notice err">Não gravamos a chave.</div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Sem permissão</h2>
+          <p>A chave existe e esta API não a aceita.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar"><h1 style="padding-left: 12px">Remote-Agent</h1></div>
+            <div class="body">
+              <p class="phrase">A chave é da sua conta e fica só neste aparelho.</p>
+              <div class="field">
+                <label for="k4">Chave da API</label>
+                <input id="k4" class="input mono err" value="" />
+                <div class="help err">Esta chave não tem permissão para a API.</div>
+              </div>
+              <button class="btn btn-primary btn-block" type="button">Validar</button>
+            </div>
+            <div class="notice err">Não gravamos a chave.</div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Sem rede</h2>
+          <p>A conferência não saiu do aparelho.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span></span></div>
+            <div class="appbar"><h1 style="padding-left: 12px">Remote-Agent</h1></div>
+            <div class="body">
+              <p class="phrase">A chave é da sua conta e fica só neste aparelho.</p>
+              <div class="field">
+                <label for="k5">Chave da API</label>
+                <input id="k5" class="input mono" value="••••••••••••" />
+                <div class="help">Crie em Grok Dashboard → API Keys.</div>
+              </div>
+              <button class="btn btn-primary btn-block" type="button">Validar</button>
+            </div>
+            <div class="notice err">Sem rede. A chave não foi gravada.</div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Gravada</h2>
+          <p>
+            O campo some. A tela seguinte é a lista, com o aviso de que a chave ficou no aparelho.
+          </p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <h1 style="padding-left: 12px">Agentes</h1>
+              <span class="spacer"></span
+              ><button class="iconbtn" type="button" aria-label="Ajustes">
+                <i class="ic i-cog"></i>
+              </button>
+            </div>
+            <div class="body">
+              <p class="phrase">Agentes de nuvem desta conta. Puxe a lista para atualizar.</p>
+              <a class="item" href="agente.html">
+                <div class="row between">
+                  <span class="name">Acrescentar health check</span
+                  ><span class="badge b-curso">Em curso</span>
+                </div>
+                <div class="sub">1 dez, 16:40</div>
+              </a>
+            </div>
+            <div class="notice">Chave gravada neste aparelho.</div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

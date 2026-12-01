@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Novo agente — Remote-Agent</title>
+    <link rel="stylesheet" href="base.css" />
+  </head>
+  <body>
+    <main class="sheet">
+      <nav class="mocknav" aria-label="Telas">
+        <a href="index.html">Índice</a>
+        <a href="chave.html">Chave</a>
+        <a href="agentes.html">Agentes</a>
+        <a class="on" href="novo.html">Novo agente</a>
+        <a href="agente.html">Agente</a>
+        <a href="pastas.html">Pastas</a>
+        <a href="ajustes.html">Ajustes</a>
+      </nav>
+      <h1>Novo agente</h1>
+      <p class="lead">
+        URL, branch opcional, prompt, modelo e pull request. A lista de baixo é só GitHub. Outro
+        provedor entra pela URL colada.
+      </p>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Pronta</h2>
+          <p>
+            O padrão da conta vem primeiro e omite o modelo no pedido. O repositório marcado é o da
+            lista.
+          </p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <button class="iconbtn" type="button" aria-label="Voltar">
+                <i class="ic i-back"></i>
+              </button>
+              <h1>Novo agente</h1>
+            </div>
+            <div class="body">
+              <p class="phrase">
+                Diga o repositório e o que o agente deve fazer. A run acontece na nuvem.
+              </p>
+              <div class="field">
+                <label for="url">Repositório</label>
+                <input id="url" class="input mono" value="https://github.com/loja/loja-api" />
+                <div class="help">GitHub, GitLab, Bitbucket ou Azure DevOps.</div>
+              </div>
+              <div class="stack">
+                <a class="repo on">github.com/loja/loja-api</a>
+                <a class="repo">github.com/loja/loja-web</a>
+              </div>
+              <div class="field">
+                <label for="branch">Branch</label>
+                <input id="branch" class="input mono" value="main" />
+                <div class="help">Opcional. Em branco, vale a branch padrão do repositório.</div>
+              </div>
+              <div class="field">
+                <label for="prompt">O que fazer</label>
+                <textarea id="prompt" class="area">Acrescente um health check em /health.</textarea>
+              </div>
+              <div class="stack">
+                <div class="choice on">
+                  <span class="dot"><i></i></span>Padrão da conta
+                </div>
+                <div class="choice">
+                  <span class="dot"><i></i></span>Composer 2
+                </div>
+              </div>
+              <div class="row between item">
+                <span>Abrir pull request ao terminar</span>
+                <span class="switch on" aria-checked="true"><i></i></span>
+              </div>
+              <button class="btn btn-primary btn-block" type="button">Criar</button>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Repositórios carregando</h2>
+          <p>A URL manual já pode ser preenchida. A lista não bloqueia o criar.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <button class="iconbtn" type="button" aria-label="Voltar">
+                <i class="ic i-back"></i>
+              </button>
+              <h1>Novo agente</h1>
+            </div>
+            <div class="body">
+              <p class="phrase">
+                Diga o repositório e o que o agente deve fazer. A run acontece na nuvem.
+              </p>
+              <div class="field">
+                <label for="url2">Repositório</label>
+                <input id="url2" class="input mono" placeholder="https://…" />
+                <div class="help">Buscando repositórios do GitHub…</div>
+              </div>
+              <div class="skel"></div>
+              <button class="btn btn-primary btn-block" type="button">Criar</button>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Lista vazia</h2>
+          <p>GitHub sem repositório, ou chave de service account. A URL continua válida.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <button class="iconbtn" type="button" aria-label="Voltar">
+                <i class="ic i-back"></i>
+              </button>
+              <h1>Novo agente</h1>
+            </div>
+            <div class="body">
+              <p class="phrase">
+                Diga o repositório e o que o agente deve fazer. A run acontece na nuvem.
+              </p>
+              <div class="field">
+                <label for="url3">Repositório</label>
+                <input id="url3" class="input mono" placeholder="https://gitlab.com/grupo/repo" />
+                <div class="help">Nenhum repositório do GitHub nesta conta. Cole a URL.</div>
+              </div>
+              <button class="btn btn-primary btn-block" type="button">Criar</button>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Criando</h2>
+          <p>O botão guarda a largura.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <button class="iconbtn" type="button" aria-label="Voltar">
+                <i class="ic i-back"></i>
+              </button>
+              <h1>Novo agente</h1>
+            </div>
+            <div class="body">
+              <p class="phrase">
+                Diga o repositório e o que o agente deve fazer. A run acontece na nuvem.
+              </p>
+              <div class="field">
+                <label>Repositório</label>
+                <input class="input mono" value="https://github.com/loja/loja-api" disabled />
+              </div>
+              <div class="field">
+                <label>O que fazer</label>
+                <textarea class="area" disabled>Acrescente um health check em /health.</textarea>
+              </div>
+              <button class="btn btn-primary btn-block busy" type="button" disabled>Criar</button>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Validação, limite e plano</h2>
+          <p>Três avisos no rodapé. O formulário permanece.</p>
+        </header>
+        <div class="gallery">
+          <div class="bezel">
+            <div class="phone">
+              <div class="status"><span>9:41</span><span>5G</span></div>
+              <div class="appbar">
+                <button class="iconbtn" type="button" aria-label="Voltar">
+                  <i class="ic i-back"></i>
+                </button>
+                <h1>Novo agente</h1>
+              </div>
+              <div class="body">
+                <p class="phrase">
+                  Diga o repositório e o que o agente deve fazer. A run acontece na nuvem.
+                </p>
+                <div class="field">
+                  <label>Repositório</label>
+                  <input class="input mono err" value="loja-api" />
+                  <div class="help err">Informe a URL completa do repositório.</div>
+                </div>
+                <button class="btn btn-primary btn-block" type="button">Criar</button>
+              </div>
+              <div class="notice err">A API não aceitou este pedido.</div>
+              <div class="gesture"></div>
+            </div>
+          </div>
+          <div class="bezel">
+            <div class="phone">
+              <div class="status"><span>9:41</span><span>5G</span></div>
+              <div class="appbar">
+                <button class="iconbtn" type="button" aria-label="Voltar">
+                  <i class="ic i-back"></i>
+                </button>
+                <h1>Novo agente</h1>
+              </div>
+              <div class="body">
+                <p class="phrase">
+                  Diga o repositório e o que o agente deve fazer. A run acontece na nuvem.
+                </p>
+                <button class="btn btn-primary btn-block" type="button">Criar</button>
+              </div>
+              <div class="notice wait">Muitos pedidos. Tentamos de novo em alguns segundos.</div>
+              <div class="gesture"></div>
+            </div>
+          </div>
+          <div class="bezel">
+            <div class="phone">
+              <div class="status"><span>9:41</span><span>5G</span></div>
+              <div class="appbar">
+                <button class="iconbtn" type="button" aria-label="Voltar">
+                  <i class="ic i-back"></i>
+                </button>
+                <h1>Novo agente</h1>
+              </div>
+              <div class="body">
+                <p class="phrase">
+                  Diga o repositório e o que o agente deve fazer. A run acontece na nuvem.
+                </p>
+                <button class="btn btn-primary btn-block" type="button">Criar</button>
+              </div>
+              <div class="notice err">
+                Esta conta entra no app e não inicia agente. É preciso um plano com cloud agents.
+              </div>
+              <div class="gesture"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Criado</h2>
+          <p>Abre o agente. A primeira run ainda está preparando o ambiente.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <button class="iconbtn" type="button" aria-label="Voltar">
+                <i class="ic i-back"></i>
+              </button>
+              <h1>Acrescentar health check</h1>
+              <span class="spacer"></span>
+              <button class="iconbtn" type="button" aria-label="Abrir na web">
+                <i class="ic i-ext"></i>
+              </button>
+            </div>
+            <div class="body">
+              <div class="row between">
+                <span class="badge b-run">Preparando</span><span class="sub">loja-api</span>
+              </div>
+              <p class="bubble">A run vai instalar o ambiente antes de editar o repositório.</p>
+            </div>
+            <div class="notice">Agente criado.</div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
