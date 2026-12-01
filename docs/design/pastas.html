@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pastas — Remote-Agent</title>
+    <link rel="stylesheet" href="base.css" />
+  </head>
+  <body>
+    <main class="sheet">
+      <nav class="mocknav" aria-label="Telas">
+        <a href="index.html">Índice</a>
+        <a href="chave.html">Chave</a>
+        <a href="agentes.html">Agentes</a>
+        <a href="novo.html">Novo agente</a>
+        <a href="agente.html">Agente</a>
+        <a class="on" href="pastas.html">Pastas</a>
+        <a href="ajustes.html">Ajustes</a>
+      </nav>
+      <h1>Pastas</h1>
+      <p class="lead">
+        No celular a pessoa só escolhe uma pasta já cadastrada. Cadastrar e retirar acontecem na
+        página do computador.
+      </p>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Com pastas</h2>
+          <p>Tocar numa linha abre a run nessa pasta.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <button class="iconbtn" type="button" aria-label="Voltar">
+                <i class="ic i-back"></i>
+              </button>
+              <h1>Esta máquina</h1>
+            </div>
+            <div class="body">
+              <p class="phrase">
+                Pastas cadastradas neste computador. Para incluir outra, use a página aberta nele.
+              </p>
+              <a class="item" href="agente.html"
+                ><span class="name">Neoron Direct</span>
+                <div class="mono">/home/ana/dev/Neoron/neoron-direct</div></a
+              >
+              <a class="item" href="agente.html"
+                ><span class="name">Farmácia digital</span>
+                <div class="mono">/home/ana/dev/Inova/farmacia_digital_do_brasil</div></a
+              >
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Vazia</h2>
+          <p>O processo está no ar e ainda não tem pasta.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <button class="iconbtn" type="button" aria-label="Voltar">
+                <i class="ic i-back"></i>
+              </button>
+              <h1>Esta máquina</h1>
+            </div>
+            <div class="body">
+              <p class="phrase">
+                Pastas cadastradas neste computador. Para incluir outra, use a página aberta nele.
+              </p>
+              <p class="sub">Nenhuma pasta ainda.</p>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Processo sem resposta</h2>
+          <p>A lista não aparece enquanto o workspace-agent não responde.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <button class="iconbtn" type="button" aria-label="Voltar">
+                <i class="ic i-back"></i>
+              </button>
+              <h1>Esta máquina</h1>
+            </div>
+            <div class="body">
+              <p class="phrase">
+                Pastas cadastradas neste computador. Para incluir outra, use a página aberta nele.
+              </p>
+              <button class="btn btn-block" type="button">Tentar de novo</button>
+            </div>
+            <div class="notice err">O processo desta máquina não respondeu.</div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

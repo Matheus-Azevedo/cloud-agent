@@ -1,0 +1,44 @@
+# Telas
+
+**Data:** 2026-12-01  
+**Estado:** aceite para o primeiro corte
+
+Seis telas de app, desenhadas como telefone. Onde há mais de um bloco, os seguintes são estados da mesma tela. Os mockups estão em [design/](design/README.md). A tela Pastas vale para o destino `workspace-agent`. A lista em si fica no processo.
+
+## Chave
+
+Primeira tela sem credencial gravada. Uma frase diz que a chave é da própria conta e fica neste aparelho. Campo para colar, botão Validar.
+
+Estados: ociosa, validando, chave recusada (`401`), sem permissão (`403`), sem rede, gravada. Gravada segue para a lista. O segredo não permanece no campo depois do sucesso.
+
+## Agentes
+
+Lista. Cada linha tem nome, estado (`ACTIVE`, `IDLE`, `ARCHIVED` não entra) e data. Puxar atualiza. O fim da lista pede a página seguinte se houver `nextCursor`.
+
+Estados: carregando, com itens, vazia, erro com botão de tentar de novo, sem chave (volta para a tela da chave). Um botão cria agente. Outro abre Ajustes.
+
+## Novo agente
+
+URL do repositório, com a lista do GitHub da sessão por baixo quando ela existir. Branch opcional. Prompt. Modelo, com o padrão da conta em primeiro. Interruptor «Abrir pull request ao terminar». Botão Criar.
+
+Estados: pronta, lista de repositórios carregando, lista vazia ou indisponível (a URL manual segue), criando, erro de validação da API, limite (`429`), plano que não inicia agente, criada (abre o agente).
+
+## Agente
+
+Nome, estado da run, texto que vai chegando, chamadas de ferramenta numa linha, branch e link de PR quando existirem. Campo de continuação. Botão cancelar, visível com run ativa. A URL do agente na web abre no navegador.
+
+Estados: carregando, acompanhando, run terminada, run cancelada, run com erro, agente ocupado na continuação (`409 agent_busy`), stream expirado (`410`, a tela passa a mostrar a run lida), sem rede na volta (reconecta ou lê a run).
+
+## Pastas
+
+Destino desta máquina. A pessoa vê as pastas que o `workspace-agent` já guardou e escolhe uma para abrir a run. Cadastrar e retirar ficam na página local do processo, neste computador.
+
+Estados: com pastas, vazia, processo sem resposta.
+
+## Ajustes
+
+Nome da chave e e-mail quando `GET /v1/me` trouxe. Botão destrutivo para apagar a chave, com confirmação. Frase fixa: projeto não oficial, API em beta, chave de quem usa, plano com cloud agents necessário para iniciar agente, sem vínculo com o Remote Control do iOS.
+
+## Aviso
+
+Um único lugar de aviso, no rodapé da tela, sem cobrir o conteúdo. O botão em progresso troca o rótulo por um indicador e não muda de largura.

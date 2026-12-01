@@ -1,0 +1,73 @@
+schema: spec-driven
+
+context: |
+  Projeto: Remote-Agent. Cliente Android não oficial da Cloud Agents API
+  do Grok Build (https://api.cursor.com, v1, Bearer). Cada pessoa cola a
+  própria chave. Plano com cloud agents é necessário para iniciar agente.
+  A chave fica no Android Keystore e fora de backup, log e repositório.
+
+  Repositório público, Apache-2.0. Caderno em docs/. Código futuro em app/
+  (Kotlin, Jetpack Compose, OkHttp). Ainda não há código de aplicação.
+  Pacote dev.remoteagent. minSdk 26. Um módulo.
+
+  Fonte da verdade, nesta ordem:
+    - AGENTS.md
+    - docs/CONVENCOES-APP.md
+    - docs/adr/ADR-001-cliente-cloud-agents.md
+    - docs/adr/ADR-002-kotlin-compose.md
+    - docs/adr/ADR-003-chave-no-keystore.md
+    - docs/adr/ADR-004-camadas-testes-e-review.md
+    - docs/adr/ADR-005-stream-com-leitura-da-run.md
+    - docs/adr/ADR-006-programa-local.md
+    - docs/01-visao-e-escopo.md, 02-requisitos.md, 03-arquitetura-e-stack.md,
+      04-telas.md, 05-programa-local.md
+
+  Fora do primeiro corte: Remote Control, pareamento do iOS, /remote,
+  editor, terminal, diff, merge, steer, v0, chave embutida.
+  O processo na máquina é o repositório irmão ../workspace-agent.
+  Este repositório não cria esse código. Os dois andam juntos.
+  A conversa já aberta no editor fica de fora. Sem Remote Control.
+  Domínio sem Android, sem HTTP e sem Keystore.
+  Idioma dos artifacts e da UI: português.
+  Commits: Conventional Commits, em português. Husky na raiz: pre-commit com Prettier,
+  gancho da mensagem no mesmo padrão. Push de app/ só se o usuário pedir.
+  Push de docs/ e openspec/ faz parte do /opsx-fluxo, quando o remoto existir.
+  Uma change por vez. Não abrir o produto inteiro numa única change.
+  Não instalar biblioteca por se.
+
+  Forma da spec (docs/CONVENCOES-APP.md, secção Specs):
+    openspec/changes/<nome>/proposal.md
+    openspec/changes/<nome>/design.md
+    openspec/changes/<nome>/specs/<capacidade>/spec.md
+    openspec/changes/<nome>/tasks.md
+    openspec/changes/<nome>/code-spec.md antes de implementar
+  Spec viva depois do archive: openspec/specs/<capacidade>/spec.md
+  Issue no GitHub: uma por change, em Matheus-Azevedo/Remote-Agent. Checklist = tasks.md.
+  Comando: /opsx-issues (.cursor/commands/opsx-issues.md).
+  /opsx-propose, /opsx-apply, /opsx-update e /opsx-archive chamam esse comando.
+  Fluxo completo: /opsx-fluxo. Review: /opsx-review. Code spec: /opsx-code-spec.
+  testar roda ./gradlew test e, com aparelho, percorre a tela. prosseguir commita app/ e arquiva.
+  Falha do gh não bloqueia. A issue não substitui o cenário.
+  Trabalho sem change não vira spec e não passa por /opsx-issues.
+
+rules:
+  proposal:
+    - Manter a proposta curta e incluir Non-goals
+    - Citar RF/RNF de docs/02-requisitos.md quando houver rastreio
+  specs:
+    - Um requisito por comportamento, com SHALL
+    - Cada requisito tem cenário WHEN/THEN que dá para virar teste
+    - Frase que não vira teste ainda está ambígua e não entra
+    - A chave não aparece em log, teste commitado nem constante
+  code-spec:
+    - Preencher docs/TEMPLATE-CODE-SPEC.md antes do apply
+    - Só citar caminho lido nesta sessão. Sem evidência, TBD
+    - Apply não começa enquanto houver TBD que bloqueie arquivo ou teste
+    - Cada cenário WHEN/THEN tem um teste nomeado aqui
+  design:
+    - Respeitar ADR-001, ADR-002, ADR-003, ADR-004 e ADR-005. Desvio pede outro ADR
+    - Domínio sem Android, sem HTTP e sem Keystore
+  tasks:
+    - Tarefas pequenas e em sequência
+    - Mudança em código inclui teste
+    - Archive espera o review, a menos que a pessoa dispense
