@@ -11,3 +11,7 @@ O `./gradlew test` parou no ktlint: `OpeningScreen` começa com maiúscula. Fun�
 ## 2026-12-02 — ícone
 
 O lançador usava o ícone genérico do Android. Passa a usar um ícone adaptativo próprio, plano, nas cores do mockup. O cenário Ícone do lançador ainda não rodou no Gradle.
+
+## 2026-12-02 — retrato no tablet
+
+No SM-X236B, com Android 16 e `targetSdk` 36, a abertura ficou em paisagem. O sistema ignora `screenOrientation` em tela com largura mínima de 600 dp. A activity declara `PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY` para voltar ao modo anterior.

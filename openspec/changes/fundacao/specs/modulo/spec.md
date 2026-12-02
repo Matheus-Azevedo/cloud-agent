@@ -43,7 +43,7 @@ A activity de abertura SHALL ficar em retrato e o manifesto SHALL NOT declarar a
 #### Scenario: Manifesto da abertura
 
 - **WHEN** o manifesto é lido
-- **THEN** a activity pede retrato e o manifesto não declara `android.permission.INTERNET`
+- **THEN** a activity pede retrato, declara `PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY` e o manifesto não declara `android.permission.INTERNET`
 
 ### Requirement: Ícone próprio
 
