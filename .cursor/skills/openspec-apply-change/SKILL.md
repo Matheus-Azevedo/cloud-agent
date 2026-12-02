@@ -72,6 +72,8 @@ Implement tasks from an OpenSpec change.
 
 6. **Implement tasks (loop until done or blocked)**
 
+   Se a tarefa desenha uma tela, abrir o arquivo correspondente em `docs/design/` e a seção em `docs/04-telas.md` antes de escrever a interface. A implementação repete blocos, estados, frases, botões e cores. Não inventar layout, cor nem controle que o desenho não tenha. Conferir a tela contra o mockup antes de marcar a tarefa.
+
    For each pending task:
    - Show which task is being worked on
    - Make the code changes required

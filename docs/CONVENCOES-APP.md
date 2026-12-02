@@ -96,4 +96,4 @@ Falha do `gh` não bloqueia o comando. Trabalho sem change (caderno, decisão) n
 - Botão primário para a ação principal. Outline para voltar e fechar diálogo. Destrutivo só para apagar a chave e cancelar a run.
 - Um único sistema de aviso na tela. O aviso tem faixa própria no rodapé e não cobre conteúdo.
 - Toda tela abre com uma frase que diz o que ela mostra.
-- As telas em [04](04-telas.md) e os telefones em [design/](design/README.md) são a referência. O primeiro corte não tem layout de tablet.
+- As telas em [04](04-telas.md) e os telefones em [design/](design/README.md) são a referência. Na construção, abrir esses arquivos antes de escrever a interface e repetir blocos, estados, frases, botões e cores. Conferir a tela inteira contra o mockup antes de dar a tarefa por feita. Não inventar layout, cor nem controle que o desenho não tenha. O primeiro corte não tem layout de tablet.

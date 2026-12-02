@@ -38,7 +38,7 @@ Nesta ordem, sem pular:
 
 1. `/opsx-propose <nome>`, se a pasta da change ainda não existir. Se existir, seguir.
 2. `/opsx-code-spec`. Se houver `TBD` que bloqueie arquivo ou teste, parar.
-3. `/opsx-apply`.
+3. `/opsx-apply`. Se a change desenha uma tela, o apply abre o mockup em `docs/design/` e em `docs/04-telas.md` e a implementação segue esses arquivos.
 4. Durante o apply, se o código precisar divergir da spec, parar e anotar antes de continuar. Ver «Anotação».
 5. `/opsx-issues` sync.
 6. Enviar a documentação. Ver «Documentação no GitHub».
