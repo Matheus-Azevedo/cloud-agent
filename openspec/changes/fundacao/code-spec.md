@@ -33,6 +33,7 @@ Leitura feita antes do apply. O apply criou os caminhos da secção 3.
 | `build.gradle.kts`                                                   | criar — AGP 9.4.1, Compose plugin 2.5.0, ktlint plugin 14.2.0, sem `kotlin-android`                                                       |
 | `gradle.properties`                                                  | criar — AndroidX                                                                                                                          |
 | `app/build.gradle.kts`                                               | criar — `minSdk` 26, pacote `dev.remoteagent`, BOM `2026.11.01`, `activity-compose` 1.13.0, JUnit 4.13.2, `test` depende de `ktlintCheck` |
+| `app/.editorconfig`                                                  | criar — função `@Composable` pode começar com maiúscula                                                                                   |
 | `app/src/main/AndroidManifest.xml`                                   | criar — activity em retrato, sem `INTERNET`                                                                                               |
 | `app/src/main/res/values/strings.xml`                                | criar — nome visível Remote-Agent                                                                                                         |
 | `app/src/main/res/values/themes.xml`                                 | criar — tema sem barra de ação                                                                                                            |
