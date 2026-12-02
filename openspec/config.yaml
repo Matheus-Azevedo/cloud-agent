@@ -7,7 +7,7 @@ context: |
   A chave fica no Android Keystore e fora de backup, log e repositório.
 
   Repositório público, Apache-2.0. Caderno em docs/. Código futuro em app/
-  (Kotlin, Jetpack Compose, OkHttp). Ainda não há código de aplicação.
+  (Kotlin, Jetpack Compose, OkHttp). O módulo de aplicação está em app/.
   Pacote dev.remoteagent. minSdk 26. Um módulo.
 
   Fonte da verdade, nesta ordem:

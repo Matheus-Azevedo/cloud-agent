@@ -19,7 +19,7 @@ O primeiro corte é um app Android. A interface é curta: chave, lista, criaçã
 
 - Não há projeto Flutter nem módulo compartilhado com o desktop.
 - Biblioteca de rede diferente de OkHttp pede outro ADR: o leitor de SSE e o `Last-Event-ID` ficam nesse cliente.
-- A versão de cada biblioteca entra no caderno quando a `fundacao` a fixar, não antes.
+- A `fundacao` fixou, em 2026-12-02, as versões que usa. O registro está em [03 — arquitetura e stack](../03-arquitetura-e-stack.md). Biblioteca nova continua entrando só na change que tiver requisito.
 
 ## Referências
 

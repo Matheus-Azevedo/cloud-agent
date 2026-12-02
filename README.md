@@ -6,7 +6,7 @@ O computador pode ficar fechado. A run acontece numa VM da plataforma. O uso deb
 
 O processo na máquina é o projeto irmão [`../workspace-agent`](../workspace-agent/README.md). Ele abre uma run nova na pasta escolhida. Este app fala com ele. A conversa já aberta no editor não entra nesse canal. Os dois andam juntos.
 
-Este repositório é público, licença Apache-2.0. O caderno de produto fica em [`docs/`](docs/README.md). Quem for implementar com IA começa por [`AGENTS.md`](AGENTS.md). O código da aplicação entra depois, numa change OpenSpec.
+Este repositório é público, licença Apache-2.0. O caderno de produto fica em [`docs/`](docs/README.md). Quem for implementar com IA começa por [`AGENTS.md`](AGENTS.md). O módulo Android está em [`app/`](app/). As próximas changes seguem o OpenSpec.
 
 ## Em inglês
 

@@ -46,10 +46,25 @@ Um módulo Gradle: `app/`. O código de domínio e de aplicação não importa A
 | Credencial                             | Android Keystore. Arquivo excluído de backup                     |
 | Teste de domínio, parser e caso de uso | JUnit na JVM, API falsa, sem rede e sem aparelho                 |
 | Teste de tela                          | Fora do primeiro corte, junto com o percurso manual              |
-| Formato                                | O formatador Kotlin entra na change `fundacao`                   |
+| Formato                                | ktlint 1.8.0, plugin Gradle 14.2.0, na tarefa `test`             |
 | Commits                                | Conventional Commits, em português                               |
 
-A change `fundacao` grava no caderno as versões estáveis que passar a usar. Biblioteca nova só entra na change que tiver um requisito para ela.
+A change `fundacao` gravou as versões estáveis abaixo. Biblioteca nova só entra na change que tiver um requisito para ela.
+
+| Peça                  | Versão     |
+| --------------------- | ---------- |
+| Gradle                | 9.8.1      |
+| Android Gradle Plugin | 9.4.1      |
+| Kotlin                | 2.5.0      |
+| Plugin do Compose     | 2.5.0      |
+| Compose BOM           | 2026.11.01 |
+| activity-compose      | 1.13.0     |
+| JUnit                 | 4.13.2     |
+| `compileSdk`          | 37.1       |
+| `targetSdk`           | 36         |
+| `minSdk`              | 26         |
+
+O `compileSdk` 37.1 é o que o Compose BOM `2026.11.01` exige. O Kotlin 2.5.0 lista o AGP 9.4.1 e o Gradle 9.8.1 dentro da faixa que ele suporta por completo.
 
 ## Internet
 
@@ -59,7 +74,7 @@ O app fala só com `https://api.cursor.com`. Não há servidor nosso no meio. A 
 
 ## Onde o código mora
 
-`app/src/main/kotlin/dev/remoteagent/`, nos pacotes da tabela acima. Ainda não existe. A primeira change que cria `app/` é a `fundacao`.
+`app/src/main/kotlin/dev/remoteagent/`, nos pacotes da tabela acima. A change `fundacao` criou o módulo. Nesta base existem o domínio da abertura, o caso de uso e a tela. Os adaptadores entram na change que tiver requisito.
 
 ## Projeto irmão
 
