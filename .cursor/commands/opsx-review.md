@@ -25,6 +25,7 @@ Sem inventar, abrir:
 - `proposal.md`, `design.md`, `tasks.md`, `code-spec.md`, `alteracoes.md` se existir
 - specs em `openspec/changes/<nome>/specs/`
 - `docs/CONVENCOES-APP.md` e os ADR citados no design
+- o mockup em `docs/design/` e a seção em `docs/04-telas.md` quando a change desenha uma tela
 - o diff de `app/`
 - os testes ligados aos cenários
 
@@ -53,6 +54,7 @@ Texto solto, em português, nesta ordem: uma frase de conclusão, a tabela, um r
 | Item | Status | Observação |
 | --- | --- | --- |
 | Cenário da spec coberto pelo código | ✅ Completo | |
+| Tela segue o desenho | ✅ Completo | sem tela de produto, ou igual ao arquivo em `docs/design/` |
 | Teste do cenário existe e passou | ✅ Completo | |
 | Camada certa | ✅ Completo | domínio sem Android, sem HTTP, sem Keystore |
 | Paths do code-spec batem com os arquivos | ✅ Completo | |

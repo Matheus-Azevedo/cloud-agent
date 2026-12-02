@@ -20,4 +20,5 @@ As decisões estão em `docs/CONVENCOES-APP.md` e nos ADR em `docs/adr/`. A stac
 - Uma change completa segue `/opsx-fluxo`. Propose, apply, update e archive já chamam `/opsx-issues`. Não criar issue por outro caminho.
 - `testar` roda `./gradlew test` e, se houver aparelho ou emulador, percorre a tela da change. `prosseguir` commita o código e arquiva. Outra frase não autoriza esses passos.
 - O módulo Android está em `app/`. O processo da máquina mora em `../workspace-agent`.
+- Tela nova segue `docs/design/` e `docs/04-telas.md`. Abrir o mockup antes de escrever a interface e conferir a tela contra ele antes de concluir a tarefa.
 - Não investigar, reproduzir nem implementar o pareamento do Remote Control.

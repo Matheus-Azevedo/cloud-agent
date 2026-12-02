@@ -24,6 +24,8 @@ Inferir do argumento ou do contexto. Se ambíguo, perguntar. Anunciar: `Using ch
 
 Ler `proposal.md`, `design.md`, `tasks.md`, as specs da change, `docs/CONVENCOES-APP.md` e os ADR. Sem change, abortar.
 
+Se a change desenha uma tela, abrir o arquivo correspondente em `docs/design/` e a seção em `docs/04-telas.md`. O `code-spec.md` cita os dois.
+
 ### 2. Ler o código
 
 Abrir arquivos reais em `app/`. Não citar caminho sem abrir. Sem evidência, escrever `TBD`. Não inventar linha, diff ou API.
