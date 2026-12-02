@@ -34,7 +34,12 @@ Leitura feita antes do apply. O apply criou os caminhos da secção 3.
 | `gradle.properties`                                                  | criar — AndroidX                                                                                                                          |
 | `app/build.gradle.kts`                                               | criar — `minSdk` 26, pacote `dev.remoteagent`, BOM `2026.11.01`, `activity-compose` 1.13.0, JUnit 4.13.2, `test` depende de `ktlintCheck` |
 | `app/.editorconfig`                                                  | criar — função `@Composable` pode começar com maiúscula                                                                                   |
-| `app/src/main/AndroidManifest.xml`                                   | criar — activity em retrato, sem `INTERNET`                                                                                               |
+| `app/src/main/AndroidManifest.xml`                                   | criar — activity em retrato, sem `INTERNET`, ícone `@mipmap/ic_launcher`                                                                  |
+| `app/src/main/res/drawable/ic_launcher_foreground.xml`               | criar — marca clara do lançador                                                                                                           |
+| `app/src/main/res/drawable/ic_launcher_monochrome.xml`               | criar — a mesma marca para o tema do aparelho                                                                                             |
+| `app/src/main/res/mipmap-anydpi/ic_launcher.xml`                     | criar — ícone adaptativo                                                                                                                  |
+| `app/src/main/res/mipmap-anydpi/ic_launcher_round.xml`               | criar — ícone adaptativo redondo                                                                                                          |
+| `app/src/main/res/values/colors.xml`                                 | criar — fundo `#18181b` do ícone                                                                                                          |
 | `app/src/main/res/values/strings.xml`                                | criar — nome visível Remote-Agent                                                                                                         |
 | `app/src/main/res/values/themes.xml`                                 | criar — tema sem barra de ação                                                                                                            |
 | `app/src/main/kotlin/dev/remoteagent/domain/Opening.kt`              | criar — frase e os três sinais de produto                                                                                                 |
@@ -43,7 +48,7 @@ Leitura feita antes do apply. O apply criou os caminhos da secção 3.
 | `app/src/test/kotlin/dev/remoteagent/ModuleConfigTest.kt`            | criar — identidade do módulo e tarefa `test`                                                                                              |
 | `app/src/test/kotlin/dev/remoteagent/domain/DomainSourcesTest.kt`    | criar — importações do domínio                                                                                                            |
 | `app/src/test/kotlin/dev/remoteagent/application/ReadOpeningTest.kt` | criar — frase e superfície vazia                                                                                                          |
-| `app/src/test/kotlin/dev/remoteagent/ui/OpeningManifestTest.kt`      | criar — retrato e ausência de `INTERNET`                                                                                                  |
+| `app/src/test/kotlin/dev/remoteagent/ui/OpeningManifestTest.kt`      | criar — retrato, ausência de `INTERNET` e ícone próprio                                                                                   |
 | `docs/03-arquitetura-e-stack.md`                                     | editar — versões e o módulo já criado                                                                                                     |
 | `docs/adr/ADR-002-kotlin-compose.md`                                 | editar — a fundação já gravou as versões                                                                                                  |
 | `docs/CONVENCOES-APP.md`                                             | editar — a frase que ainda trata `app/` como futuro                                                                                       |
@@ -61,6 +66,7 @@ Leitura feita antes do apply. O apply criou os caminhos da secção 3.
 | 2.2 Frase de abertura           | `ReadOpening()` sem colaborador                                         | `readOpeningReturnsTheRemoteAgentSentence`      | a frase é `Remote-Agent é o cliente Android da Cloud Agents API.`               |
 | 2.2 Superfície vazia de produto | o mesmo caso de uso                                                     | `readOpeningDoesNotOfferProduct`                | não pede chave, não lista agente e não oferece pareamento                       |
 | 3.1 Manifesto da abertura       | `OpeningManifestTest`, lendo `app/src/main/AndroidManifest.xml`         | `manifestIsPortraitWithoutInternet`             | a activity pede retrato e o manifesto não declara `android.permission.INTERNET` |
+| 3.3 Ícone do lançador           | o mesmo manifesto                                                       | `manifestUsesTheAppIcon`                        | o ícone é `@mipmap/ic_launcher` e o manifesto não usa `sym_def_app_icon`        |
 
 A tarefa 3.2 não ganha teste de tela. O desenho deixa o teste de tela fora desta change. A activity só lê `ReadOpening.execute().sentence`.
 

@@ -45,6 +45,15 @@ A activity de abertura SHALL ficar em retrato e o manifesto SHALL NOT declarar a
 - **WHEN** o manifesto é lido
 - **THEN** a activity pede retrato e o manifesto não declara `android.permission.INTERNET`
 
+### Requirement: Ícone próprio
+
+O lançador SHALL usar o ícone do Remote-Agent.
+
+#### Scenario: Ícone do lançador
+
+- **WHEN** o manifesto é lido
+- **THEN** o ícone é `@mipmap/ic_launcher` e o manifesto não usa `sym_def_app_icon`
+
 ### Requirement: Formatador corre com o teste
 
 A tarefa de teste do módulo SHALL depender da verificação do formatador Kotlin.

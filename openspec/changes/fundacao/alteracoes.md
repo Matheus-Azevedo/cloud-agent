@@ -7,3 +7,7 @@ O AGP 9.4.1 só cria a tarefa `test` na avaliação do projeto. `tasks.named("te
 ## 2026-12-02 — função Compose
 
 O `./gradlew test` parou no ktlint: `OpeningScreen` começa com maiúscula. Função `@Composable` usa esse formato. `app/.editorconfig` isenta a regra `function-naming` quando a anotação é `Composable`. A frase da tela permanece a mesma.
+
+## 2026-12-02 — ícone
+
+O lançador usava o ícone genérico do Android. Passa a usar um ícone adaptativo próprio, plano, nas cores do mockup. O cenário Ícone do lançador ainda não rodou no Gradle.

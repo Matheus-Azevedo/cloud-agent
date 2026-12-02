@@ -14,6 +14,7 @@
 
 - [x] 3.1 Declarar a activity em retrato, o nome Remote-Agent e sem permissão `INTERNET`. Cobre o requisito Tela em retrato e sem rede, com o teste do cenário Manifesto da abertura.
 - [x] 3.2 Desenhar só a frase da abertura em Compose. Cobre o requisito Abertura nomeia o Remote-Agent.
+- [x] 3.3 Trocar o ícone genérico do Android pelo ícone adaptativo do Remote-Agent. Cobre o requisito Ícone próprio, com o teste do cenário Ícone do lançador.
 
 ## 4. Caderno
 
