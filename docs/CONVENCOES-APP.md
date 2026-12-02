@@ -11,7 +11,7 @@ Fonte de produto: [visão](01-visao-e-escopo.md), [requisitos](02-requisitos.md)
 
 - Este repositório é o `cloud-agent` e é público, licença Apache-2.0.
 - `docs/` é o caderno de produto. Spec de comportamento fica no OpenSpec, não espalhada em comentário de código.
-- O código da app, quando existir, fica em `app/`. O processo na máquina é o repositório irmão `../workspace-agent`.
+- O código da app fica em `app/`. O processo na máquina é o repositório irmão `../workspace-agent`.
 - Nunca commitar chave, `local.properties`, keystore de assinatura, `.env` nem log com header `Authorization`.
 - Commit em `main` é permitido. Push de `app/` só se for pedido. Push de `docs/` e `openspec/` faz parte do fluxo, quando o remoto existir.
 - Mensagens em português, Conventional Commits (`feat`, `fix`, `docs`, `chore`, `test`, `refactor`).
