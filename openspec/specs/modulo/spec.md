@@ -2,7 +2,7 @@
 
 ## Purpose
 
-O módulo Android abre, identifica o app e não oferece o produto ainda.
+O módulo Android abre em retrato, identifica o app e, sem credencial, pede a chave.
 
 ## Requirements
 
@@ -15,23 +15,14 @@ O módulo `app/` SHALL usar `minSdk` 26 e o pacote `dev.remoteagent`.
 - **WHEN** a configuração do módulo é lida
 - **THEN** o `minSdk` é 26 e o pacote é `dev.remoteagent`
 
-### Requirement: Abertura nomeia o Remote-Agent
+### Requirement: Abertura pede a chave
 
-A abertura SHALL devolver a frase `Remote-Agent é o cliente Android da Cloud Agents API.`
+Sem credencial gravada, a primeira tela SHALL pedir a chave e SHALL NOT listar agente.
 
-#### Scenario: Frase de abertura
+#### Scenario: Primeira tela
 
-- **WHEN** o caso de uso lê a abertura
-- **THEN** a frase é `Remote-Agent é o cliente Android da Cloud Agents API.`
-
-### Requirement: Abertura não oferece o produto
-
-A abertura SHALL NOT pedir chave, SHALL NOT listar agente e SHALL NOT oferecer pareamento.
-
-#### Scenario: Superfície vazia de produto
-
-- **WHEN** o caso de uso lê a abertura
-- **THEN** a abertura não pede chave, não lista agente e não oferece pareamento
+- **WHEN** não há credencial gravada
+- **THEN** a tela pede a chave e não lista agente
 
 ### Requirement: Domínio sem Android
 
@@ -42,14 +33,14 @@ O código em `dev.remoteagent.domain` SHALL NOT importar Android, HTTP nem Keyst
 - **WHEN** as fontes do domínio são lidas
 - **THEN** nenhuma importa `android`, `okhttp3` nem `java.security`
 
-### Requirement: Tela em retrato e sem rede
+### Requirement: Manifesto em retrato com internet
 
-A activity de abertura SHALL ficar em retrato e o manifesto SHALL NOT declarar a permissão `android.permission.INTERNET`.
+A activity SHALL ficar em retrato e o manifesto SHALL declarar `android.permission.INTERNET`.
 
-#### Scenario: Manifesto da abertura
+#### Scenario: Manifesto com rede
 
 - **WHEN** o manifesto é lido
-- **THEN** a activity pede retrato e o manifesto não declara `android.permission.INTERNET`
+- **THEN** a activity pede retrato e o manifesto declara `android.permission.INTERNET`
 
 ### Requirement: Ícone próprio
 
