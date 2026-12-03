@@ -42,7 +42,7 @@ Um módulo Gradle: `app/`. O código de domínio e de aplicação não importa A
 | Linguagem                              | Kotlin. Identificadores em inglês. Pacote raiz `dev.remoteagent` |
 | Tela                                   | Jetpack Compose, Material 3, Navigation Compose                  |
 | Aparelho                               | `minSdk` 26                                                      |
-| HTTP                                   | OkHttp. kotlinx.serialization no JSON                            |
+| HTTP                                   | OkHttp 4.12.0. kotlinx.serialization 1.9.0 no JSON               |
 | Credencial                             | Android Keystore. Arquivo excluído de backup                     |
 | Teste de domínio, parser e caso de uso | JUnit na JVM, API falsa, sem rede e sem aparelho                 |
 | Teste de tela                          | Fora do primeiro corte, junto com o percurso manual              |
@@ -59,6 +59,9 @@ A change `fundacao` gravou as versões estáveis abaixo. Biblioteca nova só ent
 | Plugin do Compose     | 2.5.0      |
 | Compose BOM           | 2026.11.01 |
 | activity-compose      | 1.13.0     |
+| OkHttp                | 4.12.0     |
+| kotlinx.serialization | 1.9.0      |
+| Plugin serialization  | 2.5.0      |
 | JUnit                 | 4.13.2     |
 | `compileSdk`          | 37.1       |
 | `targetSdk`           | 36         |
@@ -74,7 +77,7 @@ O app fala só com `https://api.cursor.com`. Não há servidor nosso no meio. A 
 
 ## Onde o código mora
 
-`app/src/main/kotlin/dev/remoteagent/`, nos pacotes da tabela acima. A change `fundacao` criou o módulo. Nesta base existem o domínio da abertura, o caso de uso e a tela. Os adaptadores entram na change que tiver requisito.
+`app/src/main/kotlin/dev/remoteagent/`, nos pacotes da tabela acima. A change `fundacao` criou o módulo. A change `chave` acrescentou o adaptador de `GET /v1/me` e o cofre da chave. A lista de agentes ainda não existe.
 
 ## Projeto irmão
 
