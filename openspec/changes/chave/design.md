@@ -33,6 +33,7 @@ Os desenhos estão em `docs/design/chave.html` e `docs/design/ajustes.html`, e a
 6. No sucesso, o segredo sai do campo e a sessão abre Ajustes, com o aviso `Chave gravada neste aparelho.` A lista não existe ainda, então não há botão Voltar: ele só teria a tela dos agentes. Abrir o app de novo, já com credencial, cai em Ajustes sem esse aviso e sem mostrar o segredo. Ajustes repete a frase, o nome, o e-mail ou `Sem e-mail nesta chave.`, a frase de projeto não oficial e o botão destrutivo. A folha de confirmação sobe por cima da conta inteira. Cancelar fecha. Apagar volta para a chave.
 7. A abertura da fundação sai. O requisito que proibia pedir a chave e o que proibia `INTERNET` saem com ela. Retrato, ícone, pacote e formatador ficam. As versões do OkHttp e do serialization entram na tabela de `docs/03-arquitetura-e-stack.md`.
 8. Teste commitado não contém chave da plataforma nem o prefixo citado no glossário. O valor de cifra nasce dentro do teste e não é credencial.
+9. A barra de navegação do aparelho fica escondida enquanto a activity está aberta. No tablet, essa barra traz os ícones de outros apps e cobria o aviso. Um gesto pode mostrá-la de novo; o conteúdo usa o recuo dela para o aviso continuar acima. A barra de status permanece.
 
 ## Risks / Trade-offs
 
@@ -41,3 +42,4 @@ Os desenhos estão em `docs/design/chave.html` e `docs/design/ajustes.html`, e a
 - [O Keystore não roda na JVM] → O teste cifra com AES-GCM e uma chave efêmera. O manifesto e o fonte do adaptador é que amarram o Android Keystore e o backup.
 - [OkHttp 4.12.0 é anterior à linha 5] → A linha 5 não tem estável. Trocar de versão pede outra change.
 - [A folha de confirmar, no HTML, omite e-mail e a frase fixa no fundo] → A folha cobre a conta já desenhada. O fundo mantém os dois.
+- [O fabricante pode recusar esconder a barra] → O recuo do conteúdo mantém o aviso acima dos ícones.
