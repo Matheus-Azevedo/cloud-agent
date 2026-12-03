@@ -7,11 +7,11 @@ import org.junit.Test
 
 class OpeningManifestTest {
     @Test
-    fun manifestIsPortraitWithoutInternet() {
+    fun manifestIsPortraitWithInternet() {
         val text = repositoryFile("app/src/main/AndroidManifest.xml").readText()
 
         assertTrue(text.contains("android:screenOrientation=\"portrait\""))
-        assertFalse(text.contains("android.permission.INTERNET"))
+        assertTrue(text.contains("android.permission.INTERNET"))
     }
 
     @Test

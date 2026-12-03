@@ -8,7 +8,7 @@ import org.junit.Test
 class DomainSourcesTest {
     @Test
     fun domainSourcesDoNotImportAndroidHttpOrKeystore() {
-        val directory = repositoryFile("app/src/main/kotlin/dev/remoteagent/domain/Opening.kt").parentFile
+        val directory = repositoryFile("app/src/main/kotlin/dev/remoteagent/domain/Account.kt").parentFile
         val sources = directory.walkTopDown().filter { file -> file.extension == "kt" }.toList()
         val forbidden = listOf("android.", "okhttp3.", "java.security.")
 
