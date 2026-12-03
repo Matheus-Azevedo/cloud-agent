@@ -64,37 +64,39 @@ Desenhos lidos: `docs/design/chave.html`, `docs/design/ajustes.html`, `docs/desi
 
 ## 4. Testes
 
-| Task                     | Setup                               | Ação                       | Esperado                                                                                |
-| ------------------------ | ----------------------------------- | -------------------------- | --------------------------------------------------------------------------------------- |
-| 1.1 Fontes do domínio    | fontes em `domain/`                 | ler os imports             | sem `android.`, `okhttp3.` e `java.security.`                                           |
-| 1.2 Conta aceita         | consulta devolve nome e e-mail      | `ValidateKey.execute`      | cofre guarda conta e segredo; a tela não contém o segredo                               |
-| 1.2 Chave recusada       | consulta recusada                   | `ValidateKey.execute`      | cofre vazio, campo vazio, ajuda `Esta chave não serve.`, aviso `Não gravamos a chave.`  |
-| 1.2 Chave sem permissão  | consulta sem permissão              | `ValidateKey.execute`      | cofre vazio, campo vazio, ajuda `Esta chave não tem permissão para a API.`              |
-| 1.2 Conferência sem rede | consulta sem rede                   | `ValidateKey.execute`      | cofre vazio, aviso `Sem rede. A chave não foi gravada.`, campo mascarado                |
-| 1.2 Resposta inesperada  | consulta inesperada                 | `ValidateKey.execute`      | cofre vazio, aviso `Não gravamos a chave.`                                              |
-| 1.2 Validar sem colar    | campo em branco                     | `ValidateKey.execute`      | consulta não roda e cofre continua vazio                                                |
-| 1.3 Conta com e-mail     | cofre com nome e e-mail             | `ReadInstallation.execute` | Ajustes mostra os dois e a frase de projeto não oficial, sem o segredo                  |
-| 1.3 Chave sem e-mail     | cofre sem e-mail                    | `ReadInstallation.execute` | mostra `Sem e-mail nesta chave.`                                                        |
-| 1.3 Apagar confirmado    | cofre com conta                     | `DeleteKey.confirm`        | cofre vazio e a tela pede a chave                                                       |
-| 1.3 Apagar cancelado     | confirmação aberta                  | `DeleteKey.cancel`         | cofre conserva a conta e a confirmação fecha                                            |
-| 1.4 Chave ociosa         | sem credencial                      | ler `KeyForm.idle`         | frase, rótulo, ajuda e botão `Validar`                                                  |
-| 1.4 Consulta em curso    | rascunho preenchido                 | `KeyForm.validating`       | campo desabilitado e mascarado, ajuda `Conferindo a conta.`, rótulo `Validar` reservado |
-| 1.4 Chave gravada        | consulta aceita                     | `ValidateKey.execute`      | tela Ajustes, aviso `Chave gravada neste aparelho.`, sem lista                          |
-| 1.4 Primeira tela        | cofre vazio                         | `ReadInstallation.execute` | pede a chave e não lista agente                                                         |
-| 2.1 Corpo com e-mail     | JSON com `apiKeyName` e `userEmail` | ler o corpo                | conta com os dois                                                                       |
-| 2.1 Corpo sem e-mail     | JSON só com `apiKeyName`            | ler o corpo                | nome sem e-mail                                                                         |
-| 2.2 Status               | códigos `200`, `401`, `403` e outro | mapear a resposta          | aceita, recusada, sem permissão ou inesperada, sem rede no teste                        |
-| 2.3 Linha de log         | método, caminho e status            | `httpLogLine`              | a linha é só esses três e o fonte não cita `Authorization`                              |
-| 3.1 Cifra e apaga        | chave AES gerada no teste           | gravar e apagar            | bytes sem o segredo; arquivo some                                                       |
-| 3.2 Keystore             | fonte do adaptador                  | ler o arquivo              | cita `AndroidKeyStore` e o alias `dev.remoteagent.api-key`                              |
-| 3.3 Regras de backup     | manifesto e XML                     | ler os arquivos            | `allowBackup` desligado e `credential.bin` fora do backup e da transferência            |
-| 4.1 Manifesto com rede   | manifesto                           | ler o arquivo              | retrato e `android.permission.INTERNET`                                                 |
+| Task                         | Setup                               | Ação                       | Esperado                                                                                |
+| ---------------------------- | ----------------------------------- | -------------------------- | --------------------------------------------------------------------------------------- |
+| 1.1 Fontes do domínio        | fontes em `domain/`                 | ler os imports             | sem `android.`, `okhttp3.` e `java.security.`                                           |
+| 1.2 Conta aceita             | consulta devolve nome e e-mail      | `ValidateKey.execute`      | cofre guarda conta e segredo; a tela não contém o segredo                               |
+| 1.2 Chave recusada           | consulta recusada                   | `ValidateKey.execute`      | cofre vazio, campo vazio, ajuda `Esta chave não serve.`, aviso `Não gravamos a chave.`  |
+| 1.2 Chave sem permissão      | consulta sem permissão              | `ValidateKey.execute`      | cofre vazio, campo vazio, ajuda `Esta chave não tem permissão para a API.`              |
+| 1.2 Conferência sem rede     | consulta sem rede                   | `ValidateKey.execute`      | cofre vazio, aviso `Sem rede. A chave não foi gravada.`, campo mascarado                |
+| 1.2 Resposta inesperada      | consulta inesperada                 | `ValidateKey.execute`      | cofre vazio, aviso `Não gravamos a chave.`                                              |
+| 1.2 Validar sem colar        | campo em branco                     | `ValidateKey.execute`      | consulta não roda e cofre continua vazio                                                |
+| 1.3 Conta com e-mail         | cofre com nome e e-mail             | `ReadInstallation.execute` | Ajustes mostra os dois e a frase de projeto não oficial, sem o segredo                  |
+| 1.3 Chave sem e-mail         | cofre sem e-mail                    | `ReadInstallation.execute` | mostra `Sem e-mail nesta chave.`                                                        |
+| 1.3 Apagar confirmado        | cofre com conta                     | `DeleteKey.confirm`        | cofre vazio e a tela pede a chave                                                       |
+| 1.3 Apagar cancelado         | confirmação aberta                  | `DeleteKey.cancel`         | cofre conserva a conta e a confirmação fecha                                            |
+| 1.4 Chave ociosa             | sem credencial                      | ler `KeyForm.idle`         | frase, rótulo, ajuda e botão `Validar`                                                  |
+| 1.4 Consulta em curso        | rascunho preenchido                 | `KeyForm.validating`       | campo desabilitado e mascarado, ajuda `Conferindo a conta.`, rótulo `Validar` reservado |
+| 1.4 Chave gravada            | consulta aceita                     | `ValidateKey.execute`      | tela Ajustes, aviso `Chave gravada neste aparelho.`, sem lista                          |
+| 1.4 Primeira tela            | cofre vazio                         | `ReadInstallation.execute` | pede a chave e não lista agente                                                         |
+| 2.1 Corpo com e-mail         | JSON com `apiKeyName` e `userEmail` | ler o corpo                | conta com os dois                                                                       |
+| 2.1 Corpo sem e-mail         | JSON só com `apiKeyName`            | ler o corpo                | nome sem e-mail                                                                         |
+| 2.2 Status                   | códigos `200`, `401`, `403` e outro | mapear a resposta          | aceita, recusada, sem permissão ou inesperada, sem rede no teste                        |
+| 2.3 Linha de log             | método, caminho e status            | `httpLogLine`              | a linha é só esses três e o fonte não cita `Authorization`                              |
+| 3.1 Cifra e apaga            | chave AES gerada no teste           | gravar e apagar            | bytes sem o segredo; arquivo some                                                       |
+| 3.2 Keystore                 | fonte do adaptador                  | ler o arquivo              | cita `AndroidKeyStore` e o alias `dev.remoteagent.api-key`                              |
+| 3.3 Regras de backup         | manifesto e XML                     | ler os arquivos            | `allowBackup` desligado e `credential.bin` fora do backup e da transferência            |
+| 4.1 Manifesto com rede       | manifesto                           | ler o arquivo              | retrato e `android.permission.INTERNET`                                                 |
+| 4.4 Barra inferior escondida | fonte da activity                   | ler o arquivo              | esconde `navigationBars` e aplica o recuo                                               |
 
 ## 5. Riscos
 
 - O Keystore não roda na JVM → o teste da cifra usa chave AES efêmera; o teste do fonte amarra o alias.
 - A lista desenhada depois de gravar não entra → o aviso fica em Ajustes.
 - Teste commitado não usa chave da plataforma → o valor nasce no teste, sem o prefixo do glossário.
+- A barra do tablet cobria o aviso → a activity esconde `navigationBars` e recua o conteúdo.
 
 ## 6. TBD
 

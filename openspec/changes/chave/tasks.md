@@ -25,6 +25,7 @@
 - [x] 4.1 Trocar a abertura pela tela da chave, em retrato, com a permissão `INTERNET`. Cobre o requisito Manifesto em retrato com internet, com o teste do cenário Manifesto com rede.
 - [x] 4.2 Desenhar a chave com os estados ociosa, validando, recusada, sem permissão e sem rede, aviso no rodapé e botão que não muda de largura.
 - [x] 4.3 Desenhar Ajustes com a conta, a frase de projeto não oficial, a folha de confirmação e a volta para a chave. Sem lista e sem botão Voltar.
+- [x] 4.4 Esconder a barra de navegação com a activity aberta e recuar o aviso. Cobre o requisito Barra inferior não cobre o aviso, com o teste do cenário Barra inferior escondida.
 
 ## 5. Caderno
 

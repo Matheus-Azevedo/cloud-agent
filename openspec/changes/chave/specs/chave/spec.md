@@ -149,3 +149,12 @@ O adaptador SHALL ler `apiKeyName` e, se vier, `userEmail` do corpo de `GET /v1/
 
 - **WHEN** o corpo traz `apiKeyName` e omite `userEmail`
 - **THEN** a conta fica com o nome e sem e-mail
+
+### Requirement: Barra inferior não cobre o aviso
+
+Enquanto a activity está aberta, o app SHALL esconder a barra de navegação do aparelho. O aviso SHALL ficar acima dessa área se o sistema a mostrar de novo.
+
+#### Scenario: Barra inferior escondida
+
+- **WHEN** o fonte da activity é lido
+- **THEN** ele esconde `navigationBars` e aplica o recuo dessa barra no conteúdo
