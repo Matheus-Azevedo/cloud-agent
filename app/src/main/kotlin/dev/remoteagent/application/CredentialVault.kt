@@ -10,5 +10,7 @@ interface CredentialVault {
 
     fun load(): Account?
 
+    fun readSecret(): String?
+
     fun delete()
 }

@@ -13,14 +13,7 @@ class ValidateKey(
         return when (val result = lookup.lookup(draft)) {
             is Validation.Accepted -> {
                 vault.save(draft, result.account)
-                Session.Settings(
-                    SettingsForm(
-                        keyName = result.account.keyName,
-                        email = result.account.email,
-                        notice = "Chave gravada neste aparelho.",
-                        confirming = false,
-                    ),
-                )
+                Session.Agents(AgentsForm.loading(notice = "Chave gravada neste aparelho."))
             }
 
             Validation.Rejected -> {

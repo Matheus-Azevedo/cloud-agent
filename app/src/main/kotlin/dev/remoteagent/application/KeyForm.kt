@@ -14,10 +14,21 @@ data class KeyForm(
 
     val help: String =
         when (phase) {
-            Phase.Validating -> "Conferindo a conta."
-            Phase.Rejected -> "Esta chave não serve."
-            Phase.Forbidden -> "Esta chave não tem permissão para a API."
-            Phase.Idle, Phase.Offline, Phase.Unexpected -> "Crie em Grok Dashboard → API Keys."
+            Phase.Validating -> {
+                "Conferindo a conta."
+            }
+
+            Phase.Rejected -> {
+                "Esta chave não serve."
+            }
+
+            Phase.Forbidden -> {
+                "Esta chave não tem permissão para a API."
+            }
+
+            Phase.Idle, Phase.NeedsCredential, Phase.Offline, Phase.Unexpected -> {
+                "Crie em Grok Dashboard → API Keys."
+            }
         }
 
     val helpIsError: Boolean = phase == Phase.Rejected || phase == Phase.Forbidden
@@ -26,10 +37,15 @@ data class KeyForm(
         when (phase) {
             Phase.Rejected, Phase.Forbidden, Phase.Unexpected -> "Não gravamos a chave."
             Phase.Offline -> "Sem rede. A chave não foi gravada."
+            Phase.NeedsCredential -> "Entre com a sua chave para ver os agentes."
             Phase.Idle, Phase.Validating -> null
         }
 
-    val noticeIsError: Boolean = notice != null
+    val noticeIsError: Boolean =
+        phase == Phase.Rejected ||
+            phase == Phase.Forbidden ||
+            phase == Phase.Offline ||
+            phase == Phase.Unexpected
     val busy: Boolean = phase == Phase.Validating
     val fieldEnabled: Boolean = phase != Phase.Validating
     val masked: Boolean =
@@ -43,12 +59,15 @@ data class KeyForm(
         Forbidden,
         Offline,
         Unexpected,
+        NeedsCredential,
     }
 
     companion object {
         const val MASK: String = "••••••••••••"
 
         fun idle(): KeyForm = KeyForm(Phase.Idle, "")
+
+        fun needsCredential(): KeyForm = KeyForm(Phase.NeedsCredential, "")
 
         fun validating(draft: String): KeyForm = KeyForm(Phase.Validating, draft)
     }

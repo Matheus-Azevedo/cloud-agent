@@ -5,6 +5,10 @@ sealed class Session {
         val form: KeyForm,
     ) : Session()
 
+    data class Agents(
+        val form: AgentsForm,
+    ) : Session()
+
     data class Settings(
         val form: SettingsForm,
     ) : Session()

@@ -36,12 +36,18 @@ class FileCredentialVault(
     }
 
     override fun load(): Account? {
+        val payload = readPayload() ?: return null
+        return Account(keyName = payload.keyName, email = payload.email)
+    }
+
+    override fun readSecret(): String? = readPayload()?.secret
+
+    private fun readPayload(): StoredPayload? {
         if (!file.isFile) {
             return null
         }
         val plaintext = AesGcm().decrypt(keys.current(), file.readBytes())
-        val payload = vaultJson.decodeFromString<StoredPayload>(plaintext.decodeToString())
-        return Account(keyName = payload.keyName, email = payload.email)
+        return vaultJson.decodeFromString<StoredPayload>(plaintext.decodeToString())
     }
 
     override fun delete() {

@@ -16,6 +16,10 @@ val PrimaryFg = Color(0xFFFAFAFA)
 val Falha = Color(0xFFB91C1C)
 val DangerBorder = Color(0xFFFECACA)
 val Scrim = Color(0x7318181B)
+val Parado = Color(0xFF52525B)
+val ParadoBg = Color(0xFFF4F4F5)
+val Curso = Color(0xFFB45309)
+val CursoBg = Color(0xFFFEF3C7)
 
 @Composable
 fun RemoteAgentTheme(content: @Composable () -> Unit) {
