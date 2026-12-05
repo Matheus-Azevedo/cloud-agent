@@ -77,7 +77,7 @@ O app fala só com `https://api.cursor.com`. Não há servidor nosso no meio. A 
 
 ## Onde o código mora
 
-`app/src/main/kotlin/dev/remoteagent/`, nos pacotes da tabela acima. A change `fundacao` criou o módulo. A change `chave` acrescentou o adaptador de `GET /v1/me` e o cofre da chave. A lista de agentes ainda não existe.
+`app/src/main/kotlin/dev/remoteagent/`, nos pacotes da tabela acima. A change `fundacao` criou o módulo. A change `chave` acrescentou o adaptador de `GET /v1/me` e o cofre da chave. A change `agentes` lista a conta com `GET /v1/agents`.
 
 ## Projeto irmão
 
