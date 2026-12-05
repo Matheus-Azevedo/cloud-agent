@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Colar a chave, confirmar em `GET /v1/me`, guardar cifrada no aparelho e apagar em Ajustes.
+Colar a chave, confirmar em `GET /v1/me`, guardar cifrada no aparelho e apagar em Configurações.
 
 ## Requirements
 
@@ -78,37 +78,37 @@ Enquanto a consulta corre, o campo SHALL ficar desabilitado e mascarado, a ajuda
 - **WHEN** a validação está em curso
 - **THEN** o campo fica desabilitado, o texto visível não é o segredo, a ajuda é `Conferindo a conta.` e o botão reserva a largura do rótulo `Validar`
 
-### Requirement: Sucesso abre Ajustes
+### Requirement: Sucesso abre a lista
 
-Depois de gravar, a sessão SHALL abrir Ajustes e o aviso SHALL ser `Chave gravada neste aparelho.` A lista de agentes SHALL NOT ser desenhada.
+Depois de gravar, a sessão SHALL abrir a lista de agentes carregando e o aviso SHALL ser `Chave gravada neste aparelho.` A tela SHALL NOT ser Configurações.
 
 #### Scenario: Chave gravada
 
 - **WHEN** a validação grava a conta
-- **THEN** a tela visível é Ajustes, o aviso é `Chave gravada neste aparelho.` e não há lista de agentes
+- **THEN** a tela visível é a lista carregando, o aviso é `Chave gravada neste aparelho.` e não é Configurações
 
-### Requirement: Ajustes mostra a conta
+### Requirement: Configurações mostra a conta
 
-Ajustes SHALL mostrar a frase `A chave desta instalação. Apagar tira o acesso deste aparelho.`, o nome da chave e, quando existir, o e-mail. Sem e-mail, SHALL mostrar `Sem e-mail nesta chave.` e SHALL NOT inventar conta. A frase fixa SHALL ser `Projeto não oficial. A API está em beta. Cada pessoa usa a própria chave. Iniciar um agente pede um plano com cloud agents. Este app não tem vínculo com o Remote Control do iOS.`
+Configurações SHALL mostrar a frase `A chave desta instalação. Apagar tira o acesso deste aparelho.`, o nome da chave e, quando existir, o e-mail. Sem e-mail, SHALL mostrar `Sem e-mail nesta chave.` e SHALL NOT inventar conta. A frase fixa SHALL ser `Projeto não oficial. A API está em beta. Cada pessoa usa a própria chave. Iniciar um agente pede um plano com cloud agents. Este app não tem vínculo com o Remote Control do iOS.` O título SHALL ser `Configurações`.
 
 #### Scenario: Conta com e-mail
 
 - **WHEN** a credencial gravada tem nome e e-mail
-- **THEN** Ajustes mostra os dois, a frase da instalação e a frase de projeto não oficial, e não mostra o segredo
+- **THEN** Configurações mostra os dois, a frase da instalação e a frase de projeto não oficial, e não mostra o segredo
 
 #### Scenario: Chave sem e-mail
 
 - **WHEN** a credencial gravada não tem e-mail
-- **THEN** Ajustes mostra o nome e o texto `Sem e-mail nesta chave.`
+- **THEN** Configurações mostra o nome e o texto `Sem e-mail nesta chave.`
 
 ### Requirement: Apagar remove a chave
 
-Confirmar SHALL apagar o arquivo e SHALL voltar para a tela da chave. Cancelar SHALL NOT apagar.
+Confirmar SHALL apagar o arquivo e SHALL voltar para a tela da chave com o aviso `Entre com a sua chave para ver os agentes.` Cancelar SHALL NOT apagar.
 
 #### Scenario: Apagar confirmado
 
 - **WHEN** a pessoa confirma apagar
-- **THEN** o cofre fica vazio e a tela volta a pedir a chave
+- **THEN** o cofre fica vazio, a tela volta a pedir a chave e o aviso é `Entre com a sua chave para ver os agentes.`
 
 #### Scenario: Apagar cancelado
 
