@@ -27,9 +27,11 @@ class FileCredentialVaultTest {
         assertFalse(String(stored, Charsets.UTF_8).contains(secret))
         assertTrue(String(plaintext, Charsets.UTF_8).contains(secret))
         assertEquals(account, vault.load())
+        assertEquals(secret, vault.readSecret())
         vault.delete()
         assertFalse(file.exists())
         assertNull(vault.load())
+        assertNull(vault.readSecret())
     }
 }
 

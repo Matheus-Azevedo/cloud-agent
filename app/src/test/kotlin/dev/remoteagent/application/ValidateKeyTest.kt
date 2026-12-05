@@ -19,13 +19,13 @@ class ValidateKeyTest {
 
         val session = ValidateKey(lookup, vault).execute(secret)
 
-        val settings = session as Session.Settings
+        val agents = session as Session.Agents
         assertEquals(secret, vault.savedSecret)
         assertEquals(account, vault.load())
-        assertEquals("Chave gravada neste aparelho.", settings.form.notice)
-        assertFalse(settings.form.listsAgents)
-        assertFalse(settings.form.showsBack)
-        assertFalse(visibleText(settings.form).contains(secret))
+        assertEquals(AgentsForm.Phase.Loading, agents.form.phase)
+        assertEquals("Chave gravada neste aparelho.", agents.form.notice)
+        assertTrue(agents.form.listsAgents)
+        assertFalse(visibleAgents(agents.form).contains(secret))
     }
 
     @Test
@@ -139,12 +139,26 @@ class InstallationTest {
     }
 
     @Test
+    fun savedKeyOpensTheAgentList() {
+        val secret = localSecret()
+        val vault = FakeVault()
+        vault.save(secret, Account("Celular", "ana.ribeiro@example.com"))
+
+        val form = (ReadInstallation(vault).execute() as Session.Agents).form
+
+        assertEquals(AgentsForm.Phase.Loading, form.phase)
+        assertTrue(form.listsAgents)
+        assertNull(form.notice)
+        assertFalse(visibleAgents(form).contains(secret))
+    }
+
+    @Test
     fun settingsShowsNameAndEmail() {
         val secret = localSecret()
         val vault = FakeVault()
         vault.save(secret, Account("Celular", "ana.ribeiro@example.com"))
 
-        val form = (ReadInstallation(vault).execute() as Session.Settings).form
+        val form = (OpenSettings(vault).execute(AgentsForm.loading(null)) as Session.Settings).form
 
         assertEquals("Celular", form.keyName)
         assertEquals("ana.ribeiro@example.com", form.email)
@@ -159,7 +173,7 @@ class InstallationTest {
         val vault = FakeVault()
         vault.save(localSecret(), Account("CI da loja", null))
 
-        val form = (ReadInstallation(vault).execute() as Session.Settings).form
+        val form = (OpenSettings(vault).execute(AgentsForm.loading(null)) as Session.Settings).form
 
         assertEquals("CI da loja", form.keyName)
         assertNull(form.email)
@@ -173,8 +187,11 @@ class InstallationTest {
 
         val session = DeleteKey(vault).confirm()
 
+        val form = (session as Session.Key).form
         assertNull(vault.load())
-        assertTrue((session as Session.Key).form.asksForKey)
+        assertTrue(form.asksForKey)
+        assertEquals("Entre com a sua chave para ver os agentes.", form.notice)
+        assertFalse(form.noticeIsError)
     }
 
     @Test
@@ -198,6 +215,19 @@ class InstallationTest {
 }
 
 internal fun localSecret(): String = "valor-" + UUID.randomUUID()
+
+internal fun visibleAgents(form: AgentsForm): String =
+    listOfNotNull(
+        form.title,
+        form.phrase,
+        form.emptyCopy,
+        form.notice,
+        form.moreLabel,
+        form.createLabel,
+        form.retryLabel,
+        form.settingsLabel,
+    ).plus(form.lines.flatMap { line -> listOf(line.name, line.stateLabel, line.whenLabel) })
+        .joinToString("\n")
 
 internal fun visibleText(form: SettingsForm): String =
     listOfNotNull(
@@ -227,6 +257,8 @@ internal class FakeVault : CredentialVault {
     }
 
     override fun load(): Account? = account
+
+    override fun readSecret(): String? = if (account == null) null else savedSecret
 
     override fun delete() {
         savedSecret = null

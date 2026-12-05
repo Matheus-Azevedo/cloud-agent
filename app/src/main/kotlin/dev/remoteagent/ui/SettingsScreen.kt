@@ -27,6 +27,7 @@ fun SettingsScreen(
     onAskDelete: () -> Unit,
     onCancelDelete: () -> Unit,
     onConfirmDelete: () -> Unit,
+    onBack: () -> Unit,
 ) {
     Box(
         modifier =
@@ -35,7 +36,7 @@ fun SettingsScreen(
                 .background(Bg),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            AppBar(form.title)
+            AppBar(title = form.title, onBack = if (form.showsBack) onBack else null)
             Column(
                 modifier =
                     Modifier

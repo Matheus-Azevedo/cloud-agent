@@ -1,6 +1,7 @@
 package dev.remoteagent.ui
 
 import dev.remoteagent.repositoryFile
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -12,6 +13,8 @@ class ActivityWindowTest {
         assertTrue(source.contains("WindowInsets.Type.navigationBars()"))
         assertTrue(source.contains("controller.hide("))
         assertTrue(source.contains("navigationBarsPadding()"))
+        assertTrue(source.contains("statusBarsPadding()"))
+        assertFalse(source.contains("Type.statusBars()"))
         assertTrue(source.contains("peekDecorView()"))
     }
 }
