@@ -15,7 +15,7 @@ Estados: ociosa, validando, chave recusada (`401`), sem permissão (`403`), sem 
 
 Lista. Cada linha tem nome, estado (`ACTIVE`, `IDLE`, `ARCHIVED` não entra) e data. Puxar atualiza. O fim da lista pede a página seguinte se houver `nextCursor`.
 
-Estados: carregando, com itens, vazia, erro com botão de tentar de novo, sem chave (volta para a tela da chave). Um botão cria agente. Outro abre Ajustes.
+Estados: carregando, com itens, vazia, erro com botão de tentar de novo, sem chave (volta para a tela da chave). Um botão cria agente. Outro abre Configurações.
 
 ## Novo agente
 
@@ -35,7 +35,7 @@ Destino desta máquina. A pessoa vê as pastas que o `workspace-agent` já guard
 
 Estados: com pastas, vazia, processo sem resposta.
 
-## Ajustes
+## Configurações
 
 Nome da chave e e-mail quando `GET /v1/me` trouxe. Botão destrutivo para apagar a chave, com confirmação. Frase fixa: projeto não oficial, API em beta, chave de quem usa, plano com cloud agents necessário para iniciar agente, sem vínculo com o Remote Control do iOS.
 

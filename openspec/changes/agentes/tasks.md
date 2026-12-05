@@ -5,7 +5,7 @@
 - [x] 1.1 Gravar o agente da lista, os rótulos `Em curso` e `Parado` e a data no fuso recebido, em `dev.remoteagent.domain`, sem Android, HTTP nem Keystore. Cobre o requisito Primeira página sem arquivados, com o teste do cenário Página com em curso e parado, e o requisito Domínio sem Android.
 - [x] 1.2 Implementar `ListAgents` para a primeira página, a página seguinte, o fim, o atualizar, a lista vazia e a falha que mantém as linhas. Cobre os requisitos Fim da lista e página seguinte, Atualizar substitui a página, Lista vazia e Falha mantém a lista, com um teste por cenário.
 - [x] 1.3 Sem segredo, devolver a chave com o aviso de entrar de novo e não consultar. O estado visível não contém o segredo. Cobre os requisitos Sem credencial volta para a chave e Tela da lista, com os testes dos cenários Lista sem chave, Lista carregando e Segredo fora da lista.
-- [x] 1.4 `Novo agente` e a linha não disparam outro pedido. O ícone abre Ajustes e Voltar restaura a lista. Cobre os requisitos Novo agente e a linha não navegam e Ajustes a partir da lista, com os testes dos cenários Toque sem outra chamada e Ida e volta.
+- [x] 1.4 `Novo agente` e a linha não disparam outro pedido. O ícone abre Configurações e Voltar restaura a lista. Cobre os requisitos Novo agente e a linha não navegam e Configurações a partir da lista, com os testes dos cenários Toque sem outra chamada e Ida e volta.
 - [x] 1.5 No aceite, `ValidateKey` abre a lista carregando com o aviso de chave gravada. Apagar volta para a chave com o aviso de entrar de novo. Cobre os requisitos Sucesso abre a lista e Apagar remove a chave, com os testes dos cenários Chave gravada e Apagar confirmado.
 
 ## 2. Adaptador
@@ -17,7 +17,7 @@
 ## 3. Telas
 
 - [x] 3.1 Desenhar Agentes com carregando, itens, vazia, erro e o aviso no rodapé, repetindo `docs/design/agentes.html` e o estado Gravada de `docs/design/chave.html`.
-- [x] 3.2 Ligar a abertura com credencial, o sucesso da validação, o ícone Ajustes, Voltar e apagar a essa lista.
+- [x] 3.2 Ligar a abertura com credencial, o sucesso da validação, o ícone Configurações, Voltar e apagar a essa lista. O conteúdo fica abaixo da barra de status.
 
 ## 4. Caderno
 

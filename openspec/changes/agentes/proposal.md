@@ -8,7 +8,7 @@ Com a chave gravada, o app ainda abre Ajustes e não mostra os agentes da conta 
 - Puxar atualiza a primeira página. `Mostrar mais` pede a seguinte enquanto existir `nextCursor`. A ausência de `nextCursor` é o fim.
 - A lista tem os estados do mockup: carregando, com itens, vazia, erro com a lista que já estava e sem chave.
 - Gravar a chave passa a abrir essa lista, com o aviso `Chave gravada neste aparelho.` **BREAKING** para o requisito da chave que abria Ajustes.
-- Ajustes continua acessível pelo ícone e ganha Voltar. Apagar a chave volta para a tela da chave.
+- Configurações continua acessível pelo ícone de engrenagem e ganha Voltar. Apagar a chave volta para a tela da chave.
 
 ## Capabilities
 
@@ -22,7 +22,7 @@ Com a chave gravada, o app ainda abre Ajustes e não mostra os agentes da conta 
 
 ## Impact
 
-- Código em `app/`: domínio do agente, caso de uso de listar, adaptador de `GET /v1/agents` e a tela Agentes. Ajustes e a sessão passam a conviver com essa tela.
+- Código em `app/`: domínio do agente, caso de uso de listar, adaptador de `GET /v1/agents` e a tela Agentes. Configurações e a sessão passam a conviver com essa tela.
 - Nenhuma biblioteca nova. OkHttp e Compose já estão no módulo.
 - `openspec/specs/chave/spec.md` muda no archive. O repositório irmão não muda.
 

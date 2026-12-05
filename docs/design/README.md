@@ -4,28 +4,28 @@ Mockups estáticos do app, já na versão escolhida. Cada arquivo é uma tela. O
 
 Como ver: abra [`index.html`](index.html) no navegador. Não precisa de servidor nem de build. O que se vê é um telefone. A barra de horário e o traço de baixo são do aparelho desenhado. O app Android não implementa essas duas peças.
 
-| Tela        | Arquivo                      | O que mostra                                                                    |
-| ----------- | ---------------------------- | ------------------------------------------------------------------------------- |
-| Chave       | [chave.html](chave.html)     | Colar, validar, recusa, falta de permissão, sem rede e a lista depois de gravar |
-| Agentes     | [agentes.html](agentes.html) | Lista, carregando, vazia, erro e a volta para a chave                           |
-| Novo agente | [novo.html](novo.html)       | URL, lista do GitHub, modelo, pull request, limite, plano e o agente criado     |
-| Agente      | [agente.html](agente.html)   | Texto, ferramenta, continuação, cancelar, falha, ocupado e ao vivo expirado     |
-| Pastas      | [pastas.html](pastas.html)   | Lista desta máquina para abrir a run. O cadastro fica na página do processo     |
-| Ajustes     | [ajustes.html](ajustes.html) | Conta, confirmação de apagar e chave sem e-mail                                 |
+| Tela          | Arquivo                      | O que mostra                                                                    |
+| ------------- | ---------------------------- | ------------------------------------------------------------------------------- |
+| Chave         | [chave.html](chave.html)     | Colar, validar, recusa, falta de permissão, sem rede e a lista depois de gravar |
+| Agentes       | [agentes.html](agentes.html) | Lista, carregando, vazia, erro e a volta para a chave                           |
+| Novo agente   | [novo.html](novo.html)       | URL, lista do GitHub, modelo, pull request, limite, plano e o agente criado     |
+| Agente        | [agente.html](agente.html)   | Texto, ferramenta, continuação, cancelar, falha, ocupado e ao vivo expirado     |
+| Pastas        | [pastas.html](pastas.html)   | Lista desta máquina para abrir a run. O cadastro fica na página do processo     |
+| Configurações | [ajustes.html](ajustes.html) | Conta, confirmação de apagar e chave sem e-mail                                 |
 
 ## Escolha da tela
 
 Decidida em 1 dez 2026. O HTML mostra só esta versão.
 
-| Tela        | O que fica                                                                                                                                      |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Todas       | Um telefone de 390px de largura. Blocos empilhados. Botão principal na largura da tela. Sem layout de tablet no primeiro corte                  |
-| Chave       | Campo único e Validar. No sucesso o campo some e abre a lista                                                                                   |
-| Agentes     | Cartões, não tabela. Em curso e Parado no lugar de ACTIVE e IDLE. Mostrar mais quando houver outra página                                       |
-| Novo agente | URL sempre editável. A lista do GitHub ajuda e não impede colar GitLab, Bitbucket ou Azure DevOps. Padrão da conta é a primeira opção de modelo |
-| Agente      | Uma run. Cancelar só com run ativa. O ícone abre `agent.url` no navegador do aparelho                                                           |
-| Pastas      | Só escolha. Cadastrar e retirar abrem a página local do `workspace-agent`                                                                       |
-| Ajustes     | A frase de projeto não oficial fica no corpo, não num aviso passageiro. Apagar pede confirmação numa folha                                      |
+| Tela          | O que fica                                                                                                                                      |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Todas         | Um telefone de 390px de largura. Blocos empilhados. Botão principal na largura da tela. Sem layout de tablet no primeiro corte                  |
+| Chave         | Campo único e Validar. No sucesso o campo some e abre a lista                                                                                   |
+| Agentes       | Cartões, não tabela. Em curso e Parado no lugar de ACTIVE e IDLE. Mostrar mais quando houver outra página                                       |
+| Novo agente   | URL sempre editável. A lista do GitHub ajuda e não impede colar GitLab, Bitbucket ou Azure DevOps. Padrão da conta é a primeira opção de modelo |
+| Agente        | Uma run. Cancelar só com run ativa. O ícone abre `agent.url` no navegador do aparelho                                                           |
+| Pastas        | Só escolha. Cadastrar e retirar abrem a página local do `workspace-agent`                                                                       |
+| Configurações | A frase de projeto não oficial fica no corpo, não num aviso passageiro. Apagar pede confirmação numa folha                                      |
 
 ## Regras aplicadas
 

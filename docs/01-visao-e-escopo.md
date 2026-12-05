@@ -26,7 +26,7 @@ A base é `https://api.cursor.com`. A autenticação é `Authorization: Bearer`.
 
 ## Primeiro corte
 
-- Colar a chave, validar e guardar. Apagar a chave em Ajustes.
+- Colar a chave, validar e guardar. Apagar a chave em Configurações.
 - Lista paginada, sem arquivados, com atualização manual.
 - Criar com URL, branch opcional e prompt. A lista de repositórios do GitHub ajuda a escolher. GitLab, Bitbucket, Azure DevOps e GitHub Enterprise Server entram pela URL.
 - Modelo escolhido em `GET /v1/models`, ou omitido para valer o padrão da conta.
