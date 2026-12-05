@@ -71,12 +71,12 @@ Pedir a lista sem segredo no cofre SHALL abrir a tela da chave com o aviso `Entr
 
 ### Requirement: Tela da lista
 
-A lista SHALL mostrar o título `Agentes`, a frase `Agentes de nuvem desta conta. Puxe a lista para atualizar.` e o ícone `Ajustes`. No carregamento da primeira leitura SHALL mostrar três blocos no lugar das linhas. O estado SHALL NOT conter o segredo.
+A lista SHALL mostrar o título `Agentes`, a frase `Agentes de nuvem desta conta. Puxe a lista para atualizar.` e o ícone `Configurações`. No carregamento da primeira leitura SHALL mostrar três blocos no lugar das linhas. O estado SHALL NOT conter o segredo.
 
 #### Scenario: Lista carregando
 
 - **WHEN** a primeira leitura ainda não voltou
-- **THEN** a tela mostra esse título, essa frase e o ícone `Ajustes`, e reserva três blocos
+- **THEN** a tela mostra esse título, essa frase e o ícone `Configurações`, e reserva três blocos
 
 #### Scenario: Segredo fora da lista
 
@@ -92,14 +92,23 @@ O botão `Novo agente` SHALL aparecer com a lista pronta ou vazia e SHALL NOT ch
 - **WHEN** a pessoa toca em `Novo agente` ou numa linha
 - **THEN** a tela continua na lista e não há outro pedido
 
-### Requirement: Ajustes a partir da lista
+### Requirement: Configurações a partir da lista
 
-O ícone `Ajustes` SHALL abrir Ajustes com `Voltar`. `Voltar` SHALL restaurar a mesma lista sem outro pedido.
+O ícone `Configurações` SHALL abrir Configurações com `Voltar`. `Voltar` SHALL restaurar a mesma lista sem outro pedido. O ícone SHALL ser uma engrenagem, não um sol de traços.
 
 #### Scenario: Ida e volta
 
-- **WHEN** a pessoa abre Ajustes na lista e depois volta
-- **THEN** Ajustes mostra `Voltar` e a lista restaurada é a mesma, sem outro pedido
+- **WHEN** a pessoa abre Configurações na lista e depois volta
+- **THEN** Configurações mostra `Voltar` e a lista restaurada é a mesma, sem outro pedido
+
+### Requirement: Barra de status não cobre o app
+
+A barra de status SHALL continuar visível. O conteúdo SHALL começar abaixo dela, para a bateria não cobrir o ícone.
+
+#### Scenario: Recuo da barra de status
+
+- **WHEN** o fonte da activity é lido
+- **THEN** ele aplica o recuo de `statusBars` e não esconde essa barra
 
 ### Requirement: Leitura do corpo
 

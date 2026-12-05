@@ -49,7 +49,7 @@ Na criação, `GET /v1/models` alimenta a lista. A primeira opção é o padrão
 
 ### RF-009 — Apagar a chave
 
-Em Ajustes, apagar a chave remove o segredo do aparelho e volta para a tela da chave. A lista em memória some junto.
+Em Configurações, apagar a chave remove o segredo do aparelho e volta para a tela da chave. A lista em memória some junto.
 
 ## Não funcionais
 
@@ -71,7 +71,7 @@ Texto da interface em português. Identificadores de código em inglês. Mensage
 
 ### RNF-005 — O que o app é
 
-Ajustes e o README dizem: projeto não oficial, API em beta, chave de quem usa, plano com cloud agents necessário para iniciar agente, sem vínculo com o Remote Control do iOS.
+Configurações e o README dizem: projeto não oficial, API em beta, chave de quem usa, plano com cloud agents necessário para iniciar agente, sem vínculo com o Remote Control do iOS.
 
 ### RNF-006 — Licença e publicação
 
