@@ -31,7 +31,7 @@ data class AgentsForm(
     val retryLabel: String = "Tentar de novo"
     val settingsLabel: String = "Configurações"
     val listsAgents: Boolean = true
-    val opensCreate: Boolean = false
+    val opensCreate: Boolean = true
     val opensRun: Boolean = false
     val failed: Boolean = phase == Phase.Failed
     val noticeIsError: Boolean = failed

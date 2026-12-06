@@ -164,7 +164,7 @@ class ListAgentsTest {
     }
 
     @Test
-    fun createAndOpenStayOnTheList() {
+    fun openStaysOnTheListAndCreateOpensTheForm() {
         val form =
             AgentsForm.loading(null).copy(
                 lines = listOf(AgentLine("bc-1", "README de instalação", "Parado", "30 nov, 11:02")),
@@ -172,12 +172,12 @@ class ListAgentsTest {
             )
         val actions = AgentListActions()
 
-        val created = actions.create(form) as Session.Agents
+        val created = actions.create(form) as Session.Create
         val opened = actions.open(form) as Session.Agents
 
-        assertFalse(created.form.opensCreate)
+        assertEquals("Novo agente", created.form.title)
+        assertEquals(form, created.form.list)
         assertFalse(opened.form.opensRun)
-        assertEquals(form.lines, created.form.lines)
         assertEquals(form.lines, opened.form.lines)
     }
 
