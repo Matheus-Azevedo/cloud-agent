@@ -38,9 +38,12 @@ O mockup não tem campos de endereço, de segredo nem de prompt, e o toque da li
 5. `201` permanece na tela Pastas e mostra `Run aberta nesta pasta.` Não abre `Session.Run` e não chama `api.cursor.com`. `400` mostra `Informe o prompt.` `404` mostra `Essa pasta não está na lista.` `409` mostra `Sem chave gravada, uma run local não começa.` `502` mostra `A run não começou.` Falha de transporte no `POST` usa o mesmo aviso de processo sem resposta.
 6. A escuta da casa é HTTP. O manifesto declara `android:usesCleartextTraffic="true"` para o endereço informado pela pessoa. Endereço `https` continua válido para o túnel. O app não fixa IP.
 7. O log da chamada é método, caminho e status. Não inclui segredo, prompt, `Authorization` nem a chave da plataforma. O domínio só conhece nome e caminho.
+8. Sem caminho gravado, a pessoa escolhe `Cabo`, `Wi-Fi` ou `Túnel`. `Cabo` preenche `http://127.0.0.1:8765` e avisa que só vale com o tablet no cabo. `Wi-Fi` pede o endereço da página Celular. `Túnel` pede o endereço da página Túnel. O segredo é sempre o da página Celular. O caminho gravado fica junto do endereço, fora de backup.
+9. A queda é percebida no pedido seguinte: abrir a tela, `Atualizar`, `Tentar de novo` ou `Abrir run`. Não há vigia de rede em segundo plano. A lista pronta ou vazia tem `Atualizar`. Sem resposta, a tela fica em `Conectado por …`, com `Tentar de novo` e `Desconectar`, e não volta sozinha à escolha. `Desconectar` apaga o caminho e devolve `Cabo`, `Wi-Fi` e `Túnel`.
 
 ## Risks / Trade-offs
 
 - [Cleartext na rede local] → O segredo vai no header. A pessoa informa o endereço da página Celular. Fora de casa, o endereço do túnel é HTTPS.
 - [A run abre e a tela não acompanha] → O aviso confirma a abertura. O stream local fica para outra change. Não se reutiliza a tela de nuvem, porque o contrato é outro.
 - [O processo parado parece lista vazia] → Lista vazia só existe com `200` e `folders` vazio. Sem resposta, o aviso e `Tentar de novo` ocupam o lugar das linhas.
+- [Uma queda breve apaga o endereço] → O caminho fica gravado. A pessoa só volta à escolha por `Desconectar`.

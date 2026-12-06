@@ -2,12 +2,17 @@
 
 ### Requirement: Destino pede o endereço
 
-Sem endereço gravado, a tela SHALL mostrar a frase do desenho, os campos `Endereço` e `Segredo` e o botão `Usar esta máquina`. Gravar SHALL guardar os dois fora de backup e SHALL NOT pedir a API de nuvem. O segredo SHALL sair do campo. Com endereço gravado, a abertura SHALL pedir `GET /pastas` com `Authorization: Bearer` desse segredo e SHALL NOT mostrar o segredo.
+Sem endereço gravado, a tela SHALL mostrar a frase do desenho, as escolhas `Cabo`, `Wi-Fi` e `Túnel`, os campos `Endereço` e `Segredo` e o botão `Usar esta máquina`. `Cabo` SHALL preencher `http://127.0.0.1:8765`. `Wi-Fi` e `Túnel` SHALL explicar de qual página do computador copiar o endereço. Gravar SHALL guardar o endereço, o segredo e o caminho fora de backup e SHALL NOT pedir a API de nuvem. O segredo SHALL sair do campo. Com endereço gravado, a abertura SHALL pedir `GET /pastas` com `Authorization: Bearer` desse segredo e SHALL NOT mostrar o segredo.
 
 #### Scenario: Primeira vez
 
 - **WHEN** não há endereço gravado e a pessoa abre esta máquina
-- **THEN** a tela mostra `Endereço`, `Segredo` e `Usar esta máquina`, e não há `GET /pastas` nem pedido à nuvem
+- **THEN** a tela mostra `Cabo`, `Wi-Fi`, `Túnel`, `Endereço`, `Segredo` e `Usar esta máquina`, e não há `GET /pastas` nem pedido à nuvem
+
+#### Scenario: Cabo preenche o endereço
+
+- **WHEN** a pessoa escolhe `Cabo`
+- **THEN** o endereço é `http://127.0.0.1:8765` e a frase diz que esse caminho vale com o tablet no cabo
 
 #### Scenario: Gravar e listar
 
@@ -34,17 +39,40 @@ Resposta `200` com `folders` vazio SHALL mostrar `Nenhuma pasta ainda.` e SHALL 
 
 ### Requirement: Processo sem resposta
 
-Falha de transporte, tempo esgotado ou status diferente de `200` no `GET /pastas` SHALL esconder as linhas, SHALL mostrar `Tentar de novo` e o aviso `O processo desta máquina não respondeu.` O toque SHALL repetir o `GET`.
+Falha de transporte, tempo esgotado ou status diferente de `200` no `GET /pastas` SHALL esconder as linhas, SHALL mostrar `Tentar de novo` e o aviso `O processo desta máquina não respondeu.` O caminho gravado SHALL permanecer. A tela SHALL NOT voltar sozinha para a escolha de `Cabo`, `Wi-Fi` e `Túnel`. O toque em `Tentar de novo` SHALL repetir o `GET`.
 
 #### Scenario: Processo parado
 
 - **WHEN** o `GET /pastas` não obtém resposta
 - **THEN** a tela não mostra pasta, mostra `Tentar de novo` e o aviso `O processo desta máquina não respondeu.`
 
+#### Scenario: Queda mantém o caminho
+
+- **WHEN** a lista já estava em `Wi-Fi` e um novo `GET /pastas` não obtém resposta
+- **THEN** a tela mostra `Conectado por Wi-Fi.`, `Tentar de novo` e `Desconectar`, e não mostra os campos `Endereço` e `Segredo`
+
 #### Scenario: Tentar de novo
 
 - **WHEN** a pessoa toca em `Tentar de novo` depois de uma falha
 - **THEN** há outro `GET /pastas` com o mesmo segredo
+
+### Requirement: Atualizar a lista
+
+Com pastas ou com a lista vazia, a tela SHALL mostrar `Atualizar`. O toque SHALL repetir o `GET /pastas` com o caminho já gravado.
+
+#### Scenario: Atualizar repete a leitura
+
+- **WHEN** a lista está pronta e a pessoa toca em `Atualizar`
+- **THEN** há outro `GET /pastas` com o mesmo segredo
+
+### Requirement: Desconectar volta à escolha
+
+`Desconectar` SHALL aparecer quando já há caminho gravado. O toque SHALL apagar esse endereço e esse segredo e SHALL voltar à escolha de `Cabo`, `Wi-Fi` e `Túnel`, sem outro `GET /pastas`.
+
+#### Scenario: Trocar de caminho
+
+- **WHEN** a pessoa toca em `Desconectar` numa lista pronta
+- **THEN** a tela volta a mostrar `Cabo`, `Wi-Fi` e `Túnel`, o endereço gravado some e não há outro `GET /pastas`
 
 ### Requirement: Escolher pasta pede o prompt
 
