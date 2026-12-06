@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Listar os agentes da conta em `GET /v1/agents`, abrir o formulário de criação e abrir a run pela linha.
+Listar os agentes da conta em `GET /v1/agents`, abrir o formulário de criação, abrir a run pela linha e abrir as pastas desta máquina.
 
 ## Requirements
 
@@ -134,3 +134,12 @@ O adaptador SHALL ler `id`, `name`, `status` e a data de cada item, e SHALL trat
 
 - **WHEN** o corpo traz itens e omite `nextCursor`
 - **THEN** a página fica com os agentes e sem cursor
+
+### Requirement: Esta máquina abre as pastas
+
+A lista pronta ou vazia SHALL mostrar `Esta máquina`. O toque SHALL abrir a tela Pastas e SHALL NOT pedir `GET /v1/agents` nem `POST /v1/agents`.
+
+#### Scenario: Botão abre esta máquina
+
+- **WHEN** a pessoa toca em `Esta máquina` numa lista pronta
+- **THEN** a tela é a de Pastas e não há `GET /v1/agents` nem `POST /v1/agents` nesse toque
