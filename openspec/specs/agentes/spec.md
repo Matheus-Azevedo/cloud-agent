@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Listar os agentes da conta em `GET /v1/agents`, sem criar nem abrir a run.
+Listar os agentes da conta em `GET /v1/agents` e abrir o formulário de criação. A linha não abre a run.
 
 ## Requirements
 
@@ -89,14 +89,19 @@ A lista SHALL mostrar o título `Agentes`, a frase `Agentes de nuvem desta conta
 - **WHEN** a lista é lida com um segredo no cofre
 - **THEN** o estado visível não contém o segredo
 
-### Requirement: Novo agente e a linha não navegam
+### Requirement: Novo agente abre o formulário
 
-O botão `Novo agente` SHALL aparecer com a lista pronta ou vazia e SHALL NOT chamar `POST /v1/agents`. A linha SHALL NOT pedir `GET /v1/agents/{id}`.
+O botão `Novo agente` SHALL aparecer com a lista pronta ou vazia e SHALL abrir o formulário de criação. A linha SHALL NOT pedir `GET /v1/agents/{id}`.
 
-#### Scenario: Toque sem outra chamada
+#### Scenario: Botão abre o formulário
 
-- **WHEN** a pessoa toca em `Novo agente` ou numa linha
-- **THEN** a tela continua na lista e não há outro pedido
+- **WHEN** a pessoa toca em `Novo agente` numa lista pronta
+- **THEN** a tela é o formulário e não há `POST /v1/agents` nesse toque
+
+#### Scenario: Linha não abre a run
+
+- **WHEN** a pessoa toca numa linha
+- **THEN** a tela continua na lista e não há `GET /v1/agents/{id}`
 
 ### Requirement: Configurações a partir da lista
 
