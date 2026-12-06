@@ -20,4 +20,8 @@ sealed class Session {
     data class Run(
         val form: RunForm,
     ) : Session()
+
+    data class Folders(
+        val form: FoldersForm,
+    ) : Session()
 }

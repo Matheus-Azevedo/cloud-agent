@@ -27,9 +27,11 @@ import dev.remoteagent.application.CreateForm
 import dev.remoteagent.application.CredentialVault
 import dev.remoteagent.application.DeleteKey
 import dev.remoteagent.application.Fetch
+import dev.remoteagent.application.FoldersForm
 import dev.remoteagent.application.KeyForm
 import dev.remoteagent.application.ListAgents
 import dev.remoteagent.application.OpenCreate
+import dev.remoteagent.application.OpenFolders
 import dev.remoteagent.application.OpenRun
 import dev.remoteagent.application.OpenSettings
 import dev.remoteagent.application.ReadInstallation
@@ -40,10 +42,12 @@ import dev.remoteagent.application.SystemElapsed
 import dev.remoteagent.application.ValidateKey
 import dev.remoteagent.data.api.AgentsClient
 import dev.remoteagent.data.api.CreateClient
+import dev.remoteagent.data.api.FoldersClient
 import dev.remoteagent.data.api.MeClient
 import dev.remoteagent.data.api.RunClient
 import dev.remoteagent.data.credencial.AndroidKeystoreKeys
 import dev.remoteagent.data.credencial.FileCredentialVault
+import dev.remoteagent.data.credencial.FileMachineStore
 import java.io.File
 import java.time.ZoneId
 import kotlin.concurrent.thread
@@ -58,6 +62,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var openCreate: OpenCreate
     private lateinit var createAgent: CreateAgent
     private lateinit var openRun: OpenRun
+    private lateinit var openFolders: OpenFolders
     private lateinit var runClient: RunClient
     private lateinit var vault: CredentialVault
     private var streamToken: Int = 0
@@ -78,6 +83,11 @@ class MainActivity : ComponentActivity() {
         createAgent = CreateAgent(vault, createClient, SystemElapsed())
         runClient = RunClient()
         openRun = OpenRun(vault, runClient, SystemElapsed())
+        openFolders =
+            OpenFolders(
+                FileMachineStore(File(filesDir, "machine.bin"), AndroidKeystoreKeys()),
+                FoldersClient(),
+            )
         session = ReadInstallation(vault).execute()
         setContent {
             RemoteAgentTheme {
@@ -104,6 +114,7 @@ class MainActivity : ComponentActivity() {
                                 onMore = { fetchAgents(current.form, Fetch.More) },
                                 onRetry = { fetchAgents(current.form, Fetch.Retry) },
                                 onCreate = { openNewAgent(current.form) },
+                                onMachine = { openMachine(current.form) },
                                 onOpen = { line -> openAgent(current.form, line) },
                                 onSettings = { session = openSettings.execute(current.form) },
                             )
@@ -131,6 +142,22 @@ class MainActivity : ComponentActivity() {
                                 onCancel = { cancelRun(current.form) },
                                 onBack = { leaveRun(current.form) },
                                 onWeb = { openWeb(openRun.webUrl(current.form).orEmpty()) },
+                            )
+                        }
+
+                        is Session.Folders -> {
+                            FoldersScreen(
+                                form = current.form,
+                                onAddress = { value -> editFolders { form -> form.copy(addressDraft = value) } },
+                                onSecret = { value -> editFolders { form -> form.copy(secretDraft = value) } },
+                                onPath = { path -> editFolders { form -> form.choose(path) } },
+                                onSave = { saveMachine(current.form) },
+                                onRetry = { retryMachine(current.form) },
+                                onDisconnect = { session = openFolders.disconnect(current.form) },
+                                onSelect = { folder -> session = openFolders.select(current.form, folder.name) },
+                                onPrompt = { value -> session = openFolders.prompt(current.form, value) },
+                                onOpen = { openLocalRun(current.form) },
+                                onBack = { session = openFolders.close(current.form) },
                             )
                         }
 
@@ -253,7 +280,7 @@ class MainActivity : ComponentActivity() {
                     }
             }
 
-            is Session.Key, is Session.Create, is Session.Run -> {
+            is Session.Key, is Session.Create, is Session.Run, is Session.Folders -> {
                 return
             }
         }
@@ -308,6 +335,61 @@ class MainActivity : ComponentActivity() {
                     session = next
                     val run = next as? Session.Run ?: return@runOnUiThread
                     loadRun(run.form)
+                }
+            }
+        }
+    }
+
+    private fun openMachine(form: AgentsForm) {
+        val prepared = openFolders.prepare(form)
+        session = prepared
+        val folders = prepared as? Session.Folders ?: return
+        if (folders.form.showsAsk) {
+            return
+        }
+        thread(name = "open-folders") {
+            val loaded = openFolders.load(folders.form)
+            runOnUiThread {
+                if (!isDestroyed && session is Session.Folders) {
+                    session = loaded
+                }
+            }
+        }
+    }
+
+    private fun editFolders(change: (FoldersForm) -> FoldersForm) {
+        val current = session as? Session.Folders ?: return
+        session = Session.Folders(change(current.form))
+    }
+
+    private fun saveMachine(form: FoldersForm) {
+        thread(name = "save-machine") {
+            val next = openFolders.save(form)
+            runOnUiThread {
+                if (!isDestroyed && session is Session.Folders) {
+                    session = next
+                }
+            }
+        }
+    }
+
+    private fun retryMachine(form: FoldersForm) {
+        thread(name = "retry-folders") {
+            val next = openFolders.retry(form)
+            runOnUiThread {
+                if (!isDestroyed && session is Session.Folders) {
+                    session = next
+                }
+            }
+        }
+    }
+
+    private fun openLocalRun(form: FoldersForm) {
+        thread(name = "open-local-run") {
+            val next = openFolders.open(form)
+            runOnUiThread {
+                if (!isDestroyed && session is Session.Folders) {
+                    session = next
                 }
             }
         }

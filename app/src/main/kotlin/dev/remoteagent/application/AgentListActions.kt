@@ -7,4 +7,6 @@ class AgentListActions {
         form: AgentsForm,
         line: AgentLine,
     ): Session = Session.Run(RunForm.opening(line.id, form))
+
+    fun machine(form: AgentsForm): Session = Session.Folders(FoldersForm.asking(form))
 }

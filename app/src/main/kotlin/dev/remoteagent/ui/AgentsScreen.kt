@@ -33,6 +33,7 @@ fun AgentsScreen(
     onMore: () -> Unit,
     onRetry: () -> Unit,
     onCreate: () -> Unit,
+    onMachine: () -> Unit,
     onOpen: (AgentLine) -> Unit,
     onSettings: () -> Unit,
 ) {
@@ -87,6 +88,9 @@ fun AgentsScreen(
                 }
                 if (form.showsCreate) {
                     PrimaryBlock(label = form.createLabel, onClick = onCreate)
+                }
+                if (form.showsMachine) {
+                    OutlineBlock(label = form.machineLabel, onClick = onMachine)
                 }
             }
         }

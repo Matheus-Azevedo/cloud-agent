@@ -1,0 +1,63 @@
+package dev.remoteagent.data.api
+
+import android.util.Log
+import dev.remoteagent.application.FolderRead
+import dev.remoteagent.application.FoldersCatalog
+import dev.remoteagent.application.LocalRunOutcome
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+
+class FoldersClient(
+    private val http: OkHttpClient =
+        OkHttpClient
+            .Builder()
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .callTimeout(20, TimeUnit.SECONDS)
+            .build(),
+) : FoldersCatalog {
+    override fun list(
+        address: String,
+        secret: String,
+    ): FolderRead {
+        val request = foldersRequest(secret, address) ?: return FolderRead.Unreachable
+        return read(request) { status, body -> foldersFrom(status, body) }
+    }
+
+    override fun open(
+        address: String,
+        secret: String,
+        folder: String,
+        prompt: String,
+    ): LocalRunOutcome {
+        val request = openRunRequest(secret, address, folder, prompt) ?: return LocalRunOutcome.Unreachable
+        return read(request) { status, body -> localRunFrom(status, body) }
+    }
+
+    private fun <T> read(
+        request: Request,
+        parse: (Int, String) -> T,
+    ): T =
+        try {
+            http.newCall(request).execute().use { response ->
+                log(request.method, request.url.encodedPath, response.code)
+                parse(response.code, response.body?.string().orEmpty())
+            }
+        } catch (error: IOException) {
+            parse(-1, "")
+        }
+
+    private fun log(
+        method: String,
+        path: String,
+        status: Int,
+    ) {
+        Log.i(LOG_TAG, httpLogLine(method, path, status))
+    }
+
+    private companion object {
+        const val LOG_TAG: String = "cloud-agent"
+    }
+}
