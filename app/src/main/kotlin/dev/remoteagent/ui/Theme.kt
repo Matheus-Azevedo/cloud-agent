@@ -20,6 +20,8 @@ val Parado = Color(0xFF52525B)
 val ParadoBg = Color(0xFFF4F4F5)
 val Curso = Color(0xFFB45309)
 val CursoBg = Color(0xFFFEF3C7)
+val Run = Color(0xFF2563EB)
+val RunBg = Color(0xFFDBEAFE)
 
 @Composable
 fun RemoteAgentTheme(content: @Composable () -> Unit) {

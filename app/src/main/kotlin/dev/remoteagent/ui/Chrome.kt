@@ -37,6 +37,8 @@ fun AppBar(
     onBack: (() -> Unit)? = null,
     onSettings: (() -> Unit)? = null,
     settingsDescription: String = "Configurações",
+    onWeb: (() -> Unit)? = null,
+    webDescription: String = "Abrir na web",
 ) {
     Column {
         Box(
@@ -63,6 +65,9 @@ fun AppBar(
                     fontSize = 20.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
+                if (onWeb != null) {
+                    BarIcon(description = webDescription, onClick = onWeb) { WebIcon() }
+                }
                 if (onSettings != null) {
                     BarIcon(description = settingsDescription, onClick = onSettings) { SettingsIcon() }
                 }
@@ -97,7 +102,14 @@ fun Phrase(text: String) {
 fun Notice(
     text: String,
     error: Boolean,
+    wait: Boolean = false,
 ) {
+    val background =
+        when {
+            wait -> Curso
+            error -> Falha
+            else -> Fg
+        }
     Text(
         text = text,
         modifier =
@@ -105,7 +117,7 @@ fun Notice(
                 .padding(horizontal = 12.dp, vertical = 8.dp)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(10.dp))
-                .background(if (error) Falha else Fg)
+                .background(background)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
         color = PrimaryFg,
         fontSize = 14.sp,
@@ -147,6 +159,41 @@ private fun BackIcon() {
                 lineTo(size.width * 15f / 24f, size.height * 18f / 24f)
             }
         drawPath(path, color = Fg, style = stroke)
+    }
+}
+
+@Composable
+private fun WebIcon() {
+    Canvas(modifier = Modifier.size(22.dp)) {
+        val stroke =
+            Stroke(
+                width = 2.dp.toPx(),
+                cap = StrokeCap.Round,
+                join = StrokeJoin.Round,
+            )
+        val box =
+            Path().apply {
+                moveTo(size.width * 9f / 24f, size.height * 7f / 24f)
+                lineTo(size.width * 5f / 24f, size.height * 7f / 24f)
+                lineTo(size.width * 5f / 24f, size.height * 19f / 24f)
+                lineTo(size.width * 17f / 24f, size.height * 19f / 24f)
+                lineTo(size.width * 17f / 24f, size.height * 15f / 24f)
+            }
+        drawPath(box, color = Fg, style = stroke)
+        drawLine(
+            color = Fg,
+            start = Offset(size.width * 10f / 24f, size.height * 14f / 24f),
+            end = Offset(size.width * 20f / 24f, size.height * 4f / 24f),
+            strokeWidth = 2.dp.toPx(),
+            cap = StrokeCap.Round,
+        )
+        val arrow =
+            Path().apply {
+                moveTo(size.width * 13f / 24f, size.height * 4f / 24f)
+                lineTo(size.width * 20f / 24f, size.height * 4f / 24f)
+                lineTo(size.width * 20f / 24f, size.height * 11f / 24f)
+            }
+        drawPath(arrow, color = Fg, style = stroke)
     }
 }
 

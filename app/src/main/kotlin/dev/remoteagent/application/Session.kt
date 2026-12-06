@@ -12,4 +12,12 @@ sealed class Session {
     data class Settings(
         val form: SettingsForm,
     ) : Session()
+
+    data class Create(
+        val form: CreateForm,
+    ) : Session()
+
+    data class Created(
+        val form: CreatedForm,
+    ) : Session()
 }
