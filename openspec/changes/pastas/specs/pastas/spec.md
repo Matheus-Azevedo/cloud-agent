@@ -1,0 +1,116 @@
+## ADDED Requirements
+
+### Requirement: Destino pede o endereço
+
+Sem endereço gravado, a tela SHALL mostrar a frase do desenho, os campos `Endereço` e `Segredo` e o botão `Usar esta máquina`. Gravar SHALL guardar os dois fora de backup e SHALL NOT pedir a API de nuvem. O segredo SHALL sair do campo. Com endereço gravado, a abertura SHALL pedir `GET /pastas` com `Authorization: Bearer` desse segredo e SHALL NOT mostrar o segredo.
+
+#### Scenario: Primeira vez
+
+- **WHEN** não há endereço gravado e a pessoa abre esta máquina
+- **THEN** a tela mostra `Endereço`, `Segredo` e `Usar esta máquina`, e não há `GET /pastas` nem pedido à nuvem
+
+#### Scenario: Gravar e listar
+
+- **WHEN** a pessoa grava o endereço `http://192.168.0.8:8765` e um segredo
+- **THEN** o campo fica vazio, o pedido é `GET http://192.168.0.8:8765/pastas` com esse segredo no `Bearer`, e o segredo não aparece na tela nem no log
+
+### Requirement: Lista com pastas
+
+Resposta `200` com pastas SHALL mostrar o título `Esta máquina`, a frase `Pastas cadastradas neste computador. Para incluir outra, use a página aberta nele.` e uma linha por pasta, com o nome e o caminho.
+
+#### Scenario: Duas pastas
+
+- **WHEN** `GET /pastas` responde `200` com `Neoron Direct` em `/home/ana/dev/Neoron/neoron-direct` e `Farmácia digital` em `/home/ana/dev/Inova/farmacia_digital_do_brasil`
+- **THEN** a tela mostra esses dois nomes e esses dois caminhos, e não mostra `Nenhuma pasta ainda.`
+
+### Requirement: Lista vazia
+
+Resposta `200` com `folders` vazio SHALL mostrar `Nenhuma pasta ainda.` e SHALL NOT mostrar `Tentar de novo`.
+
+#### Scenario: Processo no ar sem pasta
+
+- **WHEN** `GET /pastas` responde `200` com `folders` vazio
+- **THEN** a tela mostra `Nenhuma pasta ainda.` e não mostra `Tentar de novo`
+
+### Requirement: Processo sem resposta
+
+Falha de transporte, tempo esgotado ou status diferente de `200` no `GET /pastas` SHALL esconder as linhas, SHALL mostrar `Tentar de novo` e o aviso `O processo desta máquina não respondeu.` O toque SHALL repetir o `GET`.
+
+#### Scenario: Processo parado
+
+- **WHEN** o `GET /pastas` não obtém resposta
+- **THEN** a tela não mostra pasta, mostra `Tentar de novo` e o aviso `O processo desta máquina não respondeu.`
+
+#### Scenario: Tentar de novo
+
+- **WHEN** a pessoa toca em `Tentar de novo` depois de uma falha
+- **THEN** há outro `GET /pastas` com o mesmo segredo
+
+### Requirement: Escolher pasta pede o prompt
+
+Tocar numa pasta SHALL mostrar `Prompt` e `Abrir run` e SHALL NOT enviar `POST /runs` nesse toque. Prompt em branco SHALL NOT enviar o `POST`.
+
+#### Scenario: Toque na linha
+
+- **WHEN** a pessoa toca em `Neoron Direct`
+- **THEN** a tela mostra `Prompt` e `Abrir run`, e não há `POST /runs`
+
+#### Scenario: Prompt em branco
+
+- **WHEN** o prompt está em branco e a pessoa toca em `Abrir run`
+- **THEN** não há `POST /runs`
+
+### Requirement: Abrir run nessa pasta
+
+`Abrir run` com prompt SHALL enviar `POST /runs` cujo corpo é `folder` com o nome da pasta e `prompt` com o texto. Resposta `201` SHALL permanecer na tela Pastas, SHALL mostrar `Run aberta nesta pasta.` e SHALL NOT pedir `api.cursor.com` nem abrir a tela da run de nuvem.
+
+#### Scenario: Run aberta
+
+- **WHEN** a pasta escolhida é `Neoron Direct`, o prompt é `acrescente um teste` e o `POST` responde `201`
+- **THEN** o corpo tem esse nome e esse prompt, a tela continua em Pastas com o aviso `Run aberta nesta pasta.`, e não há pedido a `api.cursor.com`
+
+### Requirement: Recusa da run
+
+`400` SHALL mostrar `Informe o prompt.` `404` SHALL mostrar `Essa pasta não está na lista.` `409` SHALL mostrar `Sem chave gravada, uma run local não começa.` `502` SHALL mostrar `A run não começou.` Falha de transporte no `POST` SHALL usar o aviso `O processo desta máquina não respondeu.`
+
+#### Scenario: Sem chave no processo
+
+- **WHEN** o `POST /runs` responde `409`
+- **THEN** o aviso é `Sem chave gravada, uma run local não começa.`
+
+#### Scenario: Pasta ausente
+
+- **WHEN** o `POST /runs` responde `404`
+- **THEN** o aviso é `Essa pasta não está na lista.`
+
+#### Scenario: Run que não começou
+
+- **WHEN** o `POST /runs` responde `502`
+- **THEN** o aviso é `A run não começou.`
+
+### Requirement: Voltar restaura a lista de agentes
+
+`Voltar` SHALL restaurar a mesma lista de agentes e SHALL NOT pedir `GET /v1/agents` de novo.
+
+#### Scenario: Volta da tela
+
+- **WHEN** a pessoa volta de Esta máquina
+- **THEN** a lista restaurada é a mesma e não há outro pedido da lista
+
+### Requirement: Log sem segredo
+
+O log de `GET /pastas` e de `POST /runs` SHALL trazer método, caminho e status, e SHALL NOT trazer o segredo, o prompt nem o header `Authorization`.
+
+#### Scenario: Linha de log
+
+- **WHEN** o processo responde o `POST /runs`
+- **THEN** o log tem o método, o caminho e o status, e não contém o segredo nem o prompt
+
+### Requirement: Domínio sem Android
+
+O código da pasta em `dev.remoteagent.domain` SHALL NOT importar Android, HTTP nem Keystore.
+
+#### Scenario: Fonte da pasta
+
+- **WHEN** a fonte da pasta é lida
+- **THEN** ela não importa `android`, `okhttp3`, `java.net` nem `javax.crypto`
