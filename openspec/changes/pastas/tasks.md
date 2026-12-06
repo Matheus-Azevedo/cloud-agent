@@ -19,6 +19,7 @@
 
 - [x] 3.1 Desenhar Pastas com frase, linhas, vazia, processo sem resposta, prompt e aviso no rodapé, repetindo `docs/design/pastas.html` e as decisões do `design.md`.
 - [x] 3.2 Ligar `Esta máquina` na lista pronta ou vazia, `Voltar`, gravar o destino e `Abrir run`.
+- [x] 3.3 Mostrar `Cabo`, `Wi-Fi` e `Túnel` antes de gravar, `Atualizar` na lista e `Desconectar` quando o caminho já está gravado. A queda mantém o caminho. Cobre os requisitos Destino pede o endereço, Atualizar a lista, Processo sem resposta e Desconectar volta à escolha.
 
 ## 4. Caderno
 

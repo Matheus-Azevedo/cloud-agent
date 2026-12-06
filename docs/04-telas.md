@@ -33,7 +33,7 @@ Estados: carregando, acompanhando, run terminada, run cancelada, run com erro, a
 
 Destino desta máquina. A pessoa vê as pastas que o `workspace-agent` já guardou e escolhe uma para abrir a run. Cadastrar e retirar ficam na página local do processo, neste computador.
 
-Estados: com pastas, vazia, processo sem resposta.
+Estados: escolha de `Cabo`, `Wi-Fi` ou `Túnel`, com pastas, vazia, processo sem resposta. A lista pronta tem `Atualizar`. Sem resposta, a tela mantém o caminho e oferece `Tentar de novo` e `Desconectar`. `Desconectar` volta à escolha.
 
 ## Configurações
 

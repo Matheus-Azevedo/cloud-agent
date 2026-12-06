@@ -1,6 +1,6 @@
 # Code spec — `pastas`
 
-Rastreio: issue `06 — pastas` / tasks `1.1`–`4.1`. Desenho: `docs/design/pastas.html` e a seção Pastas de `docs/04-telas.md`.
+Rastreio: issue `06 — pastas` / tasks `1.1`–`4.1`, incluindo `3.3`. Desenho: `docs/design/pastas.html` e a seção Pastas de `docs/04-telas.md`.
 
 ## 1. Código atual (lido)
 
@@ -31,29 +31,29 @@ Rastreio: issue `06 — pastas` / tasks `1.1`–`4.1`. Desenho: `docs/design/pas
 
 ## 3. Arquivos impactados
 
-| Path                                                                      | Alteração                      |
-| ------------------------------------------------------------------------- | ------------------------------ |
-| `app/src/main/kotlin/dev/remoteagent/domain/Folder.kt`                    | criar — nome e caminho         |
-| `app/src/main/kotlin/dev/remoteagent/application/FoldersForm.kt`          | criar — estados da tela        |
-| `app/src/main/kotlin/dev/remoteagent/application/FoldersCatalog.kt`       | criar — leitura e abertura     |
-| `app/src/main/kotlin/dev/remoteagent/application/MachineStore.kt`         | criar — endereço e segredo     |
-| `app/src/main/kotlin/dev/remoteagent/application/OpenFolders.kt`          | criar — caso de uso            |
-| `app/src/main/kotlin/dev/remoteagent/application/Session.kt`              | editar — `Session.Folders`     |
-| `app/src/main/kotlin/dev/remoteagent/application/AgentsForm.kt`           | editar — rótulo `Esta máquina` |
-| `app/src/main/kotlin/dev/remoteagent/application/AgentListActions.kt`     | editar — abrir Pastas          |
-| `app/src/main/kotlin/dev/remoteagent/data/api/FoldersResponse.kt`         | criar — JSON e pedidos         |
-| `app/src/main/kotlin/dev/remoteagent/data/api/FoldersClient.kt`           | criar — HTTP do processo       |
-| `app/src/main/kotlin/dev/remoteagent/data/credencial/FileMachineStore.kt` | criar — `machine.bin` cifrado  |
-| `app/src/main/kotlin/dev/remoteagent/ui/FoldersScreen.kt`                 | criar — tela do desenho        |
-| `app/src/main/kotlin/dev/remoteagent/ui/AgentsScreen.kt`                  | editar — botão                 |
-| `app/src/main/kotlin/dev/remoteagent/ui/MainActivity.kt`                  | editar — ligar a tela          |
-| `app/src/main/AndroidManifest.xml`                                        | editar — cleartext             |
-| `app/src/main/res/xml/backup_rules.xml`                                   | editar — excluir `machine.bin` |
-| `app/src/main/res/xml/data_extraction_rules.xml`                          | editar — excluir `machine.bin` |
-| `app/src/test/kotlin/dev/remoteagent/application/FoldersTest.kt`          | criar — um teste por cenário   |
-| `app/src/test/kotlin/dev/remoteagent/data/api/FoldersResponseTest.kt`     | criar — corpo e log            |
-| `app/src/test/kotlin/dev/remoteagent/domain/DomainSourcesTest.kt`         | editar — `Folder.kt`           |
-| `docs/03-arquitetura-e-stack.md`                                          | editar — frase da change       |
+| Path                                                                      | Alteração                           |
+| ------------------------------------------------------------------------- | ----------------------------------- |
+| `app/src/main/kotlin/dev/remoteagent/domain/Folder.kt`                    | criar — nome e caminho              |
+| `app/src/main/kotlin/dev/remoteagent/application/FoldersForm.kt`          | criar — estados da tela             |
+| `app/src/main/kotlin/dev/remoteagent/application/FoldersCatalog.kt`       | criar — leitura e abertura          |
+| `app/src/main/kotlin/dev/remoteagent/application/MachineStore.kt`         | criar — endereço, segredo e caminho |
+| `app/src/main/kotlin/dev/remoteagent/application/OpenFolders.kt`          | criar — caso de uso                 |
+| `app/src/main/kotlin/dev/remoteagent/application/Session.kt`              | editar — `Session.Folders`          |
+| `app/src/main/kotlin/dev/remoteagent/application/AgentsForm.kt`           | editar — rótulo `Esta máquina`      |
+| `app/src/main/kotlin/dev/remoteagent/application/AgentListActions.kt`     | editar — abrir Pastas               |
+| `app/src/main/kotlin/dev/remoteagent/data/api/FoldersResponse.kt`         | criar — JSON e pedidos              |
+| `app/src/main/kotlin/dev/remoteagent/data/api/FoldersClient.kt`           | criar — HTTP do processo            |
+| `app/src/main/kotlin/dev/remoteagent/data/credencial/FileMachineStore.kt` | criar — `machine.bin` cifrado       |
+| `app/src/main/kotlin/dev/remoteagent/ui/FoldersScreen.kt`                 | criar — tela do desenho             |
+| `app/src/main/kotlin/dev/remoteagent/ui/AgentsScreen.kt`                  | editar — botão                      |
+| `app/src/main/kotlin/dev/remoteagent/ui/MainActivity.kt`                  | editar — ligar a tela               |
+| `app/src/main/AndroidManifest.xml`                                        | editar — cleartext                  |
+| `app/src/main/res/xml/backup_rules.xml`                                   | editar — excluir `machine.bin`      |
+| `app/src/main/res/xml/data_extraction_rules.xml`                          | editar — excluir `machine.bin`      |
+| `app/src/test/kotlin/dev/remoteagent/application/FoldersTest.kt`          | criar — um teste por cenário        |
+| `app/src/test/kotlin/dev/remoteagent/data/api/FoldersResponseTest.kt`     | criar — corpo e log                 |
+| `app/src/test/kotlin/dev/remoteagent/domain/DomainSourcesTest.kt`         | editar — `Folder.kt`                |
+| `docs/03-arquitetura-e-stack.md`                                          | editar — frase da change            |
 
 ## 4. Testes
 
@@ -72,6 +72,10 @@ Rastreio: issue `06 — pastas` / tasks `1.1`–`4.1`. Desenho: `docs/design/pas
 | 1.5  | `409`, `404`, `502`, transporte | `Abrir run`           | aviso de cada um                                       |
 | 1.5  | lista guardada                  | voltar                | a mesma lista, sem outro `GET /v1/agents`              |
 | 1.6  | lista pronta                    | `Esta máquina`        | sessão Pastas, sem pedido de nuvem                     |
+| 3.3  | primeira visita                 | abrir                 | `Cabo`, `Wi-Fi` e `Túnel`; cabo preenche `127.0.0.1`   |
+| 3.3  | lista pronta                    | `Atualizar`           | outro `GET /pastas`                                    |
+| 3.3  | lista por Wi-Fi sem resposta    | pedido seguinte       | caminho permanece, `Tentar de novo`, sem voltar só     |
+| 3.3  | caminho gravado                 | `Desconectar`         | volta à escolha, sem outro `GET`                       |
 | 2.2  | pedido `POST /runs`             | linha de log          | método, caminho, status, sem segredo nem prompt        |
 
 ## 5. Riscos
@@ -79,6 +83,7 @@ Rastreio: issue `06 — pastas` / tasks `1.1`–`4.1`. Desenho: `docs/design/pas
 - Cleartext na casa → só o endereço que a pessoa gravou; o túnel pode ser `https`.
 - `201` não abre a run de nuvem → o aviso fica na própria tela. O stream local não entra nesta change.
 - Segredo do celular no mesmo aparelho da chave → arquivo `machine.bin`, cifrado, fora de backup, separado de `credential.bin`.
+- Queda breve → o caminho gravado fica; só `Desconectar` volta à escolha de Cabo, Wi-Fi ou Túnel.
 
 ## 6. TBD
 
