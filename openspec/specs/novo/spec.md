@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Criar um agente com URL, branch opcional, prompt, modelo e pull request, e abrir o estado criado.
+Criar um agente com URL, branch opcional, prompt, modelo e pull request, e abrir a tela da run.
 
 ## Requirements
 
@@ -127,30 +127,20 @@ Durante o `POST`, os campos SHALL ficar desabilitados e o botão SHALL ficar em 
 
 ### Requirement: Agente criado
 
-Resposta `200` ou `201` com agente e run SHALL abrir o estado criado. O título SHALL ser `agent.name`. Run `CREATING` SHALL aparecer como `Preparando`. O complemento SHALL ser o último segmento da URL. A frase SHALL ser `A run vai instalar o ambiente antes de editar o repositório.` O aviso SHALL ser `Agente criado.` Esse estado SHALL NOT chamar stream nem `GET /v1/agents/{id}`.
+Resposta `200` ou `201` com `agent.id` SHALL abrir a tela da run desse agente. Essa abertura SHALL pedir `GET /v1/agents/{id}`. O estado criado SHALL NOT permanecer: a frase `A run vai instalar o ambiente antes de editar o repositório.` e o aviso `Agente criado.` SHALL NOT aparecer.
 
-#### Scenario: Criado em preparação
+#### Scenario: Sucesso abre a run
 
-- **WHEN** a resposta traz o agente `Acrescentar health check`, a URL `https://github.com/loja/loja-api` e a run `CREATING`
-- **THEN** a tela mostra esse nome, `Preparando`, `loja-api`, essa frase e o aviso `Agente criado.`, e não há stream
-
-#### Scenario: Abrir na web
-
-- **WHEN** a pessoa pede para abrir na web um agente cuja `url` é `https://cursor.com/agents/bc-1`
-- **THEN** a ação expõe essa URL e não há outro pedido
+- **WHEN** o `POST` responde `201` com `agent.id` `bc-1` e `agent.name` `Acrescentar health check`
+- **THEN** a tela é a da run `bc-1`, há `GET /v1/agents/bc-1` e não há a frase nem o aviso do estado criado
 
 ### Requirement: Voltar restaura a lista
 
-Voltar do formulário ou do agente criado SHALL restaurar a mesma lista e SHALL NOT pedir `GET /v1/agents` de novo.
+Voltar do formulário SHALL restaurar a mesma lista e SHALL NOT pedir `GET /v1/agents` de novo.
 
 #### Scenario: Volta do formulário
 
 - **WHEN** a pessoa abre `Novo agente` e volta
-- **THEN** a lista restaurada é a mesma e não há outro pedido da lista
-
-#### Scenario: Volta do criado
-
-- **WHEN** a pessoa volta do agente criado
 - **THEN** a lista restaurada é a mesma e não há outro pedido da lista
 
 ### Requirement: Sem credencial não cria
