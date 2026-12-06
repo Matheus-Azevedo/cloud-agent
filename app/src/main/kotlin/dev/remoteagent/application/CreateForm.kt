@@ -91,8 +91,6 @@ data class CreateForm(
         const val PLAN: String = "Esta conta entra no app e não inicia agente. É preciso um plano com cloud agents."
         const val LIMITED: String = "Muitos pedidos. Tentamos de novo em alguns segundos."
         const val FAILED: String = "Não foi possível criar o agente."
-        const val CREATED_PHRASE: String = "A run vai instalar o ambiente antes de editar o repositório."
-        const val CREATED_NOTICE: String = "Agente criado."
 
         fun opening(
             list: AgentsForm,
@@ -116,17 +114,4 @@ data class CreateForm(
             )
         }
     }
-}
-
-data class CreatedForm(
-    val list: AgentsForm,
-    val name: String,
-    val badge: String,
-    val leaf: String,
-    val webUrl: String,
-) {
-    val phrase: String = CreateForm.CREATED_PHRASE
-    val notice: String = CreateForm.CREATED_NOTICE
-    val webLabel: String = "Abrir na web"
-    val backLabel: String = "Voltar"
 }

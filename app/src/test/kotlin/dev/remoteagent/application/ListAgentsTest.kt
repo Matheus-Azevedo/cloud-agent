@@ -173,12 +173,13 @@ class ListAgentsTest {
         val actions = AgentListActions()
 
         val created = actions.create(form) as Session.Create
-        val opened = actions.open(form) as Session.Agents
+        val opened = actions.open(form, form.lines.single()) as Session.Run
 
         assertEquals("Novo agente", created.form.title)
         assertEquals(form, created.form.list)
-        assertFalse(opened.form.opensRun)
-        assertEquals(form.lines, opened.form.lines)
+        assertTrue(opened.form.list.opensRun)
+        assertEquals("bc-1", opened.form.agentId)
+        assertEquals(form.lines, opened.form.list.lines)
     }
 
     @Test

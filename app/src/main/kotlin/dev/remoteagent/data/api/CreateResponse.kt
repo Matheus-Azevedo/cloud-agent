@@ -57,6 +57,7 @@ private data class CreatedBody(
 
 @Serializable
 private data class CreatedAgentBody(
+    val id: String? = null,
     val name: String? = null,
     val url: String? = null,
     val repos: List<RepoBody> = emptyList(),
@@ -188,10 +189,11 @@ fun createOutcome(
             } catch (error: SerializationException) {
                 return CreateOutcome.Transport
             }
+        val agentId = parsed.agent.id?.takeIf { value -> value.isNotBlank() }
         val name = parsed.agent.name?.takeIf { value -> value.isNotBlank() }
         val webUrl = parsed.agent.url?.takeIf { value -> value.isNotBlank() }
         val runStatus = parsed.run.status?.takeIf { value -> value.isNotBlank() }
-        if (name == null || webUrl == null || runStatus == null) {
+        if (agentId == null || name == null || webUrl == null || runStatus == null) {
             return CreateOutcome.Transport
         }
         val url =
@@ -200,6 +202,7 @@ fun createOutcome(
                 ?.url
                 ?.takeIf { value -> value.isNotBlank() } ?: repositoryUrl
         return CreateOutcome.Created(
+            agentId = agentId,
             name = name,
             webUrl = webUrl,
             runStatus = runStatus,

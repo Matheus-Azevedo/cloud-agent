@@ -17,26 +17,31 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import dev.remoteagent.application.AgentLine
 import dev.remoteagent.application.AgentListActions
 import dev.remoteagent.application.AgentsForm
 import dev.remoteagent.application.CloseCreate
 import dev.remoteagent.application.CloseSettings
 import dev.remoteagent.application.CreateAgent
 import dev.remoteagent.application.CreateForm
+import dev.remoteagent.application.CredentialVault
 import dev.remoteagent.application.DeleteKey
 import dev.remoteagent.application.Fetch
 import dev.remoteagent.application.KeyForm
 import dev.remoteagent.application.ListAgents
 import dev.remoteagent.application.OpenCreate
+import dev.remoteagent.application.OpenRun
 import dev.remoteagent.application.OpenSettings
 import dev.remoteagent.application.ReadInstallation
 import dev.remoteagent.application.RepositoryMemory
+import dev.remoteagent.application.RunForm
 import dev.remoteagent.application.Session
 import dev.remoteagent.application.SystemElapsed
 import dev.remoteagent.application.ValidateKey
 import dev.remoteagent.data.api.AgentsClient
 import dev.remoteagent.data.api.CreateClient
 import dev.remoteagent.data.api.MeClient
+import dev.remoteagent.data.api.RunClient
 import dev.remoteagent.data.credencial.AndroidKeystoreKeys
 import dev.remoteagent.data.credencial.FileCredentialVault
 import java.io.File
@@ -52,6 +57,10 @@ class MainActivity : ComponentActivity() {
     private lateinit var openSettings: OpenSettings
     private lateinit var openCreate: OpenCreate
     private lateinit var createAgent: CreateAgent
+    private lateinit var openRun: OpenRun
+    private lateinit var runClient: RunClient
+    private lateinit var vault: CredentialVault
+    private var streamToken: Int = 0
     private val closeSettings = CloseSettings()
     private val closeCreate = CloseCreate()
     private val listActions = AgentListActions()
@@ -59,7 +68,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val vault = FileCredentialVault(File(filesDir, "credential.bin"), AndroidKeystoreKeys())
+        vault = FileCredentialVault(File(filesDir, "credential.bin"), AndroidKeystoreKeys())
         validateKey = ValidateKey(MeClient(), vault)
         deleteKey = DeleteKey(vault, repositoryMemory)
         listAgents = ListAgents(vault, AgentsClient(), ZoneId.systemDefault())
@@ -67,6 +76,8 @@ class MainActivity : ComponentActivity() {
         val createClient = CreateClient()
         openCreate = OpenCreate(vault, createClient, repositoryMemory)
         createAgent = CreateAgent(vault, createClient, SystemElapsed())
+        runClient = RunClient()
+        openRun = OpenRun(vault, runClient, SystemElapsed())
         session = ReadInstallation(vault).execute()
         setContent {
             RemoteAgentTheme {
@@ -93,7 +104,7 @@ class MainActivity : ComponentActivity() {
                                 onMore = { fetchAgents(current.form, Fetch.More) },
                                 onRetry = { fetchAgents(current.form, Fetch.Retry) },
                                 onCreate = { openNewAgent(current.form) },
-                                onOpen = { session = listActions.open(current.form) },
+                                onOpen = { line -> openAgent(current.form, line) },
                                 onSettings = { session = openSettings.execute(current.form) },
                             )
                         }
@@ -112,11 +123,14 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        is Session.Created -> {
-                            CreatedScreen(
+                        is Session.Run -> {
+                            RunScreen(
                                 form = current.form,
-                                onBack = { session = closeCreate.fromCreated(current.form) },
-                                onWeb = { openWeb(createAgent.webUrl(current.form)) },
+                                onContinuation = { value -> editRun { form -> form.followUp(value) } },
+                                onSend = { sendRun(current.form) },
+                                onCancel = { cancelRun(current.form) },
+                                onBack = { leaveRun(current.form) },
+                                onWeb = { openWeb(openRun.webUrl(current.form).orEmpty()) },
                             )
                         }
 
@@ -239,7 +253,7 @@ class MainActivity : ComponentActivity() {
                     }
             }
 
-            is Session.Key, is Session.Create, is Session.Created -> {
+            is Session.Key, is Session.Create, is Session.Run -> {
                 return
             }
         }
@@ -292,8 +306,153 @@ class MainActivity : ComponentActivity() {
             runOnUiThread {
                 if (!isDestroyed && session is Session.Create) {
                     session = next
+                    val run = next as? Session.Run ?: return@runOnUiThread
+                    loadRun(run.form)
                 }
             }
+        }
+    }
+
+    private fun openAgent(
+        form: AgentsForm,
+        line: AgentLine,
+    ) {
+        val next = openRun.prepare(line.id, form)
+        session = if (next is Session.Run) listActions.open(form, line) else next
+        val run = session as? Session.Run ?: return
+        loadRun(run.form)
+    }
+
+    private fun loadRun(form: RunForm) {
+        val token = ++streamToken
+        thread(name = "open-run") {
+            val loaded = openRun.load(form)
+            runOnUiThread {
+                if (isDestroyed || token != streamToken) {
+                    return@runOnUiThread
+                }
+                session = loaded
+                val run = loaded as? Session.Run ?: return@runOnUiThread
+                if (run.form.wantsStream) {
+                    connect(run.form)
+                }
+            }
+        }
+    }
+
+    private fun connect(start: RunForm) {
+        val token = ++streamToken
+        thread(name = "run-stream") {
+            var form = start
+            while (token == streamToken && form.wantsStream && form.runId != null) {
+                val secret = vault.readSecret() ?: break
+                val latest =
+                    java.util.concurrent.atomic
+                        .AtomicReference(form)
+                val end =
+                    runClient.stream(
+                        secret = secret,
+                        agentId = form.agentId,
+                        runId = form.runId,
+                        lastEventId = form.lastEventId,
+                    ) { events ->
+                        val next = openRun.apply(latest.get(), events)
+                        latest.set(next)
+                        runOnUiThread {
+                            if (token == streamToken && session is Session.Run) {
+                                session = Session.Run(next)
+                            }
+                        }
+                    }
+                if (token != streamToken) {
+                    break
+                }
+                val step = openRun.finish(latest.get(), end)
+                form = step.form
+                runOnUiThread {
+                    if (token == streamToken && session is Session.Run) {
+                        session = Session.Run(step.form)
+                    }
+                }
+                if (!step.again) {
+                    break
+                }
+            }
+        }
+    }
+
+    private fun editRun(change: (RunForm) -> RunForm) {
+        val current = session as? Session.Run ?: return
+        if (current.form.sending || current.form.cancelling) {
+            return
+        }
+        session = Session.Run(change(current.form))
+    }
+
+    private fun sendRun(form: RunForm) {
+        val blocked = openRun.rejected(form)
+        if (blocked != null) {
+            session = blocked
+            return
+        }
+        session = Session.Run(form.busySend())
+        thread(name = "continue-run") {
+            val next = openRun.execute(form)
+            runOnUiThread {
+                if (isDestroyed || session !is Session.Run) {
+                    return@runOnUiThread
+                }
+                session = next
+                val run = next as? Session.Run ?: return@runOnUiThread
+                if (run.form.wantsStream) {
+                    connect(run.form)
+                }
+            }
+        }
+    }
+
+    private fun cancelRun(form: RunForm) {
+        if (!form.cancelVisible || form.cancelling) {
+            return
+        }
+        streamToken += 1
+        runClient.close()
+        session = Session.Run(form.busyCancel())
+        thread(name = "cancel-run") {
+            val next = openRun.cancel(form)
+            runOnUiThread {
+                if (!isDestroyed && session is Session.Run) {
+                    session = next
+                }
+            }
+        }
+    }
+
+    private fun leaveRun(form: RunForm) {
+        streamToken += 1
+        session = openRun.close(form)
+    }
+
+    override fun onStop() {
+        streamToken += 1
+        val run = session as? Session.Run
+        if (run != null) {
+            session = Session.Run(openRun.leave(run.form))
+        }
+        super.onStop()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val run = session as? Session.Run ?: return
+        if (run.form.name == null && run.form.notice == null) {
+            loadRun(run.form)
+            return
+        }
+        val resumed = openRun.resume(run.form)
+        session = Session.Run(resumed)
+        if (resumed.wantsStream) {
+            connect(resumed)
         }
     }
 
