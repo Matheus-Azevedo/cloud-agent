@@ -32,7 +32,7 @@ data class AgentsForm(
     val settingsLabel: String = "Configurações"
     val listsAgents: Boolean = true
     val opensCreate: Boolean = true
-    val opensRun: Boolean = false
+    val opensRun: Boolean = true
     val failed: Boolean = phase == Phase.Failed
     val noticeIsError: Boolean = failed
     val showsSkeleton: Boolean = phase == Phase.Loading && lines.isEmpty()

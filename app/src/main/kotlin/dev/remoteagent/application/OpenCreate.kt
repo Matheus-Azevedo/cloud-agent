@@ -1,7 +1,6 @@
 package dev.remoteagent.application
 
 import dev.remoteagent.domain.ListedRepository
-import dev.remoteagent.domain.createdAgent
 import dev.remoteagent.domain.repositoryLabel
 
 class OpenCreate(
@@ -93,8 +92,6 @@ class CreateAgent(
         return presented(form, outcome)
     }
 
-    fun webUrl(form: CreatedForm): String = form.webUrl
-
     private fun delayMillis(outcome: CreateOutcome): Long? {
         val rejected = outcome as? CreateOutcome.Rejected ?: return null
         if (rejected.status != 429) {
@@ -112,22 +109,7 @@ class CreateAgent(
     ): Session =
         when (outcome) {
             is CreateOutcome.Created -> {
-                val agent =
-                    createdAgent(
-                        name = outcome.name,
-                        webUrl = outcome.webUrl,
-                        runStatus = outcome.runStatus,
-                        repositoryUrl = outcome.repositoryUrl.ifBlank { form.repositoryUrl },
-                    )
-                Session.Created(
-                    CreatedForm(
-                        list = form.list,
-                        name = agent.name,
-                        badge = agent.badge,
-                        leaf = agent.leaf,
-                        webUrl = agent.webUrl,
-                    ),
-                )
+                Session.Run(RunForm.opening(outcome.agentId, form.list))
             }
 
             CreateOutcome.Transport -> {
@@ -160,6 +142,4 @@ private fun CreateForm.notice(
 
 class CloseCreate {
     fun fromForm(form: CreateForm): Session = Session.Agents(form.list)
-
-    fun fromCreated(form: CreatedForm): Session = Session.Agents(form.list)
 }

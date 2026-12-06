@@ -17,7 +17,7 @@ sealed class Session {
         val form: CreateForm,
     ) : Session()
 
-    data class Created(
-        val form: CreatedForm,
+    data class Run(
+        val form: RunForm,
     ) : Session()
 }

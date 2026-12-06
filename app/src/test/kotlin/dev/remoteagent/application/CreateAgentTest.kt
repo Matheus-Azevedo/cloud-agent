@@ -15,7 +15,7 @@ class CreateAgentTest {
         val form = filled().withModel(null)
 
         val secret = localSecret()
-        val session = CreateAgent(vaultWith(secret), catalog, FakeClock()).execute(form) as Session.Created
+        val session = CreateAgent(vaultWith(secret), catalog, FakeClock()).execute(form) as Session.Run
 
         val command = catalog.commands.single()
         assertEquals("Acrescente um health check em /health.", command.prompt)
@@ -228,11 +228,11 @@ class CreateAgentTest {
             }
         val clock = FakeClock()
 
-        val session = CreateAgent(vaultWith(localSecret()), catalog, clock).execute(filled()) as Session.Created
+        val session = CreateAgent(vaultWith(localSecret()), catalog, clock).execute(filled()) as Session.Run
 
         assertEquals(listOf(2_000L), clock.waits)
         assertEquals(2, catalog.commands.size)
-        assertEquals("Acrescentar health check", session.form.name)
+        assertEquals("bc-1", session.form.agentId)
     }
 
     @Test
@@ -267,26 +267,14 @@ class CreateAgentTest {
     }
 
     @Test
-    fun createdRunShowsPreparing() {
+    fun successOpensTheRun() {
         val catalog = catalogWith(created())
 
-        val form = (CreateAgent(vaultWith(localSecret()), catalog, FakeClock()).execute(filled()) as Session.Created).form
+        val form = (CreateAgent(vaultWith(localSecret()), catalog, FakeClock()).execute(filled()) as Session.Run).form
 
-        assertEquals("Acrescentar health check", form.name)
-        assertEquals("Preparando", form.badge)
-        assertEquals("loja-api", form.leaf)
-        assertEquals(CreateForm.CREATED_PHRASE, form.phrase)
-        assertEquals(CreateForm.CREATED_NOTICE, form.notice)
-        assertEquals(1, catalog.commands.size)
-    }
-
-    @Test
-    fun webActionExposesTheUrl() {
-        val catalog = catalogWith(created())
-        val agent = CreateAgent(vaultWith(localSecret()), catalog, FakeClock())
-        val form = (agent.execute(filled()) as Session.Created).form
-
-        assertEquals("https://cursor.com/agents/bc-1", agent.webUrl(form))
+        assertEquals("bc-1", form.agentId)
+        assertFalse(visible(form).contains("A run vai instalar o ambiente antes de editar o repositório."))
+        assertFalse(visible(form).contains("Agente criado."))
         assertEquals(1, catalog.commands.size)
     }
 
@@ -297,16 +285,8 @@ class CreateAgentTest {
         val close = CloseCreate()
 
         val fromForm = close.fromForm(form) as Session.Agents
-        val created =
-            CreateAgent(
-                vaultWith(localSecret()),
-                catalogWith(created()),
-                FakeClock(),
-            ).execute(form) as Session.Created
-        val fromCreated = close.fromCreated(created.form) as Session.Agents
 
         assertEquals(list.lines, fromForm.form.lines)
-        assertEquals(list.lines, fromCreated.form.lines)
     }
 
     @Test
@@ -349,12 +329,12 @@ class CreateAgentTest {
         val form = readyList()
 
         val created = AgentListActions().create(form) as Session.Create
-        val opened = AgentListActions().open(form) as Session.Agents
+        val opened = AgentListActions().open(form, form.lines.single()) as Session.Run
 
         assertEquals("Novo agente", created.form.title)
         assertEquals(form, created.form.list)
-        assertEquals(form.lines, opened.form.lines)
-        assertFalse(opened.form.opensRun)
+        assertEquals("bc-1", opened.form.agentId)
+        assertTrue(opened.form.list.opensRun)
     }
 
     @Test
@@ -384,6 +364,7 @@ class CreateAgentTest {
 
     private fun created(): CreateOutcome.Created =
         CreateOutcome.Created(
+            agentId = "bc-1",
             name = "Acrescentar health check",
             webUrl = "https://cursor.com/agents/bc-1",
             runStatus = "CREATING",
@@ -401,14 +382,15 @@ class CreateAgentTest {
         return vault
     }
 
-    private fun visible(form: CreatedForm): String =
+    private fun visible(form: RunForm): String =
         listOf(
             form.name,
             form.badge,
-            form.leaf,
+            form.bubble,
             form.phrase,
             form.notice,
             form.webUrl,
+            form.continuation,
         ).joinToString("\n")
 }
 
@@ -422,7 +404,7 @@ private class FakeClock : Elapsed {
     }
 }
 
-private class FakeCreateCatalog : CreateCatalog {
+internal class FakeCreateCatalog : CreateCatalog {
     var repositories: RepositoryResult = RepositoryResult.Failed
     var models: ModelResult = ModelResult.Failed
     val outcomes = ArrayDeque<CreateOutcome>()

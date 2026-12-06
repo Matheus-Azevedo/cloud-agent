@@ -13,11 +13,12 @@ class CreateResponseTest {
     fun createdBodyKeepsNameUrlAndRun() {
         val body =
             """
-            {"agent":{"name":"Acrescentar health check","url":"https://cursor.com/agents/bc-1","repos":[{"url":"https://github.com/loja/loja-api"}]},"run":{"status":"CREATING"}}
+            {"agent":{"id":"bc-1","name":"Acrescentar health check","url":"https://cursor.com/agents/bc-1","repos":[{"url":"https://github.com/loja/loja-api"}]},"run":{"status":"CREATING"}}
             """.trimIndent()
 
         val created = createOutcome(201, body, null, null, "https://github.com/loja/loja-api") as CreateOutcome.Created
 
+        assertEquals("bc-1", created.agentId)
         assertEquals("Acrescentar health check", created.name)
         assertEquals("https://cursor.com/agents/bc-1", created.webUrl)
         assertEquals("CREATING", created.runStatus)

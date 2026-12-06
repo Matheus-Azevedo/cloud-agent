@@ -33,6 +33,7 @@ sealed class ModelResult {
 
 sealed class CreateOutcome {
     data class Created(
+        val agentId: String,
         val name: String,
         val webUrl: String,
         val runStatus: String,

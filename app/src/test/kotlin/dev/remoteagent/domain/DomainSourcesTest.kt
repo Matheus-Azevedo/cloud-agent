@@ -13,6 +13,10 @@ class DomainSourcesTest {
         val forbidden = listOf("android.", "okhttp3.", "java.security.")
 
         assertTrue(sources.isNotEmpty())
+        val run = sources.single { file -> file.name == "Run.kt" }
+        listOf("android", "okhttp3", "java.net", "javax.crypto").forEach { token ->
+            assertFalse(run.readText().contains("import $token"))
+        }
         sources.forEach { source ->
             source.readLines().forEach { line ->
                 val trimmed = line.trim()

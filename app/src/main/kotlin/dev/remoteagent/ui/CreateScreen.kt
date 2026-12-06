@@ -33,7 +33,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.remoteagent.application.CreateForm
-import dev.remoteagent.application.CreatedForm
 import dev.remoteagent.domain.ListedRepository
 
 @Composable
@@ -155,67 +154,6 @@ fun CreateScreen(
         if (notice != null) {
             Notice(text = notice, error = !form.noticeWait, wait = form.noticeWait)
         }
-    }
-}
-
-@Composable
-fun CreatedScreen(
-    form: CreatedForm,
-    onBack: () -> Unit,
-    onWeb: () -> Unit,
-) {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .background(Bg),
-    ) {
-        AppBar(
-            title = form.name,
-            onBack = onBack,
-            onWeb = onWeb,
-            webDescription = form.webLabel,
-        )
-        Column(
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = form.badge,
-                    modifier =
-                        Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(RunBg)
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                    color = Run,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(text = form.leaf, color = Muted, fontSize = 14.sp)
-            }
-            Text(
-                text = form.phrase,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Surface)
-                        .border(1.dp, Line, RoundedCornerShape(12.dp))
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                color = Fg,
-                fontSize = 16.sp,
-            )
-        }
-        Notice(text = form.notice, error = false)
     }
 }
 
