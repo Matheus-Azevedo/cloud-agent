@@ -28,6 +28,7 @@ data class AgentsForm(
     val emptyCopy: String = "Nenhum agente ainda. Crie um com o repositório e o que ele deve fazer."
     val moreLabel: String = "Mostrar mais"
     val createLabel: String = "Novo agente"
+    val machineLabel: String = "Esta máquina"
     val retryLabel: String = "Tentar de novo"
     val settingsLabel: String = "Configurações"
     val listsAgents: Boolean = true
@@ -40,6 +41,7 @@ data class AgentsForm(
     val showsEmpty: Boolean = phase == Phase.Empty
     val showsMore: Boolean = phase == Phase.Ready && nextCursor != null
     val showsCreate: Boolean = phase == Phase.Ready || phase == Phase.Empty
+    val showsMachine: Boolean = showsCreate
     val showsRetry: Boolean = failed
 
     enum class Phase {

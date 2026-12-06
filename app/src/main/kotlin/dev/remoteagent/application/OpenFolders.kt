@@ -1,0 +1,84 @@
+package dev.remoteagent.application
+
+class OpenFolders(
+    private val store: MachineStore,
+    private val catalog: FoldersCatalog,
+) {
+    fun prepare(list: AgentsForm): Session {
+        val target = store.load() ?: return Session.Folders(FoldersForm.asking(list))
+        return Session.Folders(
+            FoldersForm.asking(list).copy(phase = FoldersForm.Phase.Ready, path = target.path),
+        )
+    }
+
+    fun load(form: FoldersForm): Session {
+        val target = store.load() ?: return Session.Folders(FoldersForm.asking(form.list))
+        val withPath = form.copy(path = target.path)
+        return Session.Folders(applyRead(withPath, catalog.list(target.address, target.secret)))
+    }
+
+    fun save(form: FoldersForm): Session {
+        val address = form.addressDraft.trim()
+        val secret = form.secretDraft
+        if (address.isEmpty() || secret.isEmpty()) {
+            return Session.Folders(form)
+        }
+        store.save(address, secret, form.path)
+        val cleared = form.copy(addressDraft = "", secretDraft = "")
+        return load(cleared)
+    }
+
+    fun retry(form: FoldersForm): Session = load(form)
+
+    fun disconnect(form: FoldersForm): Session {
+        store.clear()
+        return Session.Folders(FoldersForm.asking(form.list))
+    }
+
+    fun select(
+        form: FoldersForm,
+        name: String,
+    ): Session = Session.Folders(form.copy(selected = name, prompt = "", notice = null, noticeIsError = false))
+
+    fun prompt(
+        form: FoldersForm,
+        value: String,
+    ): Session = Session.Folders(form.copy(prompt = value))
+
+    fun open(form: FoldersForm): Session {
+        val name = form.selected
+        if (name == null || form.prompt.isBlank()) {
+            return Session.Folders(form)
+        }
+        val target = store.load() ?: return Session.Folders(FoldersForm.asking(form.list))
+        val outcome =
+            catalog.open(
+                address = target.address,
+                secret = target.secret,
+                folder = name,
+                prompt = form.prompt,
+            )
+        val told =
+            when (outcome) {
+                LocalRunOutcome.Opened -> form.told(FoldersForm.OPENED, error = false)
+                LocalRunOutcome.NeedPrompt -> form.told(FoldersForm.NEED_PROMPT, error = true)
+                LocalRunOutcome.MissingFolder -> form.told(FoldersForm.MISSING, error = true)
+                LocalRunOutcome.NoPlatformKey -> form.told(FoldersForm.NO_KEY, error = true)
+                LocalRunOutcome.NotStarted -> form.told(FoldersForm.NOT_STARTED, error = true)
+                LocalRunOutcome.Unreachable -> form.unreachable()
+            }
+        return Session.Folders(told)
+    }
+
+    fun close(form: FoldersForm): Session = Session.Agents(form.list)
+
+    private fun applyRead(
+        form: FoldersForm,
+        read: FolderRead,
+    ): FoldersForm =
+        when (read) {
+            is FolderRead.Ready -> form.listed(read.folders)
+            FolderRead.Empty -> form.emptied()
+            FolderRead.Unreachable -> form.unreachable()
+        }
+}
