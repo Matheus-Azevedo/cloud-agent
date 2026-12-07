@@ -19,7 +19,7 @@ class ConversationTest {
             )
         val form = folders(OpenFolders(saved(), catalog).load(FoldersForm.asking(ready())))
 
-        assertEquals("Pastas", form.foldersLabel)
+        assertEquals("Diretórios", form.foldersLabel)
         assertEquals("Conversas", form.conversationsLabel)
         assertEquals(2, form.conversations.size)
         assertEquals("Em andamento", conversationStatusLabel(form.conversations[0].status))

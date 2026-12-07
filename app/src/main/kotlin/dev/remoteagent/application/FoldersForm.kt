@@ -16,7 +16,7 @@ data class FoldersForm(
     val path: MachinePath = MachinePath.Wifi,
     val conversations: List<Conversation> = emptyList(),
 ) {
-    val title: String = "Esta máquina"
+    val title: String = "Diretório local"
     val phrase: String = PHRASE
     val emptyCopy: String = EMPTY
     val retryLabel: String = "Tentar de novo"
@@ -46,7 +46,7 @@ data class FoldersForm(
     val showsPrompt: Boolean = false
     val showsConversationList: Boolean = phase == Phase.Ready || phase == Phase.Empty
     val emptyConversations: String = "Nenhuma conversa ainda."
-    val foldersLabel: String = "Pastas"
+    val foldersLabel: String = "Diretórios"
     val conversationsLabel: String = "Conversas"
 
     fun listed(folders: List<Folder>): FoldersForm =
@@ -108,12 +108,12 @@ data class FoldersForm(
 
     companion object {
         const val PHRASE: String =
-            "Pastas cadastradas neste computador. Para incluir outra, use a página aberta nele."
-        const val EMPTY: String = "Nenhuma pasta ainda."
+            "Diretórios cadastrados neste computador. Para incluir outro, use a página aberta nele."
+        const val EMPTY: String = "Nenhum diretório ainda."
         const val UNREACHABLE: String = "O processo desta máquina não respondeu."
-        const val OPENED: String = "Run aberta nesta pasta."
+        const val OPENED: String = "Run aberta neste diretório."
         const val NEED_PROMPT: String = "Informe o prompt."
-        const val MISSING: String = "Essa pasta não está na lista."
+        const val MISSING: String = "Esse diretório não está na lista."
         const val NO_KEY: String = "Sem chave gravada, uma run local não começa."
         const val NOT_STARTED: String = "A run não começou."
         const val CABLE_HELP: String =

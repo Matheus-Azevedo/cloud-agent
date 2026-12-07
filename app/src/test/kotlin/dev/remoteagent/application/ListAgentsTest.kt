@@ -108,8 +108,12 @@ class ListAgentsTest {
         val form = listed(ListAgents(vaultWith(localSecret()), catalog, zone).execute(AgentsForm.loading(null), Fetch.First))
 
         assertTrue(form.showsEmpty)
+        assertEquals("Agentes", form.title)
         assertEquals("Nenhum agente ainda. Crie um com o repositório e o que ele deve fazer.", form.emptyCopy)
+        assertEquals("Repositório remoto", form.createLabel)
+        assertEquals("Diretório local", form.machineLabel)
         assertTrue(form.showsCreate)
+        assertTrue(form.showsMachine)
         assertFalse(form.showsMore)
     }
 
@@ -175,7 +179,8 @@ class ListAgentsTest {
         val created = actions.create(form) as Session.Create
         val opened = actions.open(form, form.lines.single()) as Session.Run
 
-        assertEquals("Novo agente", created.form.title)
+        assertEquals("Repositório remoto", form.createLabel)
+        assertEquals("Repositório remoto", created.form.title)
         assertEquals(form, created.form.list)
         assertTrue(opened.form.list.opensRun)
         assertEquals("bc-1", opened.form.agentId)
