@@ -34,7 +34,7 @@ Os textos ficam no formulário de aplicação. O domínio não abre HTTP nem imp
 5. O texto escrito na run continua em `continuation` e sai em `prompt.text` do `POST /v1/agents/{id}/runs`, sem outro campo. Run ativa, campo em branco e cancelamento não mudam.
 6. `OpenRun.close` restaura `Session.Create` quando a run guardou esse formulário. A run aberta pela linha de `Agentes` continua voltando para essa lista.
 7. O desenho usa `docs/design/novo.html`. O estado criado passa a mostrar a configuração e a conversa embaixo. A tela em que se escreve o prompt continua `docs/design/agente.html`.
-8. O modelo deixa de ser a lista aberta. Um seletor fechado mostra a escolha atual. `Padrão da conta` vem primeiro, omite `model` e não mostra parâmetros. Tocar abre a lista. Os parâmetros do modelo escolhido ficam num bloco só, no valor do variant `isDefault`, ou no primeiro valor. O parâmetro de id `fast` é um interruptor: `true` liga e `false` desliga. Os outros parâmetros continuam em seletores. O `POST` manda `model.id` e, quando há parâmetros, `model.params` com `id` e `value`. A escolha vale para esta criação. Não há botão separado para gravá-la na máquina.
+8. O modelo deixa de ser a lista aberta. Um seletor fechado mostra a escolha atual. `Padrão da conta` vem primeiro, omite `model` e não mostra parâmetros. Tocar abre a lista. O seletor fica no mesmo bloco dos parâmetros. Cada parâmetro começa no valor do variant `isDefault`, ou no primeiro valor. O parâmetro de id `fast` é um interruptor: `true` liga e `false` desliga. Os outros parâmetros continuam em seletores. O `POST` manda `model.id` e, quando há parâmetros, `model.params` com `id` e `value`. A escolha vale para esta criação. Não há botão separado para gravá-la na máquina.
 
 ## Risks / Trade-offs
 

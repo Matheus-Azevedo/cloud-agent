@@ -1,5 +1,9 @@
 # Alterações — configuracao
 
+## 2026-12-07 — Modelo no bloco
+
+O seletor do modelo ficava fora do bloco de Esforço e Fast. Ele passa para dentro desse bloco. `Padrão da conta` mostra o bloco só com o seletor.
+
 ## 2026-12-07 — Bloco dos parâmetros
 
 Os parâmetros do modelo apareciam soltos, e Fast era mais um seletor. Eles passam a um bloco só. Fast vira interruptor: ligado manda `true` e desligado manda `false`. Os outros parâmetros continuam em seletores.

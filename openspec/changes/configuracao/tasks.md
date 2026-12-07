@@ -12,6 +12,7 @@
 - [x] 2.4 Com `Padrão da conta`, o corpo tem o objetivo em `prompt.text` e não tem outro campo além de `prompt`, `repos` e `autoCreatePR`. Branch e interruptor seguem como já estão. Cobre o requisito Pedido com o padrão da conta, com um teste.
 - [x] 2.6 O modelo é um seletor fechado no rótulo `Modelo`, com `Padrão da conta` primeiro e a ajuda `Padrão da conta omite o modelo.` Tocar abre a lista. Um modelo com parâmetros mostra cada um num seletor, no valor padrão, e o `POST` manda `model.params`. Um modelo sem parâmetros manda só `model.id`. Cobre os cenários Modelo sem parâmetros e Modelo com parâmetros, e o requisito Tela do formulário, com um teste por cenário.
 - [x] 2.7 Os parâmetros do modelo ficam num bloco só. O parâmetro de id `fast` é um interruptor: ligado manda `true` e desligado manda `false`. Os outros parâmetros continuam em seletores. Cobre o cenário Fast como interruptor, com um teste.
+- [x] 2.8 O seletor `Modelo` fica dentro do mesmo bloco dos parâmetros. `Padrão da conta` mostra o bloco só com o seletor. Um modelo com parâmetros mostra o seletor, os seletores e o interruptor `Fast` nesse bloco.
 - [x] 2.5 `429` com `Retry-After` `2` seguido de `201` espera 2 segundos, repete o `POST` e permanece em `Repositório remoto` com a conversa na lista. Cobre o cenário Limite com uma nova tentativa, com um teste.
 
 ## 3. Conversa

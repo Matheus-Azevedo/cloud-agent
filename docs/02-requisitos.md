@@ -45,7 +45,7 @@ A pessoa cancela a run ativa com `POST /v1/agents/{id}/runs/{runId}/cancel`. A r
 
 ### RF-008 — Modelos
 
-Na criação, `GET /v1/models` alimenta um seletor fechado. A primeira opção é o padrão da conta e omite `model` no corpo. As outras mandam `model.id`. Se o modelo traz parâmetros, eles ficam num bloco só e saem em `model.params`, começando no valor padrão da API. Fast é um interruptor: ligado manda `true` e desligado manda `false`. Os outros parâmetros seguem em seletores.
+Na criação, `GET /v1/models` alimenta um seletor fechado. A primeira opção é o padrão da conta e omite `model` no corpo. As outras mandam `model.id`. O seletor e, quando o modelo traz parâmetros, esses parâmetros ficam no mesmo bloco. Os parâmetros saem em `model.params`, começando no valor padrão da API. Fast é um interruptor: ligado manda `true` e desligado manda `false`. Os outros parâmetros seguem em seletores.
 
 ### RF-009 — Apagar a chave
 
