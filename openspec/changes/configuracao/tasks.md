@@ -1,0 +1,18 @@
+<!-- github-issue: Matheus-Azevedo/cloud-agent#11 -->
+
+## 1. Desenho
+
+- [ ] 1.1 Atualizar `docs/design/novo.html`, `docs/design/README.md` e a seção Repositório remoto de `docs/04-telas.md`: configuração em cima, rótulo `Conversas` e `Nenhuma conversa ainda.` embaixo, e o sucesso lista a conversa em vez de abrir a run. Ajustar o RF-004 em `docs/02-requisitos.md`. A frase da nuvem e o título `Agentes` permanecem. O arquivo `novo.html` conserva o nome.
+
+## 2. Configuração
+
+- [ ] 2.1 O formulário pronto mostra título, frase, rótulos, ajudas, `Criar`, interruptor ligado, `Padrão da conta` primeiro, o rótulo `Conversas` e `Nenhuma conversa ainda.` Cobre o requisito Tela do formulário, com um teste.
+- [ ] 2.2 `201` permanece em `Repositório remoto`, acrescenta `agent.name` na lista e não pede `GET /v1/agents/{id}`. A configuração permanece. Não aparecem a frase de instalação nem `Agente criado.` Cobre o requisito Agente criado, cenário Sucesso lista a conversa, com um teste.
+- [ ] 2.3 Um segundo `201` acrescenta o nome no fim da lista. Cobre o cenário Segunda conversa, com um teste.
+- [ ] 2.4 Com `Padrão da conta`, o corpo tem o objetivo em `prompt.text` e não tem outro campo além de `prompt`, `repos` e `autoCreatePR`. Branch e interruptor seguem como já estão. Cobre o requisito Pedido com o padrão da conta, com um teste.
+
+## 3. Conversa
+
+- [ ] 3.1 Tocar na conversa abre a run e pede `GET /v1/agents/{id}`, sem outro `POST /v1/agents`. Cobre o requisito Entrar na conversa, com um teste.
+- [ ] 3.2 Voltar dessa run restaura a mesma configuração e a mesma conversa, sem `GET /v1/agents`. Voltar da run aberta pela lista `Agentes` continua restaurando essa lista. Cobre o requisito Abrir na web e voltar, com um teste por cenário.
+- [ ] 3.3 O texto escrito na run concluída sai só em `prompt.text`, sem outro campo, e a tela acompanha a run devolvida. Run ativa e campo em branco continuam sem `POST`. Cobre o requisito Continuação, com um teste.
