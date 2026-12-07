@@ -3,9 +3,7 @@
 ## Purpose
 
 Criar um agente com URL, branch opcional, prompt, modelo e pull request, e abrir a tela da run.
-
 ## Requirements
-
 ### Requirement: Pedido com o padrão da conta
 
 Com a opção `Padrão da conta`, o `POST /v1/agents` SHALL omitir `model`. O corpo SHALL ter `prompt.text`, um único `repos[0].url` e `autoCreatePR`. Branch preenchida SHALL ir em `repos[0].startingRef`. Branch em branco SHALL omitir `startingRef`. O estado SHALL NOT conter o segredo.
@@ -140,7 +138,7 @@ Voltar do formulário SHALL restaurar a mesma lista e SHALL NOT pedir `GET /v1/a
 
 #### Scenario: Volta do formulário
 
-- **WHEN** a pessoa abre `Novo agente` e volta
+- **WHEN** a pessoa abre `Repositório remoto` e volta
 - **THEN** a lista restaurada é a mesma e não há outro pedido da lista
 
 ### Requirement: Sem credencial não cria
@@ -154,7 +152,7 @@ Pedir o formulário sem segredo no cofre SHALL abrir a tela da chave com o aviso
 
 ### Requirement: Tela do formulário
 
-O formulário SHALL mostrar o título `Novo agente`, a frase `Diga o repositório e o que o agente deve fazer. A run acontece na nuvem.`, os rótulos `Repositório`, `Branch`, `O que fazer` e `Abrir pull request ao terminar`, a ajuda `GitHub, GitLab, Bitbucket ou Azure DevOps.` quando a lista já está pronta, a ajuda `Opcional. Em branco, vale a branch padrão do repositório.` e o botão `Criar`. O interruptor SHALL começar ligado. O aviso SHALL ficar no rodapé.
+O formulário SHALL mostrar o título `Repositório remoto`, a frase `Diga o repositório e o que o agente deve fazer. A run acontece na nuvem.`, os rótulos `Repositório`, `Branch`, `O que fazer` e `Abrir pull request ao terminar`, a ajuda `GitHub, GitLab, Bitbucket ou Azure DevOps.` quando a lista já está pronta, a ajuda `Opcional. Em branco, vale a branch padrão do repositório.` e o botão `Criar`. O interruptor SHALL começar ligado. O aviso SHALL ficar no rodapé.
 
 #### Scenario: Formulário pronto
 
@@ -183,3 +181,4 @@ O código novo de domínio SHALL NOT importar Android, OkHttp nem Keystore.
 
 - **WHEN** o fonte do pedido de criação é lido
 - **THEN** ele não importa `android`, `okhttp3` nem `java.security`
+

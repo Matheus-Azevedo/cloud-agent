@@ -3,9 +3,7 @@
 ## Purpose
 
 Listar os agentes da conta em `GET /v1/agents`, abrir o formulário de criação, abrir a run pela linha e abrir as pastas desta máquina.
-
 ## Requirements
-
 ### Requirement: Primeira página sem arquivados
 
 O pedido da primeira página SHALL usar `GET /v1/agents` com `includeArchived=false` e SHALL NOT enviar `cursor`. A ordem SHALL ser a da resposta. `ACTIVE` SHALL aparecer como `Em curso` e `IDLE` SHALL aparecer como `Parado`. Item `ARCHIVED` ou com outro status SHALL NOT entrar.
@@ -45,12 +43,12 @@ Puxar para atualizar SHALL pedir a primeira página de novo e SHALL substituir a
 
 ### Requirement: Lista vazia
 
-Uma resposta `200` sem itens e sem `nextCursor` SHALL mostrar `Nenhum agente ainda. Crie um com o repositório e o que ele deve fazer.` e o botão `Novo agente`, e SHALL NOT mostrar `Mostrar mais`.
+Uma resposta `200` sem itens e sem `nextCursor` SHALL mostrar `Nenhum agente ainda. Crie um com o repositório e o que ele deve fazer.` e o botão `Repositório remoto`, e SHALL NOT mostrar `Mostrar mais`.
 
 #### Scenario: Conta sem agente
 
 - **WHEN** a primeira página vem sem itens e sem `nextCursor`
-- **THEN** a tela mostra essa frase e o botão `Novo agente`, e não mostra `Mostrar mais`
+- **THEN** a tela mostra essa frase e o botão `Repositório remoto`, e não mostra `Mostrar mais`
 
 ### Requirement: Falha mantém a lista
 
@@ -91,11 +89,11 @@ A lista SHALL mostrar o título `Agentes`, a frase `Agentes de nuvem desta conta
 
 ### Requirement: Novo agente abre o formulário
 
-O botão `Novo agente` SHALL aparecer com a lista pronta ou vazia e SHALL abrir o formulário de criação. A linha SHALL abrir a run desse agente e SHALL pedir `GET /v1/agents/{id}` só nessa abertura, não no toque do botão.
+O botão `Repositório remoto` SHALL aparecer com a lista pronta ou vazia e SHALL abrir o formulário de criação. A linha SHALL abrir a run desse agente e SHALL pedir `GET /v1/agents/{id}` só nessa abertura, não no toque do botão.
 
 #### Scenario: Botão abre o formulário
 
-- **WHEN** a pessoa toca em `Novo agente` numa lista pronta
+- **WHEN** a pessoa toca em `Repositório remoto` numa lista pronta
 - **THEN** a tela é o formulário e não há `POST /v1/agents` nem `GET /v1/agents/{id}` nesse toque
 
 #### Scenario: Linha abre a run
@@ -137,9 +135,10 @@ O adaptador SHALL ler `id`, `name`, `status` e a data de cada item, e SHALL trat
 
 ### Requirement: Esta máquina abre as pastas
 
-A lista pronta ou vazia SHALL mostrar `Esta máquina`. O toque SHALL abrir a tela Pastas e SHALL NOT pedir `GET /v1/agents` nem `POST /v1/agents`.
+A lista pronta ou vazia SHALL mostrar `Diretório local`. O toque SHALL abrir a tela Diretório local e SHALL NOT pedir `GET /v1/agents` nem `POST /v1/agents`.
 
 #### Scenario: Botão abre esta máquina
 
-- **WHEN** a pessoa toca em `Esta máquina` numa lista pronta
-- **THEN** a tela é a de Pastas e não há `GET /v1/agents` nem `POST /v1/agents` nesse toque
+- **WHEN** a pessoa toca em `Diretório local` numa lista pronta
+- **THEN** a tela é a de Diretório local e não há `GET /v1/agents` nem `POST /v1/agents` nesse toque
+
