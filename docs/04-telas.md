@@ -19,7 +19,7 @@ Estados: carregando, com itens, vazia, erro com botão de tentar de novo, sem ch
 
 ## Repositório remoto
 
-Configuração em cima. URL do repositório, com a lista do GitHub da sessão por baixo quando ela existir. Branch opcional. O que o agente deve fazer, no campo `O que fazer`, escrito antes de criar. Modelo num seletor fechado, com o padrão da conta em primeiro. Ao tocar, a lista abre. O modelo escolhido mostra cada opção que a API devolveu, também num seletor, começando no valor padrão. O padrão da conta não mostra essas opções. Interruptor «Abrir pull request ao terminar». Botão Criar. A frase de abertura diz que a run acontece na nuvem.
+Configuração em cima. URL do repositório, com a lista do GitHub da sessão por baixo quando ela existir. Branch opcional. O que o agente deve fazer, no campo `O que fazer`, escrito antes de criar. Modelo num seletor fechado, com o padrão da conta em primeiro. Ao tocar, a lista abre. O modelo escolhido mostra as opções da API num bloco só, começando no valor padrão. Fast é um interruptor: ligado manda `true` e desligado manda `false`. As outras opções seguem em seletores. O padrão da conta não mostra esse bloco. Interruptor «Abrir pull request ao terminar». Botão Criar. A frase de abertura diz que a run acontece na nuvem.
 
 Abaixo, a lista `Conversas`. Sem conversa nesta abertura, `Nenhuma conversa ainda.` Criar acrescenta a conversa e permanece nesta tela. Entrar nela abre o agente, e é lá que se escreve o prompt. Os prompts seguintes ficam nessa mesma tela.
 

@@ -61,6 +61,7 @@ Rastreio: issue `10 — configuracao` / tasks `1.1`–`3.3`. Desenho: `docs/desi
 | Padrão da conta e branch      | URL, `main`, objetivo e interruptor ligado    | criar          | `prompt.text` com o objetivo, URL, `startingRef`, `autoCreatePR` true, sem `model` e sem o segredo |
 | Modelo sem parâmetros         | id `composer-2` sem parâmetros                | criar          | `model.id` `composer-2` e sem `params`                                                             |
 | Modelo com parâmetros         | `Esforço` padrão `Alto`, trocado para `Baixo` | criar          | seletor fechado, `model.params` com `reasoning` `low`                                              |
+| Fast como interruptor         | `fast` padrão `true`, desligado               | criar          | `model.params` com `fast` `false`                                                                  |
 | Branch em branco              | branch só com espaços                         | criar          | sem `startingRef`                                                                                  |
 | Modelo escolhido              | id `composer-2`                               | criar          | `model.id` `composer-2`                                                                            |
 | Interruptor desligado         | interruptor off                               | criar          | `autoCreatePR` false                                                                               |
