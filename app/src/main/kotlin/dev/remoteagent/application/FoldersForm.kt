@@ -1,5 +1,6 @@
 package dev.remoteagent.application
 
+import dev.remoteagent.domain.Conversation
 import dev.remoteagent.domain.Folder
 
 data class FoldersForm(
@@ -13,6 +14,7 @@ data class FoldersForm(
     val notice: String?,
     val noticeIsError: Boolean,
     val path: MachinePath = MachinePath.Wifi,
+    val conversations: List<Conversation> = emptyList(),
 ) {
     val title: String = "Esta máquina"
     val phrase: String = PHRASE
@@ -41,7 +43,11 @@ data class FoldersForm(
     val showsEmpty: Boolean = phase == Phase.Empty
     val showsRetry: Boolean = phase == Phase.Unreachable
     val showsRefresh: Boolean = phase == Phase.Ready || phase == Phase.Empty
-    val showsPrompt: Boolean = phase == Phase.Ready && selected != null
+    val showsPrompt: Boolean = false
+    val showsConversationList: Boolean = phase == Phase.Ready || phase == Phase.Empty
+    val emptyConversations: String = "Nenhuma conversa ainda."
+    val foldersLabel: String = "Pastas"
+    val conversationsLabel: String = "Conversas"
 
     fun listed(folders: List<Folder>): FoldersForm =
         copy(

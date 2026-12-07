@@ -30,6 +30,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.remoteagent.application.FoldersForm
 import dev.remoteagent.application.MachinePath
+import dev.remoteagent.application.conversationStatusLabel
+import dev.remoteagent.domain.Conversation
 import dev.remoteagent.domain.Folder
 
 @Composable
@@ -42,8 +44,7 @@ fun FoldersScreen(
     onRetry: () -> Unit,
     onDisconnect: () -> Unit,
     onSelect: (Folder) -> Unit,
-    onPrompt: (String) -> Unit,
-    onOpen: () -> Unit,
+    onOpenConversation: (Conversation) -> Unit,
     onBack: () -> Unit,
 ) {
     Column(
@@ -76,6 +77,9 @@ fun FoldersScreen(
                 }
                 Block(label = form.disconnectLabel, primary = false, onClick = onDisconnect)
             }
+            if (form.showsFolders || form.showsEmpty) {
+                SectionLabel(form.foldersLabel)
+            }
             if (form.showsFolders) {
                 form.folders.forEach { folder ->
                     FolderRow(folder = folder, onSelect = { onSelect(folder) })
@@ -84,12 +88,17 @@ fun FoldersScreen(
             if (form.showsEmpty) {
                 Text(text = form.emptyCopy, color = Muted, fontSize = 14.sp)
             }
+            if (form.showsConversationList) {
+                SectionLabel(form.conversationsLabel)
+                if (form.conversations.isEmpty()) {
+                    Text(text = form.emptyConversations, color = Muted, fontSize = 14.sp)
+                }
+                form.conversations.forEach { conversation ->
+                    ConversationRow(conversation = conversation, onSelect = { onOpenConversation(conversation) })
+                }
+            }
             if (form.showsRetry) {
                 Block(label = form.retryLabel, primary = false, onClick = onRetry)
-            }
-            if (form.showsPrompt) {
-                Field(label = form.promptLabel, value = form.prompt, secret = false, onValue = onPrompt)
-                Block(label = form.openLabel, primary = true, onClick = onOpen)
             }
         }
         val notice = form.notice
@@ -97,6 +106,11 @@ fun FoldersScreen(
             Notice(text = notice, error = form.noticeIsError)
         }
     }
+}
+
+@Composable
+private fun SectionLabel(label: String) {
+    Text(text = label, color = Fg, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
 }
 
 @Composable
@@ -164,6 +178,27 @@ private fun FolderRow(
     ) {
         Text(text = folder.name, color = Fg, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         Text(text = folder.path, color = Muted, fontFamily = FontFamily.Monospace, fontSize = 13.sp)
+    }
+}
+
+@Composable
+private fun ConversationRow(
+    conversation: Conversation,
+    onSelect: () -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(Surface)
+                .border(1.dp, Line, RoundedCornerShape(12.dp))
+                .clickable(onClick = onSelect)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(text = conversation.folder, color = Fg, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text(text = conversationStatusLabel(conversation.status), color = Muted, fontSize = 13.sp)
     }
 }
 

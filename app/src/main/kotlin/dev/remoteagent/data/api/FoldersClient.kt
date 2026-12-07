@@ -4,6 +4,8 @@ import android.util.Log
 import dev.remoteagent.application.FolderRead
 import dev.remoteagent.application.FoldersCatalog
 import dev.remoteagent.application.LocalRunOutcome
+import dev.remoteagent.application.Transcript
+import dev.remoteagent.domain.Conversation
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
@@ -34,6 +36,34 @@ class FoldersClient(
     ): LocalRunOutcome {
         val request = openRunRequest(secret, address, folder, prompt) ?: return LocalRunOutcome.Unreachable
         return read(request) { status, body -> localRunFrom(status, body) }
+    }
+
+    override fun conversations(
+        address: String,
+        secret: String,
+    ): List<Conversation> {
+        val request = conversationsRequest(secret, address) ?: return emptyList()
+        return read(request) { status, body -> conversationsFrom(status, body) }
+    }
+
+    override fun read(
+        address: String,
+        secret: String,
+        agentId: String,
+        runId: String,
+    ): Transcript {
+        val request = followRequest(secret, address, agentId, runId) ?: return Transcript(emptyList(), "", false)
+        return read(request) { status, body -> transcriptFrom(status, body) }
+    }
+
+    override fun continueRun(
+        address: String,
+        secret: String,
+        agentId: String,
+        prompt: String,
+    ): LocalRunOutcome {
+        val request = continueRequest(secret, address, agentId, prompt) ?: return LocalRunOutcome.Unreachable
+        return read(request) { status, body -> continueFrom(status, body) }
     }
 
     private fun <T> read(
