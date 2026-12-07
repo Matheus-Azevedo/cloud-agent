@@ -3,7 +3,6 @@ package dev.remoteagent.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -165,7 +164,7 @@ private fun SendArrow(
                 .size(32.dp)
                 .clip(CircleShape)
                 .background(if (ready) Primary else Line)
-                .clickable(enabled = enabled, onClick = onClick)
+                .tap(enabled = enabled, onDark = ready, onClick = onClick)
                 .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {

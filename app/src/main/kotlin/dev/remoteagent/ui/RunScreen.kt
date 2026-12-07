@@ -2,7 +2,6 @@ package dev.remoteagent.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -235,7 +234,7 @@ private fun ActionButton(
                 .height(48.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .background(background)
-                .clickable(enabled = enabled && !busy, onClick = onClick),
+                .tap(enabled = enabled && !busy, onDark = background != Surface, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(

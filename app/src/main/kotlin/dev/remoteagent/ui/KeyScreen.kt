@@ -2,7 +2,6 @@ package dev.remoteagent.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -137,7 +136,7 @@ private fun ValidateButton(
                 .height(48.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .background(Primary)
-                .clickable(enabled = !form.busy, onClick = onValidate),
+                .tap(enabled = !form.busy, onDark = true, onClick = onValidate),
         contentAlignment = Alignment.Center,
     ) {
         Text(

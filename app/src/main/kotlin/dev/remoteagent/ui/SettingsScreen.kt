@@ -2,7 +2,6 @@ package dev.remoteagent.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -103,7 +102,7 @@ private fun DangerButton(
                 .clip(RoundedCornerShape(10.dp))
                 .background(Surface)
                 .border(1.dp, DangerBorder, RoundedCornerShape(10.dp))
-                .clickable(onClick = onClick),
+                .tap(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(text = label, color = Falha, fontSize = 16.sp, fontWeight = FontWeight.Medium)
@@ -161,7 +160,7 @@ private fun OutlineButton(
                 .clip(RoundedCornerShape(10.dp))
                 .background(Surface)
                 .border(1.dp, Line, RoundedCornerShape(10.dp))
-                .clickable(onClick = onClick),
+                .tap(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(text = label, color = Fg, fontSize = 16.sp, fontWeight = FontWeight.Medium)

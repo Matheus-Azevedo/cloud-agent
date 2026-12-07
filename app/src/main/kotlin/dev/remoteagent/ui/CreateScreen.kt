@@ -1,8 +1,8 @@
 package dev.remoteagent.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,7 +26,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -137,7 +142,7 @@ fun CreateScreen(
                             .clip(RoundedCornerShape(12.dp))
                             .background(Surface)
                             .border(1.dp, Line, RoundedCornerShape(12.dp))
-                            .clickable(enabled = form.fieldsEnabled) { onPullRequest(!form.autoCreatePr) }
+                            .tap(enabled = form.fieldsEnabled) { onPullRequest(!form.autoCreatePr) }
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
@@ -235,7 +240,7 @@ private fun RepositoryRow(
                 .clip(RoundedCornerShape(10.dp))
                 .background(Surface)
                 .border(1.dp, if (selected) Fg else Line, RoundedCornerShape(10.dp))
-                .clickable(onClick = onPick)
+                .tap(onClick = onPick)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
         color = Fg,
         fontFamily = FontFamily.Monospace,
@@ -262,7 +267,12 @@ private fun ModelBox(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(text = form.modelField, color = Fg, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-        SelectorRow(label = form.currentModelLabel, enabled = form.fieldsEnabled, onToggle = onToggleModels)
+        SelectorRow(
+            label = form.currentModelLabel,
+            enabled = form.fieldsEnabled,
+            open = form.modelMenuOpen,
+            onToggle = onToggleModels,
+        )
         Text(text = form.modelHelp, color = Muted, fontSize = 14.sp)
         if (form.modelMenuOpen) {
             ModelRow(label = form.defaultModel, selected = form.selectedModelId == null, onPick = { onPickModel(null) })
@@ -280,7 +290,7 @@ private fun ModelBox(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .clickable(enabled = form.fieldsEnabled) { onPickParam(row.id, row.flipped()) }
+                            .tap(enabled = form.fieldsEnabled) { onPickParam(row.id, row.flipped()) }
                             .padding(vertical = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
@@ -290,7 +300,12 @@ private fun ModelBox(
                 }
             } else {
                 Text(text = row.label, color = Fg, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                SelectorRow(label = row.valueLabel, enabled = form.fieldsEnabled, onToggle = { onToggleParam(row.id) })
+                SelectorRow(
+                    label = row.valueLabel,
+                    enabled = form.fieldsEnabled,
+                    open = row.open,
+                    onToggle = { onToggleParam(row.id) },
+                )
                 if (row.open) {
                     row.options.forEach { option ->
                         ModelRow(
@@ -309,21 +324,47 @@ private fun ModelBox(
 private fun SelectorRow(
     label: String,
     enabled: Boolean,
+    open: Boolean,
     onToggle: () -> Unit,
 ) {
-    Text(
-        text = label,
+    Row(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(10.dp))
                 .background(Surface)
                 .border(1.dp, Line, RoundedCornerShape(10.dp))
-                .clickable(enabled = enabled, onClick = onToggle)
+                .tap(enabled = enabled, onClick = onToggle)
                 .padding(horizontal = 12.dp, vertical = 14.dp),
-        color = Fg,
-        fontSize = 16.sp,
-    )
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = label, modifier = Modifier.weight(1f), color = Fg, fontSize = 16.sp)
+        Chevron(open = open)
+    }
+}
+
+@Composable
+private fun Chevron(open: Boolean) {
+    Canvas(
+        modifier =
+            Modifier
+                .size(18.dp)
+                .graphicsLayer { rotationZ = if (open) 180f else 0f },
+    ) {
+        val stroke =
+            Stroke(
+                width = 2.dp.toPx(),
+                cap = StrokeCap.Round,
+                join = StrokeJoin.Round,
+            )
+        val path =
+            Path().apply {
+                moveTo(size.width * 0.22f, size.height * 0.38f)
+                lineTo(size.width * 0.5f, size.height * 0.66f)
+                lineTo(size.width * 0.78f, size.height * 0.38f)
+            }
+        drawPath(path, color = Muted, style = stroke)
+    }
 }
 
 @Composable
@@ -339,7 +380,7 @@ private fun ModelRow(
                 .clip(RoundedCornerShape(10.dp))
                 .background(Surface)
                 .border(1.dp, if (selected) Fg else Line, RoundedCornerShape(10.dp))
-                .clickable(onClick = onPick)
+                .tap(onClick = onPick)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -400,7 +441,7 @@ private fun CreatedConversation(
                 .clip(RoundedCornerShape(12.dp))
                 .background(Surface)
                 .border(1.dp, Line, RoundedCornerShape(12.dp))
-                .clickable(onClick = onOpen)
+                .tap(onClick = onOpen)
                 .padding(horizontal = 14.dp, vertical = 12.dp),
         color = Fg,
         fontSize = 16.sp,
@@ -421,7 +462,7 @@ private fun CreateButton(
                 .height(48.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .background(Primary)
-                .clickable(enabled = !busy, onClick = onClick),
+                .tap(enabled = !busy, onDark = true, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(
