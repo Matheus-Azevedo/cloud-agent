@@ -73,6 +73,35 @@ class ConversationTest {
         assertEquals("done", form.lines[1].state)
         assertTrue(form.showsProcessing)
         assertTrue(form.keepsReading)
+        assertFalse(form.sendEnabled)
+    }
+
+    @Test
+    fun assistantPiecesBecomeOneMessage() {
+        val form =
+            conversation(catalog()).copy(
+                lines =
+                    listOf(
+                        ConversationLine("assistant", text = "Olá"),
+                        ConversationLine("assistant", text = " mundo"),
+                        ConversationLine("tool", name = "Shell", state = "done"),
+                    ),
+                status = "finished",
+                prompt = "continua",
+            )
+
+        assertEquals("Olá mundo", form.messages[0].text)
+        assertEquals("Shell", form.messages[1].name)
+        assertTrue(form.sendEnabled)
+    }
+
+    @Test
+    fun sendingLocksTheButtonAndShowsProcessing() {
+        val form = conversation(catalog()).copy(status = "finished", prompt = "de novo", sending = true)
+
+        assertTrue(form.showsProcessing)
+        assertTrue(form.busy)
+        assertFalse(form.sendEnabled)
     }
 
     @Test

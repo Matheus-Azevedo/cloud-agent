@@ -1,5 +1,6 @@
 package dev.remoteagent.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -8,19 +9,28 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,7 +60,7 @@ fun ConversationScreen(
                     .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            form.lines.forEach { line ->
+            form.messages.forEach { line ->
                 LineText(line)
             }
             if (form.showsProcessing) {
@@ -62,29 +72,35 @@ fun ConversationScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(text = form.promptLabel, color = Fg, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-            Box(
+            Column(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 120.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(Surface)
                         .border(1.dp, Line, RoundedCornerShape(12.dp))
-                        .padding(12.dp),
-                contentAlignment = Alignment.TopStart,
+                        .padding(start = 12.dp, top = 12.dp, end = 8.dp, bottom = 8.dp),
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 BasicTextField(
                     value = form.prompt,
                     onValueChange = onPrompt,
+                    enabled = !form.busy,
                     textStyle = TextStyle(color = Fg, fontSize = 16.sp),
                     cursorBrush = SolidColor(Fg),
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 96.dp),
+                            .heightIn(min = 72.dp),
+                )
+                SendArrow(
+                    description = form.sendLabel,
+                    enabled = form.sendEnabled,
+                    busy = form.busy,
+                    onClick = onSend,
                 )
             }
-            Block(label = form.sendLabel, onClick = onSend)
         }
         val notice = form.notice
         if (notice != null) {
@@ -109,21 +125,52 @@ private fun LineText(line: ConversationLine) {
 }
 
 @Composable
-private fun Block(
-    label: String,
+private fun SendArrow(
+    description: String,
+    enabled: Boolean,
+    busy: Boolean,
     onClick: () -> Unit,
 ) {
+    val ready = enabled || busy
     Box(
         modifier =
             Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(Primary)
-                .border(1.dp, Primary, RoundedCornerShape(10.dp))
-                .clickable(onClick = onClick),
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(if (ready) Primary else Line)
+                .clickable(enabled = enabled, onClick = onClick)
+                .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = label, color = PrimaryFg, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        if (busy) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(16.dp),
+                strokeWidth = 2.dp,
+                color = PrimaryFg,
+            )
+        } else {
+            ArrowUp(color = if (enabled) PrimaryFg else Muted)
+        }
+    }
+}
+
+@Composable
+private fun ArrowUp(color: Color) {
+    Canvas(modifier = Modifier.size(16.dp)) {
+        val stroke =
+            Stroke(
+                width = 2.dp.toPx(),
+                cap = StrokeCap.Round,
+                join = StrokeJoin.Round,
+            )
+        val path =
+            Path().apply {
+                moveTo(size.width / 2f, size.height * 0.82f)
+                lineTo(size.width / 2f, size.height * 0.18f)
+                moveTo(size.width * 0.22f, size.height * 0.42f)
+                lineTo(size.width / 2f, size.height * 0.16f)
+                lineTo(size.width * 0.78f, size.height * 0.42f)
+            }
+        drawPath(path, color = color, style = stroke)
     }
 }
