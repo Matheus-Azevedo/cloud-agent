@@ -312,7 +312,7 @@ class CreateAgentTest {
 
         val form = (open.load(opening.form) as Session.Create).form
 
-        assertEquals("Novo agente", form.title)
+        assertEquals("Repositório remoto", form.title)
         assertEquals("Diga o repositório e o que o agente deve fazer. A run acontece na nuvem.", form.phrase)
         assertEquals("Repositório", form.repositoryField)
         assertEquals("Branch", form.branchField)
@@ -331,7 +331,8 @@ class CreateAgentTest {
         val created = AgentListActions().create(form) as Session.Create
         val opened = AgentListActions().open(form, form.lines.single()) as Session.Run
 
-        assertEquals("Novo agente", created.form.title)
+        assertEquals("Repositório remoto", form.createLabel)
+        assertEquals("Repositório remoto", created.form.title)
         assertEquals(form, created.form.list)
         assertEquals("bc-1", opened.form.agentId)
         assertTrue(opened.form.list.opensRun)

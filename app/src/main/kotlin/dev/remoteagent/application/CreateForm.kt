@@ -17,7 +17,7 @@ data class CreateForm(
     val noticeWait: Boolean,
     val urlError: String?,
 ) {
-    val title: String = "Novo agente"
+    val title: String = "Repositório remoto"
     val phrase: String = "Diga o repositório e o que o agente deve fazer. A run acontece na nuvem."
     val repositoryField: String = "Repositório"
     val branchField: String = "Branch"

@@ -27,8 +27,8 @@ data class AgentsForm(
     val phrase: String = "Agentes de nuvem desta conta. Puxe a lista para atualizar."
     val emptyCopy: String = "Nenhum agente ainda. Crie um com o repositório e o que ele deve fazer."
     val moreLabel: String = "Mostrar mais"
-    val createLabel: String = "Novo agente"
-    val machineLabel: String = "Esta máquina"
+    val createLabel: String = "Repositório remoto"
+    val machineLabel: String = "Diretório local"
     val retryLabel: String = "Tentar de novo"
     val settingsLabel: String = "Configurações"
     val listsAgents: Boolean = true

@@ -3,6 +3,7 @@ package dev.remoteagent.application
 import dev.remoteagent.domain.Folder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -50,8 +51,12 @@ class FoldersTest {
     fun twoFoldersShowNameAndPath() {
         val form = listed(twoFolders())
 
-        assertEquals("Esta máquina", form.title)
-        assertEquals(FoldersForm.PHRASE, form.phrase)
+        assertEquals("Diretório local", form.title)
+        assertEquals(
+            "Diretórios cadastrados neste computador. Para incluir outro, use a página aberta nele.",
+            form.phrase,
+        )
+        assertEquals("Diretórios", form.foldersLabel)
         assertEquals("Neoron Direct", form.folders[0].name)
         assertEquals("/home/ana/dev/Neoron/neoron-direct", form.folders[0].path)
         assertEquals("Farmácia digital", form.folders[1].name)
@@ -65,7 +70,7 @@ class FoldersTest {
         val form = listed(catalog)
 
         assertTrue(form.showsEmpty)
-        assertEquals(FoldersForm.EMPTY, form.emptyCopy)
+        assertEquals("Nenhum diretório ainda.", form.emptyCopy)
         assertFalse(form.showsRetry)
     }
 
@@ -128,6 +133,8 @@ class FoldersTest {
 
         assertEquals("Neoron Direct", sent.folder)
         assertEquals("acrescente um teste", sent.prompt)
+        assertEquals("Run aberta neste diretório.", FoldersForm.OPENED)
+        assertNull(opened.notice)
         assertEquals("agent-1", opened.agentId)
         assertEquals("run-1", opened.runId)
         assertFalse(sent.address.contains("api.cursor.com"))
@@ -140,6 +147,7 @@ class FoldersTest {
 
     @Test
     fun missingFolderShowsTheNotice() {
+        assertEquals("Esse diretório não está na lista.", FoldersForm.MISSING)
         assertNotice(LocalRunOutcome.MissingFolder, FoldersForm.MISSING)
     }
 
@@ -160,6 +168,7 @@ class FoldersTest {
         val form = folders(useCase.load(FoldersForm.asking(list)))
         val session = useCase.close(form)
 
+        assertEquals("Diretório local", form.title)
         assertTrue(session is Session.Agents)
         assertTrue((session as Session.Agents).form === list)
     }
@@ -172,7 +181,8 @@ class FoldersTest {
 
         assertTrue(session is Session.Folders)
         assertTrue(form.list === list)
-        assertEquals("Esta máquina", list.machineLabel)
+        assertEquals("Diretório local", list.machineLabel)
+        assertEquals("Diretório local", form.title)
         assertTrue(list.showsMachine)
     }
 
