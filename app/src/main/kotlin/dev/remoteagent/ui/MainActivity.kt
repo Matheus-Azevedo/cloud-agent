@@ -9,6 +9,7 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -99,6 +100,7 @@ class MainActivity : ComponentActivity() {
                     modifier =
                         Modifier
                             .fillMaxSize()
+                            .background(Bg)
                             .statusBarsPadding()
                             .navigationBarsPadding(),
                 ) {
@@ -203,17 +205,17 @@ class MainActivity : ComponentActivity() {
         if (opening is Session.Agents && opening.form.phase == AgentsForm.Phase.Loading) {
             fetchAgents(opening.form, Fetch.First)
         }
-        window.decorView.post { hideNavigationBar() }
+        window.decorView.post { prepareWindow() }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
-            hideNavigationBar()
+            prepareWindow()
         }
     }
 
-    private fun hideNavigationBar() {
+    private fun prepareWindow() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             return
         }
@@ -222,6 +224,15 @@ class MainActivity : ComponentActivity() {
         controller.hide(WindowInsets.Type.navigationBars())
         controller.systemBarsBehavior =
             WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        controller.setSystemBarsAppearance(
+            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS,
+            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS,
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+        }
+        @Suppress("DEPRECATION")
+        window.statusBarColor = 0xFFFAFAFA.toInt()
     }
 
     private fun updateDraft(draft: String) {
