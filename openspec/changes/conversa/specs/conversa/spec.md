@@ -1,0 +1,75 @@
+## ADDED Requirements
+
+### Requirement: Lista abaixo das pastas
+
+Com pastas na tela, o app SHALL pedir `GET /conversas` e SHALL mostrar cada item abaixo das pastas, com a pasta e o estado. Lista vazia SHALL mostrar `Nenhuma conversa ainda.` Runs em andamento e as que já terminaram SHALL aparecer. O pedido SHALL usar o segredo da máquina e SHALL NOT pedir `api.cursor.com`.
+
+#### Scenario: Duas conversas
+
+- **WHEN** `GET /conversas` responde `200` com `Neoron Direct` em andamento e `Neoron Direct` terminada
+- **THEN** a tela mostra as duas linhas abaixo das pastas, cada uma com a pasta e o estado, e não há pedido a `api.cursor.com`
+
+#### Scenario: Nenhuma conversa
+
+- **WHEN** `GET /conversas` responde `200` com `conversations` vazio
+- **THEN** a tela mostra `Nenhuma conversa ainda.`
+
+### Requirement: Linha abre a conversa
+
+Tocar numa conversa SHALL abrir a tela dessa run e SHALL pedir `GET /runs/{agentId}/{runId}`. O toque SHALL NOT enviar `POST /runs`.
+
+#### Scenario: Abrir a linha
+
+- **WHEN** a pessoa toca na conversa `agent-1` / `run-1` da pasta `Neoron Direct`
+- **THEN** a tela é a conversa dessa pasta e o pedido é `GET /runs/agent-1/run-1`, sem `POST /runs`
+
+### Requirement: Leitura mostra o texto
+
+A resposta `200` do `GET /runs/{agentId}/{runId}` SHALL mostrar cada linha `assistant` com o texto e cada linha `tool` com o nome e o estado. Estado `running` SHALL mostrar `Processando.` A tela visível com estado `running` SHALL repetir o `GET`. Sair da tela SHALL parar. Não há serviço em primeiro plano.
+
+#### Scenario: Texto e ferramenta
+
+- **WHEN** o `GET` traz uma linha `assistant` com `olha o teste` e uma linha `tool` com nome `Shell` e estado `done`
+- **THEN** a tela mostra `olha o teste` e `Shell` com `done`
+
+#### Scenario: Processando
+
+- **WHEN** a última linha de estado é `running` e a tela continua visível
+- **THEN** a tela mostra `Processando.` e repete o `GET`
+
+#### Scenario: Sair para
+
+- **WHEN** a pessoa sai da conversa enquanto o estado é `running`
+- **THEN** o app não repete o `GET`
+
+### Requirement: Continuar na mesma conversa
+
+Com `agentId`, `Enviar` e um prompt SHALL pedir `POST /runs/{agentId}` cujo corpo é `prompt`. `201` SHALL permanecer na conversa e SHALL ler o `GET` da run nova. `409` SHALL mostrar `Já existe uma run.`
+
+#### Scenario: Prompt seguinte
+
+- **WHEN** a conversa é `agent-1` e o prompt é `explica o teste`
+- **THEN** o pedido é `POST /runs/agent-1` com esse prompt e a tela continua na conversa
+
+#### Scenario: Run já em andamento
+
+- **WHEN** o `POST /runs/agent-1` responde `409`
+- **THEN** o aviso é `Já existe uma run.`
+
+### Requirement: Log sem segredo
+
+O log de `GET /conversas`, `GET /runs/{agentId}/{runId}` e `POST /runs/{agentId}` SHALL trazer método, caminho e status, e SHALL NOT trazer o segredo, o prompt nem o header `Authorization`.
+
+#### Scenario: Linha de log
+
+- **WHEN** o processo responde `GET /conversas`
+- **THEN** o log tem o método, o caminho e o status, e não contém o segredo nem o prompt
+
+### Requirement: Domínio sem Android
+
+O código da conversa em `dev.remoteagent.domain` SHALL NOT importar Android, HTTP nem Keystore.
+
+#### Scenario: Fonte da conversa
+
+- **WHEN** a fonte da conversa é lida
+- **THEN** ela não importa `android`, `okhttp3`, `java.net` nem `javax.crypto`
