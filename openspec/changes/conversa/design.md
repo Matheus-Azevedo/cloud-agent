@@ -28,7 +28,7 @@ O domínio não importa Android, HTTP nem Keystore (ADR-004). Não há serviço 
 
 ## Decisions
 
-1. A conversa é uma sessão própria. O toque na pasta não envia `POST`. A tela mostra o nome da pasta, `Prompt` e `Enviar`. Prompt em branco não envia.
+1. A conversa é uma sessão própria. O toque na pasta não envia `POST`. A tela mostra o nome da pasta, `Prompt` e `Enviar`. O prompt fica numa caixa branca com borda, alta o bastante para várias linhas, presa ao fim da tela. Prompt em branco não envia.
 2. Sem `agentId`, `Enviar` faz `POST /runs` com `folder` e `prompt`. Com `agentId`, faz `POST /runs/{agentId}` com `prompt`. `201` permanece nesta tela e pede `GET /runs/{agentId}/{runId}`. Não chama `api.cursor.com`.
 3. O texto da leitura é uma linha JSON por evento, como o processo já devolve: `assistant` com `text`, `tool` com `name` e `state`, `status` com `state`. A tela mostra o texto do assistente e uma linha por ferramenta. `status` `running` mostra `Processando.` Os outros estados aparecem na lista.
 4. Enquanto a tela está visível e o estado é `running`, o app repete o `GET` a cada 2 segundos. Sair da tela para. Não há serviço em primeiro plano.

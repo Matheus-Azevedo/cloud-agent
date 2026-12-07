@@ -33,7 +33,7 @@ Estados: carregando, acompanhando, run terminada, run cancelada, run com erro, a
 
 Destino desta máquina. A pessoa vê as pastas que o `workspace-agent` já guardou e escolhe uma para abrir a run. Cadastrar e retirar ficam na página local do processo, neste computador.
 
-Estados: escolha de `Cabo`, `Wi-Fi` ou `Túnel`, com pastas, vazia, processo sem resposta. A lista pronta tem `Atualizar`. Sem resposta, a tela mantém o caminho e oferece `Tentar de novo` e `Desconectar`. `Desconectar` volta à escolha. Abaixo das pastas ficam as conversas, com a pasta e o estado, ou `Nenhuma conversa ainda.` Tocar numa pasta abre a conversa, com `Prompt` e `Enviar`. A resposta e os prompts seguintes ficam nessa tela. Enquanto a run trabalha, a tela mostra `Processando.`
+Estados: escolha de `Cabo`, `Wi-Fi` ou `Túnel`, com pastas, vazia, processo sem resposta. A lista pronta tem `Atualizar`. Sem resposta, a tela mantém o caminho e oferece `Tentar de novo` e `Desconectar`. `Desconectar` volta à escolha. Abaixo das pastas ficam as conversas, com a pasta e o estado, ou `Nenhuma conversa ainda.` Tocar numa pasta abre a conversa, com `Prompt` e `Enviar`. O prompt fica numa caixa branca com borda, alta o bastante para várias linhas, presa ao fim da tela. A resposta e os prompts seguintes ficam nessa tela. Enquanto a run trabalha, a tela mostra `Processando.`
 
 ## Configurações
 
