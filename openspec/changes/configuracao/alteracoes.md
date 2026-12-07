@@ -1,5 +1,9 @@
 # Alterações — configuracao
 
+## 2026-12-07 — Bloco dos parâmetros
+
+Os parâmetros do modelo apareciam soltos, e Fast era mais um seletor. Eles passam a um bloco só. Fast vira interruptor: ligado manda `true` e desligado manda `false`. Os outros parâmetros continuam em seletores.
+
 ## 2026-12-07 — Seletor de modelo
 
 A lista de modelos ficava aberta, uma linha por modelo, e o pedido não levava `model.params`. A tela passa a usar um seletor fechado, com `Padrão da conta` primeiro. Ao tocar, a lista abre. O modelo escolhido mostra os parâmetros que `GET /v1/models` devolve, cada um num seletor, no valor padrão. Esses valores saem em `model.params`. O padrão da conta continua omitindo `model`.
