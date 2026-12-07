@@ -45,7 +45,7 @@ A pessoa cancela a run ativa com `POST /v1/agents/{id}/runs/{runId}/cancel`. A r
 
 ### RF-008 — Modelos
 
-Na criação, `GET /v1/models` alimenta a lista. A primeira opção é o padrão da conta e omite `model` no corpo. As outras mandam `model.id` devolvido pela API.
+Na criação, `GET /v1/models` alimenta um seletor fechado. A primeira opção é o padrão da conta e omite `model` no corpo. As outras mandam `model.id`. Se o modelo traz parâmetros, cada um aparece num seletor e sai em `model.params`, começando no valor padrão da API.
 
 ### RF-009 — Apagar a chave
 

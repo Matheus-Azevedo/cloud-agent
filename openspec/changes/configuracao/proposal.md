@@ -5,7 +5,8 @@ A tela Repositório remoto manda o objetivo e abre a run na hora. A issue `07 �
 ## What Changes
 
 - A tela `Repositório remoto` mantém a configuração em cima e lista as conversas embaixo.
-- A configuração continua pedindo repositório, branch opcional, o que o agente deve fazer, o seletor de modelo que já existe e o interruptor `Abrir pull request ao terminar`, ligado por padrão.
+- A configuração continua pedindo repositório, branch opcional, o que o agente deve fazer e o interruptor `Abrir pull request ao terminar`, ligado por padrão.
+- O modelo passa a um seletor fechado, com `Padrão da conta` primeiro. O modelo escolhido mostra os parâmetros de `GET /v1/models` e o pedido manda `model.params`. O padrão da conta continua omitindo `model`.
 - O texto do campo `O que fazer` é o objetivo. O `POST /v1/agents` continua levando esse texto em `prompt.text`. Não há outro campo.
 - **BREAKING** Criar não abre a run. A resposta entra como conversa na lista de baixo. A pessoa entra nela para escrever o prompt. Os prompts seguintes ficam nessa mesma tela e usam o `POST /v1/agents/{id}/runs` que já manda só `prompt.text`.
 - O título e o botão continuam `Repositório remoto`. A lista da conta continua `Agentes`. A frase de abertura continua dizendo que a run acontece na nuvem.
@@ -31,5 +32,5 @@ A tela Repositório remoto manda o objetivo e abre a run na hora. A issue `07 �
 
 - Diretório local, persistência da conversa local, fluxo contínuo de tokens, cancelamento e Remote Control.
 - Listar de novo os agentes da conta nesta tela. A lista de baixo mostra as conversas criadas enquanto a tela está aberta. Sair para `Agentes` e voltar começa sem essas linhas; os agentes continuam na lista da conta.
-- Trocar o seletor de modelo, o título `Agentes` ou a frase da nuvem.
+- Trocar o título `Agentes` ou a frase da nuvem.
 - Inventar campo além de `prompt.text`.
