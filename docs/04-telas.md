@@ -19,9 +19,11 @@ Estados: carregando, com itens, vazia, erro com botão de tentar de novo, sem ch
 
 ## Repositório remoto
 
-URL do repositório, com a lista do GitHub da sessão por baixo quando ela existir. Branch opcional. Prompt. Modelo, com o padrão da conta em primeiro. Interruptor «Abrir pull request ao terminar». Botão Criar. A frase de abertura diz que a run acontece na nuvem.
+Configuração em cima. URL do repositório, com a lista do GitHub da sessão por baixo quando ela existir. Branch opcional. O que o agente deve fazer, no campo `O que fazer`, escrito antes de criar. Modelo, com o padrão da conta em primeiro. Interruptor «Abrir pull request ao terminar». Botão Criar. A frase de abertura diz que a run acontece na nuvem.
 
-Estados: pronta, lista de repositórios carregando, lista vazia ou indisponível (a URL manual segue), criando, erro de validação da API, limite (`429`), plano que não inicia agente, criada (abre o agente).
+Abaixo, a lista `Conversas`. Sem conversa nesta abertura, `Nenhuma conversa ainda.` Criar acrescenta a conversa e permanece nesta tela. Entrar nela abre o agente, e é lá que se escreve o prompt. Os prompts seguintes ficam nessa mesma tela.
+
+Estados: pronta, lista de repositórios carregando, lista vazia ou indisponível (a URL manual segue), criando, erro de validação da API, limite (`429`), plano que não inicia agente, criada (a conversa aparece embaixo e a run não abre ainda).
 
 ## Agente
 

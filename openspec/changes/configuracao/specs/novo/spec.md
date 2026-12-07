@@ -47,6 +47,35 @@ O formulário SHALL mostrar o título `Repositório remoto`, a frase `Diga o rep
 - **WHEN** repositórios e modelos já chegaram e nada está em progresso
 - **THEN** a tela mostra esse título, essa frase, esses rótulos, essas ajudas, o botão `Criar`, o interruptor ligado, o rótulo `Conversas` e `Nenhuma conversa ainda.`
 
+### Requirement: Criar e as recusas
+
+Durante o `POST`, os campos SHALL ficar desabilitados e o botão SHALL ficar em progresso sem mudar o rótulo de largura. `400` SHALL mostrar `A API não aceitou este pedido.` `403` com código `plan_required` SHALL mostrar `Esta conta entra no app e não inicia agente. É preciso um plano com cloud agents.` `429` com `Retry-After` em segundos, ou sem ele e com `X-RateLimit-Reset` em unix, SHALL esperar esse prazo, tentar uma vez e, se a segunda também for `429`, SHALL mostrar `Muitos pedidos. Tentamos de novo em alguns segundos.` e SHALL NOT tentar de novo. Outra falha SHALL mostrar `Não foi possível criar o agente.` O formulário SHALL permanecer.
+
+#### Scenario: Botão em progresso
+
+- **WHEN** o `POST` ainda não voltou
+- **THEN** os campos estão desabilitados e o botão está em progresso
+
+#### Scenario: Validação da API
+
+- **WHEN** o `POST` responde `400`
+- **THEN** o aviso é `A API não aceitou este pedido.` e o formulário continua
+
+#### Scenario: Plano sem cloud agents
+
+- **WHEN** o `POST` responde `403` com código `plan_required`
+- **THEN** o aviso é `Esta conta entra no app e não inicia agente. É preciso um plano com cloud agents.`
+
+#### Scenario: Limite com uma nova tentativa
+
+- **WHEN** o `POST` responde `429` com `Retry-After` `2` e a tentativa seguinte responde `201`
+- **THEN** a espera é de 2 segundos, há um segundo `POST` e a tela continua `Repositório remoto` com a conversa na lista
+
+#### Scenario: Limite esgotado
+
+- **WHEN** os dois `POST` respondem `429`
+- **THEN** não há terceiro pedido e o aviso é `Muitos pedidos. Tentamos de novo em alguns segundos.`
+
 ## ADDED Requirements
 
 ### Requirement: Entrar na conversa

@@ -27,7 +27,7 @@ Com chave gravada, `GET /v1/agents` traz a página mais recente. O pedido manda 
 
 ### RF-004 — Criar agente
 
-A pessoa informa a URL do repositório e o prompt. A branch é opcional. O modelo é opcional: omitir o campo `model` deixa o padrão da conta. O interruptor de pull request manda `autoCreatePR`. O app chama `POST /v1/agents` e abre o agente criado.
+A pessoa informa a URL do repositório e o que o agente deve fazer. A branch é opcional. O modelo é opcional: omitir o campo `model` deixa o padrão da conta. O interruptor de pull request manda `autoCreatePR`. O app chama `POST /v1/agents` com esse texto em `prompt.text` e lista a conversa abaixo da configuração. Entrar nela abre o agente. O prompt escrito nessa tela é a continuação, também em `prompt.text`.
 
 `GET /v1/repositories` lista só GitHub. O app guarda essa lista na memória da sessão e não repete o pedido ao reabrir a tela. Para GitLab, Bitbucket, Azure DevOps e GitHub Enterprise Server, a pessoa cola a URL. Chave de service account pode receber lista vazia; a URL manual continua válida.
 
