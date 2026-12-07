@@ -19,8 +19,8 @@
       </nav>
       <h1>Repositório remoto</h1>
       <p class="lead">
-        URL, branch opcional, prompt, modelo e pull request. A lista de baixo é só GitHub. Outro
-        provedor entra pela URL colada.
+        A configuração fica em cima: URL, branch opcional, objetivo, modelo e pull request. As
+        conversas criadas nesta abertura ficam embaixo. Outro provedor entra pela URL colada.
       </p>
 
       <section class="variant">
@@ -75,6 +75,8 @@
                 <span class="switch on" aria-checked="true"><i></i></span>
               </div>
               <button class="btn btn-primary btn-block" type="button">Criar</button>
+              <p class="listlabel">Conversas</p>
+              <p class="sub">Nenhuma conversa ainda.</p>
             </div>
             <div class="gesture"></div>
           </div>
@@ -251,7 +253,10 @@
       <section class="variant">
         <header class="vhead">
           <h2>Criado</h2>
-          <p>Abre o agente. A primeira run ainda está preparando o ambiente.</p>
+          <p>
+            A configuração permanece. A conversa entra na lista. Entrar nela abre o agente, onde se
+            escreve o prompt.
+          </p>
         </header>
         <div class="bezel">
           <div class="phone">
@@ -260,19 +265,45 @@
               <button class="iconbtn" type="button" aria-label="Voltar">
                 <i class="ic i-back"></i>
               </button>
-              <h1>Acrescentar health check</h1>
-              <span class="spacer"></span>
-              <button class="iconbtn" type="button" aria-label="Abrir na web">
-                <i class="ic i-ext"></i>
-              </button>
+              <h1>Repositório remoto</h1>
             </div>
             <div class="body">
-              <div class="row between">
-                <span class="badge b-run">Preparando</span><span class="sub">loja-api</span>
+              <p class="phrase">
+                Diga o repositório e o que o agente deve fazer. A run acontece na nuvem.
+              </p>
+              <div class="field">
+                <label for="url4">Repositório</label>
+                <input id="url4" class="input mono" value="https://github.com/loja/loja-api" />
+                <div class="help">GitHub, GitLab, Bitbucket ou Azure DevOps.</div>
               </div>
-              <p class="bubble">A run vai instalar o ambiente antes de editar o repositório.</p>
+              <div class="field">
+                <label for="branch4">Branch</label>
+                <input id="branch4" class="input mono" value="main" />
+                <div class="help">Opcional. Em branco, vale a branch padrão do repositório.</div>
+              </div>
+              <div class="field">
+                <label for="prompt4">O que fazer</label>
+                <textarea id="prompt4" class="area">
+Acrescente um health check em /health.</textarea>
+              </div>
+              <div class="stack">
+                <div class="choice on">
+                  <span class="dot"><i></i></span>Padrão da conta
+                </div>
+                <div class="choice">
+                  <span class="dot"><i></i></span>Composer 2
+                </div>
+              </div>
+              <div class="row between item">
+                <span>Abrir pull request ao terminar</span>
+                <span class="switch on" aria-checked="true"><i></i></span>
+              </div>
+              <button class="btn btn-primary btn-block" type="button">Criar</button>
+              <p class="listlabel">Conversas</p>
+              <a class="item" href="agente.html"
+                ><span class="name">Acrescentar health check</span></a
+              >
             </div>
-            <div class="notice">Agente criado.</div>
             <div class="gesture"></div>
           </div>
         </div>
