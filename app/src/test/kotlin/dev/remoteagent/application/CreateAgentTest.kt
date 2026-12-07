@@ -1,5 +1,6 @@
 package dev.remoteagent.application
 
+import dev.remoteagent.data.api.createJson
 import dev.remoteagent.domain.Account
 import dev.remoteagent.domain.ListedRepository
 import org.junit.Assert.assertEquals
@@ -15,7 +16,7 @@ class CreateAgentTest {
         val form = filled().withModel(null)
 
         val secret = localSecret()
-        val session = CreateAgent(vaultWith(secret), catalog, FakeClock()).execute(form) as Session.Run
+        val session = CreateAgent(vaultWith(secret), catalog, FakeClock()).execute(form) as Session.Create
 
         val command = catalog.commands.single()
         assertEquals("Acrescente um health check em /health.", command.prompt)
@@ -23,7 +24,13 @@ class CreateAgentTest {
         assertEquals("main", command.startingRef)
         assertTrue(command.autoCreatePr)
         assertNull(command.modelId)
-        assertFalse(visible(session.form).contains(secret))
+        assertEquals(
+            """{"prompt":{"text":"Acrescente um health check em /health."},"repos":[{"url":"https://github.com/loja/loja-api","startingRef":"main"}],"autoCreatePR":true}""",
+            createJson(command),
+        )
+        val names = session.form.conversations.joinToString { item -> item.name }
+        assertFalse(session.form.prompt.contains(secret))
+        assertFalse(names.contains(secret))
     }
 
     @Test
@@ -41,7 +48,74 @@ class CreateAgentTest {
 
         CreateAgent(vaultWith(localSecret()), catalog, FakeClock()).execute(filled().withModel("composer-2"))
 
-        assertEquals("composer-2", catalog.commands.single().modelId)
+        val command = catalog.commands.single()
+        assertEquals("composer-2", command.modelId)
+        assertTrue(command.modelParams.isEmpty())
+        assertFalse(createJson(command).contains("params"))
+    }
+
+    @Test
+    fun chosenModelSendsItsParameters() {
+        val effort =
+            ModelParameter(
+                id = "reasoning",
+                displayName = "Esforço",
+                values =
+                    listOf(
+                        ModelParameterValue("low", "Baixo"),
+                        ModelParameterValue("high", "Alto"),
+                    ),
+                defaultValue = "high",
+            )
+        val catalog = catalogWith(created())
+        val source =
+            filled().copy(
+                models = listOf(ModelChoice("composer-2", "Composer 2", listOf(effort))),
+            )
+
+        val picked = source.toggleModelMenu().withModel("composer-2")
+        val changed = picked.withParam("reasoning", "low")
+        CreateAgent(vaultWith(localSecret()), catalog, FakeClock()).execute(changed)
+
+        val command = catalog.commands.single()
+        assertEquals("Composer 2", picked.currentModelLabel)
+        assertFalse(picked.modelMenuOpen)
+        assertEquals("Esforço", picked.parameterRows.single().label)
+        assertFalse(picked.parameterRows.single().switch)
+        assertEquals("Alto", picked.parameterRows.single().valueLabel)
+        assertEquals("Baixo", changed.parameterRows.single().valueLabel)
+        assertEquals(
+            """{"prompt":{"text":"Acrescente um health check em /health."},"repos":[{"url":"https://github.com/loja/loja-api","startingRef":"main"}],"model":{"id":"composer-2","params":[{"id":"reasoning","value":"low"}]},"autoCreatePR":true}""",
+            createJson(command),
+        )
+    }
+
+    @Test
+    fun fastParameterIsASwitch() {
+        val fast =
+            ModelParameter(
+                id = "fast",
+                displayName = "Fast",
+                values =
+                    listOf(
+                        ModelParameterValue("false", "Fast"),
+                        ModelParameterValue("true", "Fast"),
+                    ),
+                defaultValue = "true",
+            )
+        val catalog = catalogWith(created())
+        val picked =
+            filled()
+                .copy(models = listOf(ModelChoice("grok-4.6", "Grok 4.6", listOf(fast))))
+                .withModel("grok-4.6")
+        val off = picked.withParam("fast", picked.parameterRows.single().flipped())
+
+        CreateAgent(vaultWith(localSecret()), catalog, FakeClock()).execute(off)
+
+        assertTrue(picked.parameterRows.single().switch)
+        assertTrue(picked.parameterRows.single().switchedOn)
+        assertFalse(off.parameterRows.single().switchedOn)
+        assertTrue(createJson(catalog.commands.single()).contains(""""params":[{"id":"fast","value":"false"}]"""))
     }
 
     @Test
@@ -228,11 +302,12 @@ class CreateAgentTest {
             }
         val clock = FakeClock()
 
-        val session = CreateAgent(vaultWith(localSecret()), catalog, clock).execute(filled()) as Session.Run
+        val session = CreateAgent(vaultWith(localSecret()), catalog, clock).execute(filled()) as Session.Create
 
         assertEquals(listOf(2_000L), clock.waits)
         assertEquals(2, catalog.commands.size)
-        assertEquals("bc-1", session.form.agentId)
+        assertEquals("Repositório remoto", session.form.title)
+        assertEquals(listOf("Acrescentar health check"), session.form.conversations.map { item -> item.name })
     }
 
     @Test
@@ -267,15 +342,47 @@ class CreateAgentTest {
     }
 
     @Test
-    fun successOpensTheRun() {
+    fun successListsTheConversation() {
         val catalog = catalogWith(created())
+        val source = filled()
 
-        val form = (CreateAgent(vaultWith(localSecret()), catalog, FakeClock()).execute(filled()) as Session.Run).form
+        val form = (CreateAgent(vaultWith(localSecret()), catalog, FakeClock()).execute(source) as Session.Create).form
 
-        assertEquals("bc-1", form.agentId)
-        assertFalse(visible(form).contains("A run vai instalar o ambiente antes de editar o repositório."))
-        assertFalse(visible(form).contains("Agente criado."))
+        assertEquals("Repositório remoto", form.title)
+        assertEquals(listOf("Acrescentar health check"), form.conversations.map { item -> item.name })
+        assertEquals("bc-1", form.conversations.single().agentId)
+        assertEquals(source.repositoryUrl, form.repositoryUrl)
+        assertEquals(source.branch, form.branch)
+        assertEquals(source.prompt, form.prompt)
+        assertEquals(source.selectedModelId, form.selectedModelId)
+        assertEquals(source.autoCreatePr, form.autoCreatePr)
+        assertNull(form.notice)
+        val names = form.conversations.joinToString { item -> item.name }
+        assertFalse(form.prompt.contains("A run vai instalar o ambiente antes de editar o repositório."))
+        assertFalse(names.contains("Agente criado."))
         assertEquals(1, catalog.commands.size)
+    }
+
+    @Test
+    fun secondCreateAppendsTheConversation() {
+        val catalog =
+            FakeCreateCatalog().apply {
+                outcomes += created()
+                outcomes +=
+                    CreateOutcome.Created(
+                        agentId = "bc-2",
+                        name = "README de instalação",
+                        webUrl = "https://cursor.com/agents/bc-2",
+                        runStatus = "CREATING",
+                        repositoryUrl = "https://github.com/loja/loja-api",
+                    )
+            }
+        val agent = CreateAgent(vaultWith(localSecret()), catalog, FakeClock())
+        val first = (agent.execute(filled()) as Session.Create).form
+
+        val form = (agent.execute(first) as Session.Create).form
+
+        assertEquals(listOf("Acrescentar health check", "README de instalação"), form.conversations.map { item -> item.name })
     }
 
     @Test
@@ -322,6 +429,15 @@ class CreateAgentTest {
         assertEquals("Opcional. Em branco, vale a branch padrão do repositório.", form.branchHelp)
         assertEquals("Criar", form.createLabel)
         assertTrue(form.autoCreatePr)
+        assertEquals("Modelo", form.modelField)
+        assertEquals("Padrão da conta", form.currentModelLabel)
+        assertEquals("Padrão da conta omite o modelo.", form.modelHelp)
+        assertFalse(form.modelMenuOpen)
+        assertTrue(form.parameterRows.isEmpty())
+        assertEquals("Padrão da conta", form.modelLabels.first())
+        assertEquals("Conversas", form.conversationsLabel)
+        assertEquals("Nenhuma conversa ainda.", form.emptyConversations)
+        assertTrue(form.conversations.isEmpty())
     }
 
     @Test
@@ -382,17 +498,6 @@ class CreateAgentTest {
         vault.save(secret, Account("Celular", null))
         return vault
     }
-
-    private fun visible(form: RunForm): String =
-        listOf(
-            form.name,
-            form.badge,
-            form.bubble,
-            form.phrase,
-            form.notice,
-            form.webUrl,
-            form.continuation,
-        ).joinToString("\n")
 }
 
 private class FakeClock : Elapsed {

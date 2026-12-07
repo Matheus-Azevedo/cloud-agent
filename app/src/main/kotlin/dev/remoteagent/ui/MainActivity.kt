@@ -38,6 +38,7 @@ import dev.remoteagent.application.OpenFolders
 import dev.remoteagent.application.OpenRun
 import dev.remoteagent.application.OpenSettings
 import dev.remoteagent.application.ReadInstallation
+import dev.remoteagent.application.RemoteConversation
 import dev.remoteagent.application.RepositoryMemory
 import dev.remoteagent.application.RunForm
 import dev.remoteagent.application.Session
@@ -132,8 +133,12 @@ class MainActivity : ComponentActivity() {
                                 onPrompt = { value -> editCreate { form -> form.withPrompt(value) } },
                                 onPickRepository = { url -> editCreate { form -> form.withRepository(url) } },
                                 onPickModel = { id -> editCreate { form -> form.withModel(id) } },
+                                onToggleModels = { editCreate { form -> form.toggleModelMenu() } },
+                                onToggleParam = { id -> editCreate { form -> form.toggleParam(id) } },
+                                onPickParam = { id, value -> editCreate { form -> form.withParam(id, value) } },
                                 onPullRequest = { enabled -> editCreate { form -> form.withPullRequest(enabled) } },
                                 onCreate = { submitCreate(current.form) },
+                                onOpenConversation = { conversation -> openCreated(current.form, conversation) },
                                 onBack = { session = closeCreate.fromForm(current.form) },
                             )
                         }
@@ -339,6 +344,15 @@ class MainActivity : ComponentActivity() {
         session = Session.Create(change(current.form))
     }
 
+    private fun openCreated(
+        form: CreateForm,
+        conversation: RemoteConversation,
+    ) {
+        val opened = form.enter(conversation) as? Session.Run ?: return
+        session = opened
+        loadRun(opened.form)
+    }
+
     private fun submitCreate(form: CreateForm) {
         if (form.busy) {
             return
@@ -354,8 +368,6 @@ class MainActivity : ComponentActivity() {
             runOnUiThread {
                 if (!isDestroyed && session is Session.Create) {
                     session = next
-                    val run = next as? Session.Run ?: return@runOnUiThread
-                    loadRun(run.form)
                 }
             }
         }

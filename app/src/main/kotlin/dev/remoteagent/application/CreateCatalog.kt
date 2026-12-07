@@ -2,9 +2,27 @@ package dev.remoteagent.application
 
 import dev.remoteagent.domain.ListedRepository
 
+data class ModelParameterValue(
+    val value: String,
+    val displayName: String,
+)
+
+data class ModelParameter(
+    val id: String,
+    val displayName: String,
+    val values: List<ModelParameterValue>,
+    val defaultValue: String,
+)
+
+data class ModelParamSelection(
+    val id: String,
+    val value: String,
+)
+
 data class ModelChoice(
     val id: String,
     val displayName: String,
+    val parameters: List<ModelParameter> = emptyList(),
 )
 
 data class CreateCommand(
@@ -13,6 +31,7 @@ data class CreateCommand(
     val prompt: String,
     val modelId: String?,
     val autoCreatePr: Boolean,
+    val modelParams: List<ModelParamSelection> = emptyList(),
 )
 
 sealed class RepositoryResult {

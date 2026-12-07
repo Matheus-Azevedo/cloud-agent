@@ -207,7 +207,10 @@ class RunTest {
         val session = open(localSecret(), catalog).execute(form) as Session.Run
 
         assertEquals("Cubra também o caso sem banco.", catalog.prompts.single())
-        assertFalse(followJson(catalog.prompts.single()).contains("delivery"))
+        assertEquals(
+            """{"prompt":{"text":"Cubra também o caso sem banco."}}""",
+            followJson(catalog.prompts.single()),
+        )
         assertEquals("run-2", session.form.runId)
         assertTrue(session.form.wantsStream)
     }
@@ -393,7 +396,7 @@ class RunTest {
     }
 
     @Test
-    fun createSuccessOpensTheRunAndReadsIt() {
+    fun createdConversationOpensTheRun() {
         val createCatalog =
             FakeCreateCatalog().apply {
                 outcomes +=
@@ -405,15 +408,33 @@ class RunTest {
                         repositoryUrl = "https://github.com/loja/loja-api",
                     )
             }
-        val created =
-            CreateAgent(vaultWith(localSecret()), createCatalog, RunClock()).execute(filled()) as Session.Run
+        val created = CreateAgent(vaultWith(localSecret()), createCatalog, RunClock()).execute(filled()) as Session.Create
+        val opened = created.form.enter(created.form.conversations.single()) as Session.Run
         val catalog = catalog(status = "CREATING")
-        val loaded = open(localSecret(), catalog).load(created.form) as Session.Run
+        val loaded = open(localSecret(), catalog).load(opened.form) as Session.Run
 
+        assertEquals("Repositório remoto", created.form.title)
+        assertEquals(1, createCatalog.commands.size)
         assertEquals("bc-1", loaded.form.agentId)
         assertEquals(listOf("bc-1"), catalog.agents)
-        assertFalse(visible(loaded.form).contains("Agente criado."))
-        assertFalse(visible(loaded.form).contains("A run vai instalar o ambiente antes de editar o repositório."))
+        assertFalse(created.form.prompt.contains("Agente criado."))
+        assertFalse(created.form.prompt.contains("A run vai instalar o ambiente antes de editar o repositório."))
+    }
+
+    @Test
+    fun backRestoresTheConfiguration() {
+        val remote = filled().listed("bc-1", "Acrescentar health check")
+        val run = (remote.enter(remote.conversations.single()) as Session.Run).form
+        val catalog = catalog()
+
+        val session = open(localSecret(), catalog).close(run) as Session.Create
+
+        assertEquals("Repositório remoto", session.form.title)
+        assertEquals("https://github.com/loja/loja-api", session.form.repositoryUrl)
+        assertEquals("main", session.form.branch)
+        assertEquals("Acrescente um health check em /health.", session.form.prompt)
+        assertEquals(listOf("Acrescentar health check"), session.form.conversations.map { item -> item.name })
+        assertTrue(catalog.agents.isEmpty())
     }
 
     private fun open(

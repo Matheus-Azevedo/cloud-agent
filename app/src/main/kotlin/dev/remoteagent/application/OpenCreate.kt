@@ -109,7 +109,7 @@ class CreateAgent(
     ): Session =
         when (outcome) {
             is CreateOutcome.Created -> {
-                Session.Run(RunForm.opening(outcome.agentId, form.list))
+                Session.Create(form.listed(outcome.agentId, outcome.name))
             }
 
             CreateOutcome.Transport -> {

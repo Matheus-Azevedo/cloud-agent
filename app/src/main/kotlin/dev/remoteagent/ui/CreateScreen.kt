@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.remoteagent.application.CreateForm
+import dev.remoteagent.application.RemoteConversation
 import dev.remoteagent.domain.ListedRepository
 
 @Composable
@@ -43,8 +44,12 @@ fun CreateScreen(
     onPrompt: (String) -> Unit,
     onPickRepository: (String) -> Unit,
     onPickModel: (String?) -> Unit,
+    onToggleModels: () -> Unit,
+    onToggleParam: (String) -> Unit,
+    onPickParam: (String, String) -> Unit,
     onPullRequest: (Boolean) -> Unit,
     onCreate: () -> Unit,
+    onOpenConversation: (RemoteConversation) -> Unit,
     onBack: () -> Unit,
 ) {
     Column(
@@ -118,20 +123,13 @@ fun CreateScreen(
                     enabled = form.fieldsEnabled,
                     onValue = onPrompt,
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ModelRow(
-                        label = form.defaultModel,
-                        selected = form.selectedModelId == null,
-                        onPick = { onPickModel(null) },
-                    )
-                    form.models.forEach { model ->
-                        ModelRow(
-                            label = model.displayName,
-                            selected = form.selectedModelId == model.id,
-                            onPick = { onPickModel(model.id) },
-                        )
-                    }
-                }
+                ModelBox(
+                    form = form,
+                    onToggleModels = onToggleModels,
+                    onPickModel = onPickModel,
+                    onToggleParam = onToggleParam,
+                    onPickParam = onPickParam,
+                )
                 Row(
                     modifier =
                         Modifier
@@ -149,6 +147,18 @@ fun CreateScreen(
                 }
             }
             CreateButton(label = form.createLabel, busy = form.busy, onClick = onCreate)
+            Text(
+                text = form.conversationsLabel,
+                color = Fg,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (form.conversations.isEmpty()) {
+                Text(text = form.emptyConversations, color = Muted, fontSize = 14.sp)
+            }
+            form.conversations.forEach { conversation ->
+                CreatedConversation(conversation = conversation, onOpen = { onOpenConversation(conversation) })
+            }
         }
         val notice = form.notice
         if (notice != null) {
@@ -234,6 +244,89 @@ private fun RepositoryRow(
 }
 
 @Composable
+private fun ModelBox(
+    form: CreateForm,
+    onToggleModels: () -> Unit,
+    onPickModel: (String?) -> Unit,
+    onToggleParam: (String) -> Unit,
+    onPickParam: (String, String) -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(Surface)
+                .border(1.dp, Line, RoundedCornerShape(12.dp))
+                .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(text = form.modelField, color = Fg, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        SelectorRow(label = form.currentModelLabel, enabled = form.fieldsEnabled, onToggle = onToggleModels)
+        Text(text = form.modelHelp, color = Muted, fontSize = 14.sp)
+        if (form.modelMenuOpen) {
+            ModelRow(label = form.defaultModel, selected = form.selectedModelId == null, onPick = { onPickModel(null) })
+            form.models.forEach { model ->
+                ModelRow(
+                    label = model.displayName,
+                    selected = form.selectedModelId == model.id,
+                    onPick = { onPickModel(model.id) },
+                )
+            }
+        }
+        form.parameterRows.forEach { row ->
+            if (row.switch) {
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable(enabled = form.fieldsEnabled) { onPickParam(row.id, row.flipped()) }
+                            .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(text = row.label, color = Fg, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    SwitchMark(on = row.switchedOn)
+                }
+            } else {
+                Text(text = row.label, color = Fg, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                SelectorRow(label = row.valueLabel, enabled = form.fieldsEnabled, onToggle = { onToggleParam(row.id) })
+                if (row.open) {
+                    row.options.forEach { option ->
+                        ModelRow(
+                            label = option.displayName,
+                            selected = option.value == row.value,
+                            onPick = { onPickParam(row.id, option.value) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SelectorRow(
+    label: String,
+    enabled: Boolean,
+    onToggle: () -> Unit,
+) {
+    Text(
+        text = label,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .background(Surface)
+                .border(1.dp, Line, RoundedCornerShape(10.dp))
+                .clickable(enabled = enabled, onClick = onToggle)
+                .padding(horizontal = 12.dp, vertical = 14.dp),
+        color = Fg,
+        fontSize = 16.sp,
+    )
+}
+
+@Composable
 private fun ModelRow(
     label: String,
     selected: Boolean,
@@ -292,6 +385,27 @@ private fun SwitchMark(on: Boolean) {
                     .background(Surface),
         )
     }
+}
+
+@Composable
+private fun CreatedConversation(
+    conversation: RemoteConversation,
+    onOpen: () -> Unit,
+) {
+    Text(
+        text = conversation.name,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(Surface)
+                .border(1.dp, Line, RoundedCornerShape(12.dp))
+                .clickable(onClick = onOpen)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+        color = Fg,
+        fontSize = 16.sp,
+        fontWeight = FontWeight.SemiBold,
+    )
 }
 
 @Composable
