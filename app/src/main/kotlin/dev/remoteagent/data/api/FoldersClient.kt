@@ -19,6 +19,12 @@ class FoldersClient(
             .readTimeout(15, TimeUnit.SECONDS)
             .callTimeout(20, TimeUnit.SECONDS)
             .build(),
+    private val followHttp: OkHttpClient =
+        http
+            .newBuilder()
+            .readTimeout(0, TimeUnit.MILLISECONDS)
+            .callTimeout(0, TimeUnit.MILLISECONDS)
+            .build(),
 ) : FoldersCatalog {
     override fun list(
         address: String,
@@ -53,7 +59,7 @@ class FoldersClient(
         runId: String,
     ): Transcript {
         val request = followRequest(secret, address, agentId, runId) ?: return Transcript(emptyList(), "", false)
-        return read(request) { status, body -> transcriptFrom(status, body) }
+        return read(request, followHttp) { status, body -> transcriptFrom(status, body) }
     }
 
     override fun continueRun(
@@ -68,10 +74,11 @@ class FoldersClient(
 
     private fun <T> read(
         request: Request,
+        client: OkHttpClient = http,
         parse: (Int, String) -> T,
     ): T =
         try {
-            http.newCall(request).execute().use { response ->
+            client.newCall(request).execute().use { response ->
                 log(request.method, request.url.encodedPath, response.code)
                 parse(response.code, response.body?.string().orEmpty())
             }
