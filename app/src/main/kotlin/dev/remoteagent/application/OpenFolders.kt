@@ -14,7 +14,12 @@ class OpenFolders(
     fun load(form: FoldersForm): Session {
         val target = store.load() ?: return Session.Folders(FoldersForm.asking(form.list))
         val withPath = form.copy(path = target.path)
-        return Session.Folders(applyRead(withPath, catalog.list(target.address, target.secret)))
+        val read = applyRead(withPath, catalog.list(target.address, target.secret))
+        if (!read.showsConversationList) {
+            return Session.Folders(read)
+        }
+        val conversations = catalog.conversations(target.address, target.secret)
+        return Session.Folders(read.copy(conversations = conversations))
     }
 
     fun save(form: FoldersForm): Session {
@@ -60,7 +65,8 @@ class OpenFolders(
             )
         val told =
             when (outcome) {
-                LocalRunOutcome.Opened -> form.told(FoldersForm.OPENED, error = false)
+                is LocalRunOutcome.Opened -> form.told(FoldersForm.OPENED, error = false)
+                LocalRunOutcome.Busy -> form.told(ConversationForm.BUSY, error = true)
                 LocalRunOutcome.NeedPrompt -> form.told(FoldersForm.NEED_PROMPT, error = true)
                 LocalRunOutcome.MissingFolder -> form.told(FoldersForm.MISSING, error = true)
                 LocalRunOutcome.NoPlatformKey -> form.told(FoldersForm.NO_KEY, error = true)

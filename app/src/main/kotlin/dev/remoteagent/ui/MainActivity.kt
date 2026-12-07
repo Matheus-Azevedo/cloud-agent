@@ -22,6 +22,8 @@ import dev.remoteagent.application.AgentListActions
 import dev.remoteagent.application.AgentsForm
 import dev.remoteagent.application.CloseCreate
 import dev.remoteagent.application.CloseSettings
+import dev.remoteagent.application.ConversationForm
+import dev.remoteagent.application.ConversationRef
 import dev.remoteagent.application.CreateAgent
 import dev.remoteagent.application.CreateForm
 import dev.remoteagent.application.CredentialVault
@@ -30,6 +32,7 @@ import dev.remoteagent.application.Fetch
 import dev.remoteagent.application.FoldersForm
 import dev.remoteagent.application.KeyForm
 import dev.remoteagent.application.ListAgents
+import dev.remoteagent.application.OpenConversation
 import dev.remoteagent.application.OpenCreate
 import dev.remoteagent.application.OpenFolders
 import dev.remoteagent.application.OpenRun
@@ -63,6 +66,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var createAgent: CreateAgent
     private lateinit var openRun: OpenRun
     private lateinit var openFolders: OpenFolders
+    private lateinit var openConversation: OpenConversation
+    private var watchToken: Int = 0
     private lateinit var runClient: RunClient
     private lateinit var vault: CredentialVault
     private var streamToken: Int = 0
@@ -83,11 +88,10 @@ class MainActivity : ComponentActivity() {
         createAgent = CreateAgent(vault, createClient, SystemElapsed())
         runClient = RunClient()
         openRun = OpenRun(vault, runClient, SystemElapsed())
-        openFolders =
-            OpenFolders(
-                FileMachineStore(File(filesDir, "machine.bin"), AndroidKeystoreKeys()),
-                FoldersClient(),
-            )
+        val machineStore = FileMachineStore(File(filesDir, "machine.bin"), AndroidKeystoreKeys())
+        val foldersClient = FoldersClient()
+        openFolders = OpenFolders(machineStore, foldersClient)
+        openConversation = OpenConversation(machineStore, foldersClient)
         session = ReadInstallation(vault).execute()
         setContent {
             RemoteAgentTheme {
@@ -154,10 +158,27 @@ class MainActivity : ComponentActivity() {
                                 onSave = { saveMachine(current.form) },
                                 onRetry = { retryMachine(current.form) },
                                 onDisconnect = { session = openFolders.disconnect(current.form) },
-                                onSelect = { folder -> session = openFolders.select(current.form, folder.name) },
-                                onPrompt = { value -> session = openFolders.prompt(current.form, value) },
-                                onOpen = { openLocalRun(current.form) },
+                                onSelect = { folder ->
+                                    session = openConversation.begin(current.form, folder.name)
+                                },
+                                onOpenConversation = { conversation ->
+                                    openListed(current.form, conversation)
+                                },
                                 onBack = { session = openFolders.close(current.form) },
+                            )
+                        }
+
+                        is Session.Conversation -> {
+                            ConversationScreen(
+                                form = current.form,
+                                onPrompt = { value ->
+                                    session = openConversation.prompt(current.form, value)
+                                },
+                                onSend = { sendConversation(current.form) },
+                                onBack = {
+                                    watchToken += 1
+                                    session = openConversation.close(current.form)
+                                },
                             )
                         }
 
@@ -280,7 +301,7 @@ class MainActivity : ComponentActivity() {
                     }
             }
 
-            is Session.Key, is Session.Create, is Session.Run, is Session.Folders -> {
+            is Session.Key, is Session.Create, is Session.Run, is Session.Folders, is Session.Conversation -> {
                 return
             }
         }
@@ -384,12 +405,62 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun openLocalRun(form: FoldersForm) {
-        thread(name = "open-local-run") {
-            val next = openFolders.open(form)
+    private fun openListed(
+        form: FoldersForm,
+        conversation: dev.remoteagent.domain.Conversation,
+    ) {
+        thread(name = "open-conversation") {
+            val next =
+                openConversation.open(
+                    form,
+                    ConversationRef(conversation.agentId, conversation.runId, conversation.folder, conversation.status),
+                )
             runOnUiThread {
                 if (!isDestroyed && session is Session.Folders) {
                     session = next
+                    watchConversation(next)
+                }
+            }
+        }
+    }
+
+    private fun sendConversation(form: ConversationForm) {
+        thread(name = "send-conversation") {
+            val next = openConversation.send(form)
+            runOnUiThread {
+                if (!isDestroyed && session is Session.Conversation) {
+                    session = next
+                    watchConversation(next)
+                }
+            }
+        }
+    }
+
+    private fun watchConversation(next: Session) {
+        val form = (next as? Session.Conversation)?.form ?: return
+        if (!form.keepsReading) {
+            return
+        }
+        val token = ++watchToken
+        thread(name = "watch-conversation") {
+            Thread.sleep(2_000)
+            runOnUiThread {
+                if (isDestroyed || token != watchToken) {
+                    return@runOnUiThread
+                }
+                val current = session as? Session.Conversation ?: return@runOnUiThread
+                if (!current.form.keepsReading) {
+                    return@runOnUiThread
+                }
+                thread(name = "follow-conversation") {
+                    val followed = openConversation.follow(current.form)
+                    runOnUiThread {
+                        if (isDestroyed || token != watchToken || session !is Session.Conversation) {
+                            return@runOnUiThread
+                        }
+                        session = followed
+                        watchConversation(followed)
+                    }
                 }
             }
         }

@@ -57,6 +57,34 @@ class FoldersResponseTest {
         val missing = localRunFrom(201, """{}""")
 
         assertTrue(opened is dev.remoteagent.application.LocalRunOutcome.Opened)
+        val created = opened as dev.remoteagent.application.LocalRunOutcome.Opened
+        assertEquals("local-1", created.agentId)
+        assertEquals("run-1", created.runId)
         assertTrue(missing is dev.remoteagent.application.LocalRunOutcome.Unreachable)
+    }
+
+    @Test
+    fun conversationLogHidesTheSecret() {
+        val secret = localSecret()
+        val listed = conversationsRequest(secret, "http://192.168.0.8:8765")
+        val follow = followRequest(secret, "http://192.168.0.8:8765", "local-1", "run-1")
+        val continued = continueRequest(secret, "http://192.168.0.8:8765", "local-1", "o próximo")
+        val lines =
+            listOf(listed, follow, continued).map { request ->
+                httpLogLine(request!!.method, request.url.encodedPath, 200)
+            }
+
+        assertEquals(listOf("GET", "GET", "POST"), listOf(listed!!.method, follow!!.method, continued!!.method))
+        assertTrue(lines[0].contains("/conversas"))
+        assertTrue(lines[1].contains("/runs/local-1/run-1"))
+        assertTrue(lines[2].contains("/runs/local-1"))
+        lines.forEach { line ->
+            assertFalse(line.contains(secret))
+            assertFalse(line.contains("Authorization"))
+            assertFalse(line.contains("o próximo"))
+        }
+        val buffer = okio.Buffer()
+        continued.body!!.writeTo(buffer)
+        assertEquals("""{"prompt":"o próximo"}""", buffer.readUtf8())
     }
 }

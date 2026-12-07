@@ -91,43 +91,45 @@ class FoldersTest {
     }
 
     @Test
-    fun tappingAFolderAsksForThePrompt() {
+    fun tappingAFolderOpensTheConversationWithoutPost() {
         val catalog = catalogWith(twoFolders())
-        val useCase = OpenFolders(savedStore(), catalog)
-        val listed = folders(useCase.load(FoldersForm.asking(readyList())))
-        val session = useCase.select(listed, "Neoron Direct")
-        val form = folders(session)
+        val folders = OpenFolders(savedStore(), catalog)
+        val listed = folders(folders.load(FoldersForm.asking(readyList())))
+        val session = OpenConversation(savedStore(), catalog).begin(listed, "Neoron Direct")
+        val form = (session as Session.Conversation).form
 
-        assertTrue(form.showsPrompt)
+        assertEquals("Neoron Direct", form.folder)
         assertEquals("Prompt", form.promptLabel)
-        assertEquals("Abrir run", form.openLabel)
+        assertEquals("Enviar", form.sendLabel)
         assertTrue(catalog.opens.isEmpty())
     }
 
     @Test
     fun blankPromptDoesNotPost() {
         val catalog = catalogWith(twoFolders())
-        val useCase = OpenFolders(savedStore(), catalog)
-        val selected = folders(useCase.select(folders(useCase.load(FoldersForm.asking(readyList()))), "Neoron Direct"))
-        useCase.open(selected.copy(prompt = "  "))
+        val listed = folders(OpenFolders(savedStore(), catalog).load(FoldersForm.asking(readyList())))
+        val conversation = OpenConversation(savedStore(), catalog)
+        val form = (conversation.begin(listed, "Neoron Direct") as Session.Conversation).form
+        conversation.send(form.copy(prompt = "  "))
 
         assertTrue(catalog.opens.isEmpty())
     }
 
     @Test
-    fun openedRunStaysOnFolders() {
+    fun openedRunStaysOnTheConversation() {
         val catalog = catalogWith(twoFolders())
-        catalog.outcome = LocalRunOutcome.Opened
-        val useCase = OpenFolders(savedStore(), catalog)
-        val selected = folders(useCase.select(folders(useCase.load(FoldersForm.asking(readyList()))), "Neoron Direct"))
-        val session = useCase.open(selected.copy(prompt = "acrescente um teste"))
-        val form = folders(session)
+        catalog.outcome = LocalRunOutcome.Opened("agent-1", "run-1")
+        val listed = folders(OpenFolders(savedStore(), catalog).load(FoldersForm.asking(readyList())))
+        val conversation = OpenConversation(savedStore(), catalog)
+        val form = (conversation.begin(listed, "Neoron Direct") as Session.Conversation).form
+        val session = conversation.send(form.copy(prompt = "acrescente um teste"))
+        val opened = (session as Session.Conversation).form
         val sent = catalog.opens.single()
 
         assertEquals("Neoron Direct", sent.folder)
         assertEquals("acrescente um teste", sent.prompt)
-        assertTrue(session is Session.Folders)
-        assertEquals(FoldersForm.OPENED, form.notice)
+        assertEquals("agent-1", opened.agentId)
+        assertEquals("run-1", opened.runId)
         assertFalse(sent.address.contains("api.cursor.com"))
     }
 
@@ -291,7 +293,7 @@ class FoldersTest {
     }
 }
 
-private class MemoryMachineStore : MachineStore {
+internal class MemoryMachineStore : MachineStore {
     private var target: MachineTarget? = null
 
     override fun load(): MachineTarget? = target
@@ -311,7 +313,7 @@ private class MemoryMachineStore : MachineStore {
 
 internal class FakeFoldersCatalog : FoldersCatalog {
     var read: FolderRead = FolderRead.Empty
-    var outcome: LocalRunOutcome = LocalRunOutcome.Opened
+    var outcome: LocalRunOutcome = LocalRunOutcome.Opened("agent-1", "run-1")
     val lists: MutableList<Pair<String, String>> = mutableListOf()
     val opens: MutableList<SentRun> = mutableListOf()
 
@@ -332,6 +334,25 @@ internal class FakeFoldersCatalog : FoldersCatalog {
         opens += SentRun(address, secret, folder, prompt)
         return outcome
     }
+
+    override fun conversations(
+        address: String,
+        secret: String,
+    ): List<dev.remoteagent.domain.Conversation> = emptyList()
+
+    override fun read(
+        address: String,
+        secret: String,
+        agentId: String,
+        runId: String,
+    ): Transcript = Transcript(emptyList(), "", true)
+
+    override fun continueRun(
+        address: String,
+        secret: String,
+        agentId: String,
+        prompt: String,
+    ): LocalRunOutcome = outcome
 }
 
 internal data class SentRun(

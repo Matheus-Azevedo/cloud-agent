@@ -2,6 +2,9 @@ package dev.remoteagent.data.api
 
 import dev.remoteagent.application.FolderRead
 import dev.remoteagent.application.LocalRunOutcome
+import dev.remoteagent.application.Transcript
+import dev.remoteagent.domain.Conversation
+import dev.remoteagent.domain.ConversationLine
 import dev.remoteagent.domain.Folder
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -33,6 +36,33 @@ private class OpenRunBody(
 @Serializable
 private class OpenedRunBody(
     val agentId: String = "",
+    val runId: String = "",
+)
+
+@Serializable
+private class ContinueBody(
+    val prompt: String,
+)
+
+@Serializable
+private class ConversationsBody(
+    val conversations: List<ConversationBody> = emptyList(),
+)
+
+@Serializable
+private class ConversationBody(
+    val agentId: String = "",
+    val runId: String = "",
+    val folder: String = "",
+    val status: String = "",
+)
+
+@Serializable
+private class TranscriptLineBody(
+    val kind: String = "",
+    val text: String = "",
+    val name: String = "",
+    val state: String = "",
 )
 
 fun foldersRequest(
@@ -97,11 +127,7 @@ fun localRunFrom(
 ): LocalRunOutcome =
     when (status) {
         201 -> {
-            if (openedAgentId(body).isBlank()) {
-                LocalRunOutcome.Unreachable
-            } else {
-                LocalRunOutcome.Opened
-            }
+            openedFrom(body)
         }
 
         400 -> {
@@ -125,11 +151,120 @@ fun localRunFrom(
         }
     }
 
-private fun openedAgentId(body: String): String =
-    try {
-        foldersJson.decodeFromString<OpenedRunBody>(body).agentId
-    } catch (error: IllegalArgumentException) {
-        ""
+private fun openedFrom(body: String): LocalRunOutcome {
+    val opened =
+        try {
+            foldersJson.decodeFromString<OpenedRunBody>(body)
+        } catch (error: IllegalArgumentException) {
+            return LocalRunOutcome.Unreachable
+        }
+    if (opened.agentId.isBlank() || opened.runId.isBlank()) {
+        return LocalRunOutcome.Unreachable
+    }
+    return LocalRunOutcome.Opened(opened.agentId, opened.runId)
+}
+
+fun conversationsRequest(
+    secret: String,
+    address: String,
+): Request? {
+    val url = endpoint(address, "conversas") ?: return null
+    return Request
+        .Builder()
+        .url(url)
+        .header("Authorization", "Bearer $secret")
+        .get()
+        .build()
+}
+
+fun conversationsFrom(
+    status: Int,
+    body: String,
+): List<Conversation> {
+    if (status != 200) {
+        return emptyList()
+    }
+    val parsed =
+        try {
+            foldersJson.decodeFromString<ConversationsBody>(body)
+        } catch (error: IllegalArgumentException) {
+            return emptyList()
+        }
+    return parsed.conversations.mapNotNull { item ->
+        if (item.agentId.isBlank() || item.runId.isBlank() || item.folder.isBlank()) {
+            null
+        } else {
+            Conversation(item.agentId, item.runId, item.folder, item.status)
+        }
+    }
+}
+
+fun followRequest(
+    secret: String,
+    address: String,
+    agentId: String,
+    runId: String,
+): Request? {
+    val url = endpoint(address, "runs/$agentId/$runId") ?: return null
+    return Request
+        .Builder()
+        .url(url)
+        .header("Authorization", "Bearer $secret")
+        .get()
+        .build()
+}
+
+fun transcriptFrom(
+    status: Int,
+    body: String,
+): Transcript {
+    if (status != 200) {
+        return Transcript(emptyList(), "", false)
+    }
+    val lines =
+        body
+            .lineSequence()
+            .filter { line -> line.isNotBlank() }
+            .mapNotNull { line ->
+                val parsed =
+                    try {
+                        foldersJson.decodeFromString<TranscriptLineBody>(line)
+                    } catch (error: IllegalArgumentException) {
+                        return@mapNotNull null
+                    }
+                ConversationLine(parsed.kind, parsed.text, parsed.name, parsed.state)
+            }.toList()
+    val state = lines.lastOrNull { line -> line.kind == "status" }?.state.orEmpty()
+    return Transcript(lines, state, true)
+}
+
+fun continueRequest(
+    secret: String,
+    address: String,
+    agentId: String,
+    prompt: String,
+): Request? {
+    val url = endpoint(address, "runs/$agentId") ?: return null
+    val body = foldersJson.encodeToString(ContinueBody(prompt))
+    return Request
+        .Builder()
+        .url(url)
+        .header("Authorization", "Bearer $secret")
+        .post(body.toRequestBody(jsonType))
+        .build()
+}
+
+fun continueFrom(
+    status: Int,
+    body: String,
+): LocalRunOutcome =
+    when (status) {
+        201 -> openedFrom(body)
+        400 -> LocalRunOutcome.NeedPrompt
+        404 -> LocalRunOutcome.MissingFolder
+        409 -> LocalRunOutcome.Busy
+        502 -> LocalRunOutcome.NotStarted
+        else -> LocalRunOutcome.Unreachable
     }
 
 private fun endpoint(
