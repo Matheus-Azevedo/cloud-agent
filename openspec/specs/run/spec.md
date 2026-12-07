@@ -103,12 +103,12 @@ Run `CREATING`, `RUNNING` ou `WAITING_FOR_BACKGROUND_WORK` SHALL abrir um único
 
 ### Requirement: Continuação
 
-Prompt em branco, só com espaços, ou run ativa SHALL NOT gerar `POST /v1/agents/{id}/runs`. Prompt preenchido com run terminal SHALL mandar só `prompt.text`, sem `delivery`. Sucesso SHALL passar a acompanhar `run.id` da resposta, sem `Last-Event-ID`. `409` com `agent_busy` SHALL manter a run atual e SHALL mostrar `Este agente já está numa run. Cancele essa run para mandar outro prompt.`
+Prompt em branco, só com espaços, ou run ativa SHALL NOT gerar `POST /v1/agents/{id}/runs`. Prompt preenchido com run terminal SHALL mandar só `prompt.text`, sem `delivery` e sem outro campo. Esse texto é a mensagem escrita na conversa. Sucesso SHALL passar a acompanhar `run.id` da resposta, sem `Last-Event-ID`. `409` com `agent_busy` SHALL manter a run atual e SHALL mostrar `Este agente já está numa run. Cancele essa run para mandar outro prompt.`
 
 #### Scenario: Enviar em run concluída
 
 - **WHEN** a run está `FINISHED` e a pessoa envia `Cubra também o caso sem banco.`
-- **THEN** o corpo tem esse texto, não tem `delivery`, e a tela acompanha a run devolvida
+- **THEN** o corpo tem `prompt.text` com esse texto, não tem outro campo, e a tela acompanha a run devolvida
 
 #### Scenario: Campo vazio
 
@@ -160,7 +160,7 @@ Prompt em branco, só com espaços, ou run ativa SHALL NOT gerar `POST /v1/agent
 
 ### Requirement: Abrir na web e voltar
 
-Pedir para abrir na web SHALL expor `agent.url` e SHALL NOT fazer outro pedido. Voltar SHALL restaurar a mesma lista e SHALL NOT pedir `GET /v1/agents`.
+Pedir para abrir na web SHALL expor `agent.url` e SHALL NOT fazer outro pedido. Voltar de uma run aberta pela linha da lista `Agentes` SHALL restaurar essa mesma lista e SHALL NOT pedir `GET /v1/agents`. Voltar de uma run aberta por uma conversa da tela `Repositório remoto` SHALL restaurar essa mesma configuração e essas mesmas conversas, e SHALL NOT pedir `GET /v1/agents`.
 
 #### Scenario: Abrir na web
 
@@ -169,8 +169,13 @@ Pedir para abrir na web SHALL expor `agent.url` e SHALL NOT fazer outro pedido. 
 
 #### Scenario: Volta para a lista
 
-- **WHEN** a pessoa volta da run para a lista
+- **WHEN** a pessoa volta da run aberta pela linha da lista `Agentes`
 - **THEN** a lista restaurada é a mesma e não há outro pedido da lista
+
+#### Scenario: Volta para a configuração
+
+- **WHEN** a pessoa volta da run aberta pela conversa `Acrescentar health check` na tela `Repositório remoto`
+- **THEN** a tela é `Repositório remoto`, a configuração e essa conversa permanecem, e não há `GET /v1/agents`
 
 ### Requirement: Sem credencial e falha ao abrir
 
