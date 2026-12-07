@@ -3,17 +3,15 @@
 ## Purpose
 
 Abrir, ler, continuar e listar a conversa local de uma pasta.
-
 ## Requirements
-
 ### Requirement: Lista abaixo das pastas
 
-Com pastas na tela, o app SHALL pedir `GET /conversas` e SHALL mostrar cada item abaixo das pastas, com a pasta e o estado. A lista de pastas SHALL levar o rótulo `Pastas`. A lista de conversas SHALL levar o rótulo `Conversas`. Lista vazia SHALL mostrar `Nenhuma conversa ainda.` Runs em andamento e as que já terminaram SHALL aparecer. O pedido SHALL usar o segredo da máquina e SHALL NOT pedir `api.cursor.com`.
+Com pastas na tela, o app SHALL pedir `GET /conversas` e SHALL mostrar cada item abaixo das pastas, com a pasta e o estado. A lista de pastas SHALL levar o rótulo `Diretórios`. A lista de conversas SHALL levar o rótulo `Conversas`. Lista vazia SHALL mostrar `Nenhuma conversa ainda.` Runs em andamento e as que já terminaram SHALL aparecer. O pedido SHALL usar o segredo da máquina e SHALL NOT pedir `api.cursor.com`.
 
 #### Scenario: Duas conversas
 
 - **WHEN** `GET /conversas` responde `200` com `Neoron Direct` em andamento e `Neoron Direct` terminada
-- **THEN** a tela mostra o rótulo `Pastas`, as pastas, o rótulo `Conversas` e as duas linhas, cada uma com a pasta e o estado, e não há pedido a `api.cursor.com`
+- **THEN** a tela mostra o rótulo `Diretórios`, as pastas, o rótulo `Conversas` e as duas linhas, cada uma com a pasta e o estado, e não há pedido a `api.cursor.com`
 
 #### Scenario: Nenhuma conversa
 
@@ -79,3 +77,4 @@ O código da conversa em `dev.remoteagent.domain` SHALL NOT importar Android, HT
 
 - **WHEN** a fonte da conversa é lida
 - **THEN** ela não importa `android`, `okhttp3`, `java.net` nem `javax.crypto`
+
