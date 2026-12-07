@@ -56,24 +56,26 @@ Rastreio: issue `10 — configuracao` / tasks `1.1`–`3.3`. Desenho: `docs/desi
 
 ## 4. Testes
 
-| Cenário                       | Setup                                      | Ação           | Esperado                                                                                           |
-| ----------------------------- | ------------------------------------------ | -------------- | -------------------------------------------------------------------------------------------------- |
-| Padrão da conta e branch      | URL, `main`, objetivo e interruptor ligado | criar          | `prompt.text` com o objetivo, URL, `startingRef`, `autoCreatePR` true, sem `model` e sem o segredo |
-| Branch em branco              | branch só com espaços                      | criar          | sem `startingRef`                                                                                  |
-| Modelo escolhido              | id `composer-2`                            | criar          | `model.id` `composer-2`                                                                            |
-| Interruptor desligado         | interruptor off                            | criar          | `autoCreatePR` false                                                                               |
-| Sucesso lista a conversa      | `201` com `bc-1`                           | criar          | continua em `Repositório remoto`, mostra o nome, sem `GET` e sem as frases do estado criado        |
-| Limite com uma nova tentativa | `429` com `Retry-After` `2` e depois `201` | criar          | espera 2 segundos, segundo `POST`, continua na tela com a conversa na lista                        |
-| Segunda conversa              | segundo `201` com `bc-2`                   | criar de novo  | os dois nomes, nessa ordem                                                                         |
-| Formulário pronto             | repositórios e modelos prontos             | abrir          | rótulos atuais, `Conversas` e `Nenhuma conversa ainda.`                                            |
-| Toque abre a run              | conversa `bc-1` na lista                   | tocar          | run `bc-1` e `GET /v1/agents/bc-1`, sem outro `POST`                                               |
-| Enviar em run concluída       | run `FINISHED`                             | enviar o texto | só `prompt.text`, sem outro campo, acompanha a run nova                                            |
-| Campo vazio                   | run `FINISHED` e campo em branco           | enviar         | sem `POST` e `Enviar` desabilitado                                                                 |
-| Run ativa não envia           | run `RUNNING` com texto                    | enviar         | sem `POST` e `Enviar` desabilitado                                                                 |
-| Agente ocupado                | `409` `agent_busy`                         | enviar         | a mesma run e o aviso atual                                                                        |
-| Abrir na web                  | `agent.url` preenchida                     | abrir          | expõe a URL e não pede de novo                                                                     |
-| Volta para a lista            | run aberta pela linha de `Agentes`         | voltar         | a mesma lista, sem outro pedido                                                                    |
-| Volta para a configuração     | run aberta pela conversa                   | voltar         | a mesma configuração e a conversa, sem `GET /v1/agents`                                            |
+| Cenário                       | Setup                                         | Ação           | Esperado                                                                                           |
+| ----------------------------- | --------------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------- |
+| Padrão da conta e branch      | URL, `main`, objetivo e interruptor ligado    | criar          | `prompt.text` com o objetivo, URL, `startingRef`, `autoCreatePR` true, sem `model` e sem o segredo |
+| Modelo sem parâmetros         | id `composer-2` sem parâmetros                | criar          | `model.id` `composer-2` e sem `params`                                                             |
+| Modelo com parâmetros         | `Esforço` padrão `Alto`, trocado para `Baixo` | criar          | seletor fechado, `model.params` com `reasoning` `low`                                              |
+| Branch em branco              | branch só com espaços                         | criar          | sem `startingRef`                                                                                  |
+| Modelo escolhido              | id `composer-2`                               | criar          | `model.id` `composer-2`                                                                            |
+| Interruptor desligado         | interruptor off                               | criar          | `autoCreatePR` false                                                                               |
+| Sucesso lista a conversa      | `201` com `bc-1`                              | criar          | continua em `Repositório remoto`, mostra o nome, sem `GET` e sem as frases do estado criado        |
+| Limite com uma nova tentativa | `429` com `Retry-After` `2` e depois `201`    | criar          | espera 2 segundos, segundo `POST`, continua na tela com a conversa na lista                        |
+| Segunda conversa              | segundo `201` com `bc-2`                      | criar de novo  | os dois nomes, nessa ordem                                                                         |
+| Formulário pronto             | repositórios e modelos prontos                | abrir          | rótulos atuais, `Conversas` e `Nenhuma conversa ainda.`                                            |
+| Toque abre a run              | conversa `bc-1` na lista                      | tocar          | run `bc-1` e `GET /v1/agents/bc-1`, sem outro `POST`                                               |
+| Enviar em run concluída       | run `FINISHED`                                | enviar o texto | só `prompt.text`, sem outro campo, acompanha a run nova                                            |
+| Campo vazio                   | run `FINISHED` e campo em branco              | enviar         | sem `POST` e `Enviar` desabilitado                                                                 |
+| Run ativa não envia           | run `RUNNING` com texto                       | enviar         | sem `POST` e `Enviar` desabilitado                                                                 |
+| Agente ocupado                | `409` `agent_busy`                            | enviar         | a mesma run e o aviso atual                                                                        |
+| Abrir na web                  | `agent.url` preenchida                        | abrir          | expõe a URL e não pede de novo                                                                     |
+| Volta para a lista            | run aberta pela linha de `Agentes`            | voltar         | a mesma lista, sem outro pedido                                                                    |
+| Volta para a configuração     | run aberta pela conversa                      | voltar         | a mesma configuração e a conversa, sem `GET /v1/agents`                                            |
 
 ## 5. Riscos
 

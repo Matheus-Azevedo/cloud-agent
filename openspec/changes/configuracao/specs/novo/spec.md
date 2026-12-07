@@ -14,10 +14,15 @@ Com a opção `Padrão da conta`, o `POST /v1/agents` SHALL omitir `model`. O co
 - **WHEN** a branch está em branco e o restante do pedido é válido
 - **THEN** `repos[0]` tem a URL e não tem `startingRef`
 
-#### Scenario: Modelo escolhido
+#### Scenario: Modelo sem parâmetros
 
-- **WHEN** a pessoa escolhe o modelo de id `composer-2` e nome `Composer 2`
+- **WHEN** a pessoa escolhe o modelo de id `composer-2` e nome `Composer 2`, sem parâmetros
 - **THEN** o corpo tem `model.id` `composer-2` e não tem `model.params`
+
+#### Scenario: Modelo com parâmetros
+
+- **WHEN** a pessoa escolhe `Composer 2` e o parâmetro `Esforço` fica em `low`
+- **THEN** o corpo tem `model.id` `composer-2` e `model.params` com `id` `reasoning` e `value` `low`
 
 #### Scenario: Interruptor desligado
 
@@ -40,12 +45,12 @@ Resposta `200` ou `201` com `agent.id` SHALL permanecer na tela `Repositório re
 
 ### Requirement: Tela do formulário
 
-O formulário SHALL mostrar o título `Repositório remoto`, a frase `Diga o repositório e o que o agente deve fazer. A run acontece na nuvem.`, os rótulos `Repositório`, `Branch`, `O que fazer` e `Abrir pull request ao terminar`, a ajuda `GitHub, GitLab, Bitbucket ou Azure DevOps.` quando a lista já está pronta, a ajuda `Opcional. Em branco, vale a branch padrão do repositório.` e o botão `Criar`. O seletor de modelo SHALL continuar com `Padrão da conta` primeiro. O interruptor SHALL começar ligado. Abaixo do botão, a lista SHALL levar o rótulo `Conversas`. Sem conversa nesta abertura, SHALL mostrar `Nenhuma conversa ainda.` O aviso SHALL ficar no rodapé.
+O formulário SHALL mostrar o título `Repositório remoto`, a frase `Diga o repositório e o que o agente deve fazer. A run acontece na nuvem.`, os rótulos `Repositório`, `Branch`, `O que fazer` e `Abrir pull request ao terminar`, a ajuda `GitHub, GitLab, Bitbucket ou Azure DevOps.` quando a lista já está pronta, a ajuda `Opcional. Em branco, vale a branch padrão do repositório.` e o botão `Criar`. O modelo SHALL ser um seletor fechado no rótulo `Modelo`, mostrando a escolha atual, com `Padrão da conta` primeiro. Tocar SHALL abrir a lista e a escolha SHALL fechá-la. `Padrão da conta` SHALL NOT mostrar parâmetros. Um modelo com parâmetros SHALL mostrar cada um num seletor, no valor padrão da API, até a pessoa trocar. A ajuda SHALL ser `Padrão da conta omite o modelo.` O interruptor SHALL começar ligado. Abaixo do botão, a lista SHALL levar o rótulo `Conversas`. Sem conversa nesta abertura, SHALL mostrar `Nenhuma conversa ainda.` O aviso SHALL ficar no rodapé.
 
 #### Scenario: Formulário pronto
 
 - **WHEN** repositórios e modelos já chegaram e nada está em progresso
-- **THEN** a tela mostra esse título, essa frase, esses rótulos, essas ajudas, o botão `Criar`, o interruptor ligado, o rótulo `Conversas` e `Nenhuma conversa ainda.`
+- **THEN** a tela mostra esse título, essa frase, esses rótulos, o seletor `Modelo` em `Padrão da conta`, a ajuda `Padrão da conta omite o modelo.`, o botão `Criar`, o interruptor ligado, o rótulo `Conversas` e `Nenhuma conversa ainda.`
 
 ### Requirement: Criar e as recusas
 
