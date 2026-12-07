@@ -2,6 +2,7 @@ package dev.remoteagent.data.api
 
 import dev.remoteagent.application.CreateCommand
 import dev.remoteagent.application.CreateOutcome
+import dev.remoteagent.application.ModelResult
 import dev.remoteagent.application.localSecret
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,6 +23,23 @@ class CreateResponseTest {
         assertEquals("Acrescentar health check", created.name)
         assertEquals("https://cursor.com/agents/bc-1", created.webUrl)
         assertEquals("CREATING", created.runStatus)
+    }
+
+    @Test
+    fun modelsKeepParametersAndTheDefaultVariant() {
+        val body =
+            """
+            {"items":[{"id":"composer-2","displayName":"Composer 2","parameters":[{"id":"reasoning","displayName":"Esforço","values":[{"value":"low","displayName":"Baixo"},{"value":"high","displayName":"Alto"}]}],"variants":[{"isDefault":true,"params":[{"id":"reasoning","value":"high"}]}]}]}
+            """.trimIndent()
+
+        val ready = modelsFrom(200, body) as ModelResult.Ready
+        val model = ready.models.single()
+        val parameter = model.parameters.single()
+
+        assertEquals("reasoning", parameter.id)
+        assertEquals("Esforço", parameter.displayName)
+        assertEquals("high", parameter.defaultValue)
+        assertEquals(listOf("Baixo", "Alto"), parameter.values.map { item -> item.displayName })
     }
 
     @Test

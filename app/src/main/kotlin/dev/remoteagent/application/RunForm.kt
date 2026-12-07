@@ -31,6 +31,7 @@ data class RunForm(
     val retriedTransport: Boolean,
     val sending: Boolean,
     val cancelling: Boolean,
+    val remote: CreateForm? = null,
 ) {
     val title: String = name ?: "Agente"
     val phrase: String? = if (status != null && runIsActive(status)) ACTIVE_PHRASE else null

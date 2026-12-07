@@ -159,6 +159,10 @@ class OpenRun(
 
     fun close(form: RunForm): Session {
         catalog.close()
+        val remote = form.remote
+        if (remote != null) {
+            return Session.Create(remote)
+        }
         return Session.Agents(form.list)
     }
 

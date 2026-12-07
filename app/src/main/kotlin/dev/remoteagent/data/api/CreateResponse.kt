@@ -3,6 +3,8 @@ package dev.remoteagent.data.api
 import dev.remoteagent.application.CreateCommand
 import dev.remoteagent.application.CreateOutcome
 import dev.remoteagent.application.ModelChoice
+import dev.remoteagent.application.ModelParameter
+import dev.remoteagent.application.ModelParameterValue
 import dev.remoteagent.application.ModelResult
 import dev.remoteagent.application.RepositoryResult
 import dev.remoteagent.domain.ListedRepository
@@ -47,6 +49,13 @@ private data class RepoBody(
 @Serializable
 private data class ModelBody(
     val id: String,
+    val params: List<ModelParamBody>? = null,
+)
+
+@Serializable
+private data class ModelParamBody(
+    val id: String,
+    val value: String,
 )
 
 @Serializable
@@ -97,6 +106,33 @@ private data class ModelsBody(
 private data class ModelItem(
     val id: String? = null,
     val displayName: String? = null,
+    val parameters: List<ModelParameterItem> = emptyList(),
+    val variants: List<ModelVariantItem> = emptyList(),
+)
+
+@Serializable
+private data class ModelParameterItem(
+    val id: String? = null,
+    val displayName: String? = null,
+    val values: List<ModelValueItem> = emptyList(),
+)
+
+@Serializable
+private data class ModelValueItem(
+    val value: String? = null,
+    val displayName: String? = null,
+)
+
+@Serializable
+private data class ModelVariantItem(
+    val isDefault: Boolean = false,
+    val params: List<ModelVariantParamItem> = emptyList(),
+)
+
+@Serializable
+private data class ModelVariantParamItem(
+    val id: String? = null,
+    val value: String? = null,
 )
 
 fun createJson(command: CreateCommand): String =
@@ -110,7 +146,11 @@ fun createJson(command: CreateCommand): String =
                         startingRef = command.startingRef,
                     ),
                 ),
-            model = command.modelId?.let { id -> ModelBody(id) },
+            model =
+                command.modelId?.let { id ->
+                    val params = command.modelParams.map { item -> ModelParamBody(item.id, item.value) }
+                    ModelBody(id = id, params = params.ifEmpty { null })
+                },
             autoCreatePr = command.autoCreatePr,
         ),
     )
@@ -170,7 +210,7 @@ fun modelsFrom(
             parsed.items.mapNotNull { item ->
                 val id = item.id?.takeIf { value -> value.isNotBlank() } ?: return@mapNotNull null
                 val name = item.displayName?.takeIf { value -> value.isNotBlank() } ?: return@mapNotNull null
-                ModelChoice(id = id, displayName = name)
+                ModelChoice(id = id, displayName = name, parameters = parametersOf(item))
             },
     )
 }
@@ -221,6 +261,36 @@ fun createOutcome(
         retryAfterSeconds = retryAfter?.toLongOrNull(),
         resetEpochSeconds = rateLimitReset?.toLongOrNull(),
     )
+}
+
+private fun parametersOf(item: ModelItem): List<ModelParameter> {
+    val chosen = item.variants.firstOrNull { variant -> variant.isDefault }
+    val pairs =
+        chosen
+            ?.params
+            .orEmpty()
+            .mapNotNull { param ->
+                val id = param.id?.takeIf { value -> value.isNotBlank() } ?: return@mapNotNull null
+                val value = param.value?.takeIf { text -> text.isNotBlank() } ?: return@mapNotNull null
+                id to value
+            }
+    val defaults = pairs.toMap()
+    return item.parameters.mapNotNull { param ->
+        val id = param.id?.takeIf { value -> value.isNotBlank() } ?: return@mapNotNull null
+        val values =
+            param.values.mapNotNull { entry ->
+                val raw = entry.value?.takeIf { value -> value.isNotBlank() } ?: return@mapNotNull null
+                val name = entry.displayName?.takeIf { value -> value.isNotBlank() } ?: raw
+                ModelParameterValue(value = raw, displayName = name)
+            }
+        if (values.isEmpty()) {
+            return@mapNotNull null
+        }
+        val known = defaults[id]?.takeIf { candidate -> values.any { entry -> entry.value == candidate } }
+        val fallback = known ?: values.first().value
+        val name = param.displayName?.takeIf { value -> value.isNotBlank() } ?: id
+        ModelParameter(id = id, displayName = name, values = values, defaultValue = fallback)
+    }
 }
 
 private fun get(
