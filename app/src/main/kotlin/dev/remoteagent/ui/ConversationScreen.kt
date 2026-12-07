@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -36,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.remoteagent.application.ConversationForm
+import dev.remoteagent.application.toolStateLabel
 import dev.remoteagent.domain.ConversationLine
 
 @Composable
@@ -60,9 +62,7 @@ fun ConversationScreen(
                     .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            form.messages.forEach { line ->
-                LineText(line)
-            }
+            MessageList(form.messages)
             if (form.showsProcessing) {
                 Text(text = form.processingLabel, color = Muted, fontSize = 14.sp)
             }
@@ -110,16 +110,43 @@ fun ConversationScreen(
 }
 
 @Composable
-private fun LineText(line: ConversationLine) {
-    when (line.kind) {
-        "assistant" -> {
-            if (line.text.isNotBlank()) {
-                Text(text = line.text, color = Fg, fontSize = 16.sp)
-            }
+private fun MessageList(lines: List<ConversationLine>) {
+    var index = 0
+    while (index < lines.size) {
+        val line = lines[index]
+        if (line.kind == "assistant" && line.text.isNotBlank()) {
+            AnswerCard(line.text)
+            index += 1
+            continue
         }
+        if (line.kind == "tool") {
+            val tools = mutableListOf<ConversationLine>()
+            while (index < lines.size && lines[index].kind == "tool") {
+                tools += lines[index]
+                index += 1
+            }
+            ToolStrip(tools)
+            continue
+        }
+        index += 1
+    }
+}
 
-        "tool" -> {
-            Text(text = "${line.name} ${line.state}".trim(), color = Muted, fontSize = 14.sp)
+@Composable
+private fun ToolStrip(lines: List<ConversationLine>) {
+    val latest = linkedMapOf<String, String>()
+    lines.forEach { line ->
+        if (line.name.isNotBlank()) {
+            latest[line.name] = line.state
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        latest.forEach { (name, state) ->
+            Text(
+                text = "$name · ${toolStateLabel(state)}",
+                color = Muted,
+                fontSize = 13.sp,
+            )
         }
     }
 }

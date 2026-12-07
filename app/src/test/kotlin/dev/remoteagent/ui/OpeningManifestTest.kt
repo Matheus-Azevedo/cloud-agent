@@ -11,6 +11,7 @@ class OpeningManifestTest {
         val text = repositoryFile("app/src/main/AndroidManifest.xml").readText()
 
         assertTrue(text.contains("android:screenOrientation=\"portrait\""))
+        assertTrue(text.contains("android:configChanges=\"orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden\""))
         assertTrue(text.contains("android.permission.INTERNET"))
     }
 

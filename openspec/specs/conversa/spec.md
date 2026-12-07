@@ -3,7 +3,9 @@
 ## Purpose
 
 Abrir, ler, continuar e listar a conversa local de uma pasta.
+
 ## Requirements
+
 ### Requirement: Lista abaixo das pastas
 
 Com pastas na tela, o app SHALL pedir `GET /conversas` e SHALL mostrar cada item abaixo das pastas, com a pasta e o estado. A lista de pastas SHALL levar o rótulo `Diretórios`. A lista de conversas SHALL levar o rótulo `Conversas`. Lista vazia SHALL mostrar `Nenhuma conversa ainda.` Runs em andamento e as que já terminaram SHALL aparecer. O pedido SHALL usar o segredo da máquina e SHALL NOT pedir `api.cursor.com`.
@@ -29,12 +31,12 @@ Tocar numa conversa SHALL abrir a tela dessa run e SHALL pedir `GET /runs/{agent
 
 ### Requirement: Leitura mostra o texto
 
-A resposta `200` do `GET /runs/{agentId}/{runId}` SHALL mostrar cada linha `assistant` com o texto e cada linha `tool` com o nome e o estado. Estado `running` SHALL mostrar `Processando.` A tela visível com estado `running` SHALL repetir o `GET`. Sair da tela SHALL parar. Não há serviço em primeiro plano.
+A resposta `200` do `GET /runs/{agentId}/{runId}` SHALL mostrar cada linha `assistant` num cartão, com negrito, código e lista aplicados. Linhas `tool` seguidas SHALL aparecer uma vez por nome, com o estado em português. Estado `running` SHALL mostrar `Processando.` A tela visível com estado `running` SHALL repetir o `GET`. Sair da tela SHALL parar. Não há serviço em primeiro plano.
 
 #### Scenario: Texto e ferramenta
 
 - **WHEN** o `GET` traz uma linha `assistant` com `olha o teste` e uma linha `tool` com nome `Shell` e estado `done`
-- **THEN** a tela mostra `olha o teste` e `Shell` com `done`
+- **THEN** a tela mostra `olha o teste` e `Shell` com `concluída`
 
 #### Scenario: Processando
 
@@ -77,4 +79,3 @@ O código da conversa em `dev.remoteagent.domain` SHALL NOT importar Android, HT
 
 - **WHEN** a fonte da conversa é lida
 - **THEN** ela não importa `android`, `okhttp3`, `java.net` nem `javax.crypto`
-

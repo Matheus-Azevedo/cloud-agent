@@ -86,18 +86,7 @@ fun RunScreen(
                 }
             }
             if (form.bubble.isNotEmpty()) {
-                Text(
-                    text = form.bubble,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Surface)
-                            .border(1.dp, Line, RoundedCornerShape(12.dp))
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                    color = Fg,
-                    fontSize = 16.sp,
-                )
+                AnswerCard(form.bubble)
             }
             form.tools.forEach { tool ->
                 Row(

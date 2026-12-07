@@ -14,6 +14,8 @@ class ActivityWindowTest {
         assertTrue(source.contains("controller.hide("))
         assertTrue(source.contains("navigationBarsPadding()"))
         assertTrue(source.contains("statusBarsPadding()"))
+        assertTrue(source.contains("WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS"))
+        assertTrue(source.contains("isStatusBarContrastEnforced = false"))
         assertFalse(source.contains("Type.statusBars()"))
         assertTrue(source.contains("peekDecorView()"))
     }
