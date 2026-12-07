@@ -2,7 +2,6 @@ package dev.remoteagent.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -148,7 +147,7 @@ private fun PathChip(
                 .clip(RoundedCornerShape(999.dp))
                 .background(if (selected) Primary else Surface)
                 .border(1.dp, if (selected) Primary else Line, RoundedCornerShape(999.dp))
-                .clickable(onClick = onClick),
+                .tap(onDark = selected, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -172,7 +171,7 @@ private fun FolderRow(
                 .clip(RoundedCornerShape(12.dp))
                 .background(Surface)
                 .border(1.dp, Line, RoundedCornerShape(12.dp))
-                .clickable(onClick = onSelect)
+                .tap(onClick = onSelect)
                 .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -193,7 +192,7 @@ private fun ConversationRow(
                 .clip(RoundedCornerShape(12.dp))
                 .background(Surface)
                 .border(1.dp, Line, RoundedCornerShape(12.dp))
-                .clickable(onClick = onSelect)
+                .tap(onClick = onSelect)
                 .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -254,7 +253,7 @@ private fun Block(
                 .clip(RoundedCornerShape(10.dp))
                 .background(if (primary) Primary else Surface)
                 .border(1.dp, if (primary) Primary else Line, RoundedCornerShape(10.dp))
-                .clickable(onClick = onClick),
+                .tap(onDark = primary, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(

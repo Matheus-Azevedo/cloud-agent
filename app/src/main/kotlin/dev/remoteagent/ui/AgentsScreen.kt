@@ -2,7 +2,6 @@ package dev.remoteagent.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -114,7 +113,7 @@ private fun AgentCard(
                 .clip(RoundedCornerShape(12.dp))
                 .background(Surface)
                 .border(1.dp, Line, RoundedCornerShape(12.dp))
-                .clickable(onClick = onOpen)
+                .tap(onClick = onOpen)
                 .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -158,7 +157,7 @@ private fun PrimaryBlock(
                 .height(48.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .background(Primary)
-                .clickable(onClick = onClick),
+                .tap(onDark = true, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(text = label, color = PrimaryFg, fontSize = 16.sp, fontWeight = FontWeight.Medium)
@@ -178,7 +177,7 @@ private fun OutlineBlock(
                 .clip(RoundedCornerShape(10.dp))
                 .background(Surface)
                 .border(1.dp, Line, RoundedCornerShape(10.dp))
-                .clickable(onClick = onClick),
+                .tap(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(text = label, color = Fg, fontSize = 16.sp, fontWeight = FontWeight.Medium)
