@@ -3,7 +3,7 @@
 **Data:** 2026-12-01  
 **Estado:** aceite para o primeiro corte
 
-Seis telas de app, desenhadas como telefone. Onde há mais de um bloco, os seguintes são estados da mesma tela. Os mockups estão em [design/](design/README.md). A tela Pastas vale para o destino `workspace-agent`. A lista em si fica no processo.
+Seis telas de app, desenhadas como telefone. Onde há mais de um bloco, os seguintes são estados da mesma tela. Os mockups estão em [design/](design/README.md). A tela Diretório local vale para o destino `workspace-agent`. A lista em si fica no processo.
 
 ## Chave
 
@@ -15,11 +15,11 @@ Estados: ociosa, validando, chave recusada (`401`), sem permissão (`403`), sem 
 
 Lista. Cada linha tem nome, estado (`ACTIVE`, `IDLE`, `ARCHIVED` não entra) e data. Puxar atualiza. O fim da lista pede a página seguinte se houver `nextCursor`.
 
-Estados: carregando, com itens, vazia, erro com botão de tentar de novo, sem chave (volta para a tela da chave). Um botão cria agente. Outro abre Configurações.
+Estados: carregando, com itens, vazia, erro com botão de tentar de novo, sem chave (volta para a tela da chave). Um botão abre o repositório remoto. Outro abre o diretório local. Outro abre Configurações.
 
-## Novo agente
+## Repositório remoto
 
-URL do repositório, com a lista do GitHub da sessão por baixo quando ela existir. Branch opcional. Prompt. Modelo, com o padrão da conta em primeiro. Interruptor «Abrir pull request ao terminar». Botão Criar.
+URL do repositório, com a lista do GitHub da sessão por baixo quando ela existir. Branch opcional. Prompt. Modelo, com o padrão da conta em primeiro. Interruptor «Abrir pull request ao terminar». Botão Criar. A frase de abertura diz que a run acontece na nuvem.
 
 Estados: pronta, lista de repositórios carregando, lista vazia ou indisponível (a URL manual segue), criando, erro de validação da API, limite (`429`), plano que não inicia agente, criada (abre o agente).
 
@@ -29,11 +29,11 @@ Nome, estado da run, texto que vai chegando, chamadas de ferramenta numa linha, 
 
 Estados: carregando, acompanhando, run terminada, run cancelada, run com erro, agente ocupado na continuação (`409 agent_busy`), stream expirado (`410`, a tela passa a mostrar a run lida), sem rede na volta (reconecta ou lê a run).
 
-## Pastas
+## Diretório local
 
-Destino desta máquina. A pessoa vê as pastas que o `workspace-agent` já guardou e escolhe uma para abrir a run. Cadastrar e retirar ficam na página local do processo, neste computador.
+Destino deste computador. A pessoa vê os diretórios que o `workspace-agent` já guardou e escolhe um para abrir a run. Cadastrar e retirar ficam na página local do processo, neste computador.
 
-Estados: escolha de `Cabo`, `Wi-Fi` ou `Túnel`, com pastas, vazia, processo sem resposta. A lista pronta tem `Atualizar`. Sem resposta, a tela mantém o caminho e oferece `Tentar de novo` e `Desconectar`. `Desconectar` volta à escolha. A lista de pastas leva o rótulo `Pastas`. Abaixo, a lista de conversas leva o rótulo `Conversas`, com a pasta e o estado, ou `Nenhuma conversa ainda.` Tocar numa pasta abre a conversa, com `Prompt` e `Enviar`. O prompt fica numa caixa branca com borda, alta o bastante para várias linhas, presa ao fim da tela. A resposta e os prompts seguintes ficam nessa tela. Enquanto a run trabalha, a tela mostra `Processando.`
+Estados: escolha de `Cabo`, `Wi-Fi` ou `Túnel`, com diretórios, vazia, processo sem resposta. A lista pronta tem `Atualizar`. Sem resposta, a tela mantém o caminho e oferece `Tentar de novo` e `Desconectar`. `Desconectar` volta à escolha. A lista de diretórios leva o rótulo `Diretórios`. Abaixo, a lista de conversas leva o rótulo `Conversas`, com o diretório e o estado, ou `Nenhuma conversa ainda.` Tocar num diretório abre a conversa, com `Prompt` e `Enviar`. O prompt fica numa caixa branca com borda, alta o bastante para várias linhas, presa ao fim da tela. A resposta e os prompts seguintes ficam nessa tela. Enquanto a run trabalha, a tela mostra `Processando.`
 
 ## Configurações
 
