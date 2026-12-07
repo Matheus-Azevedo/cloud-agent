@@ -13,13 +13,17 @@ data class ConversationForm(
     val status: String?,
     val notice: String?,
     val noticeIsError: Boolean,
+    val sending: Boolean = false,
 ) {
     val title: String = folder
     val promptLabel: String = "Prompt"
     val sendLabel: String = "Enviar"
     val processingLabel: String = "Processando."
-    val showsProcessing: Boolean = status == "running"
+    val busy: Boolean = sending || status == "running"
+    val showsProcessing: Boolean = busy
+    val sendEnabled: Boolean = prompt.isNotBlank() && !busy
     val keepsReading: Boolean = status == "running"
+    val messages: List<ConversationLine> = joined(lines)
 
     fun withPrompt(value: String): ConversationForm = copy(prompt = value)
 
@@ -63,6 +67,23 @@ data class ConversationForm(
                 noticeIsError = false,
             )
     }
+}
+
+fun joined(lines: List<ConversationLine>): List<ConversationLine> {
+    val merged = mutableListOf<ConversationLine>()
+    for (line in lines) {
+        if (line.kind == "assistant" && line.text.isEmpty()) {
+            continue
+        }
+        val previous = merged.lastOrNull()
+        if (line.kind == "assistant" && previous != null && previous.kind == "assistant") {
+            val text = if (line.text.startsWith(previous.text)) line.text else previous.text + line.text
+            merged[merged.lastIndex] = previous.copy(text = text)
+        } else {
+            merged += line
+        }
+    }
+    return merged
 }
 
 fun conversationStatusLabel(status: String): String =

@@ -22,7 +22,6 @@ import dev.remoteagent.application.AgentListActions
 import dev.remoteagent.application.AgentsForm
 import dev.remoteagent.application.CloseCreate
 import dev.remoteagent.application.CloseSettings
-import dev.remoteagent.application.ConversationForm
 import dev.remoteagent.application.ConversationRef
 import dev.remoteagent.application.CreateAgent
 import dev.remoteagent.application.CreateForm
@@ -179,7 +178,7 @@ class MainActivity : ComponentActivity() {
                                 onPrompt = { value ->
                                     session = openConversation.prompt(current.form, value)
                                 },
-                                onSend = { sendConversation(current.form) },
+                                onSend = { sendConversation() },
                                 onBack = {
                                     watchToken += 1
                                     session = openConversation.close(current.form)
@@ -436,13 +435,24 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun sendConversation(form: ConversationForm) {
+    private fun sendConversation() {
+        val current = (session as? Session.Conversation)?.form ?: return
+        if (!current.sendEnabled) {
+            return
+        }
+        session = Session.Conversation(current.copy(sending = true))
         thread(name = "send-conversation") {
-            val next = openConversation.send(form)
+            val next = openConversation.send(current)
             runOnUiThread {
                 if (!isDestroyed && session is Session.Conversation) {
-                    session = next
-                    watchConversation(next)
+                    val arrived = next as? Session.Conversation
+                    session =
+                        if (arrived != null) {
+                            Session.Conversation(arrived.form.copy(sending = false))
+                        } else {
+                            next
+                        }
+                    watchConversation(session)
                 }
             }
         }

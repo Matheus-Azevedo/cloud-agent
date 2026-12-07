@@ -3,7 +3,9 @@
 ## Purpose
 
 Listar as pastas do workspace-agent, escolher uma e abrir a conversa que cria a run nesse cwd.
+
 ## Requirements
+
 ### Requirement: Destino pede o endereço
 
 Sem endereço gravado, a tela SHALL mostrar a frase do desenho, as escolhas `Cabo`, `Wi-Fi` e `Túnel`, os campos `Endereço` e `Segredo` e o botão `Usar esta máquina`. `Cabo` SHALL preencher `http://127.0.0.1:8765`. `Wi-Fi` e `Túnel` SHALL explicar de qual página do computador copiar o endereço. Gravar SHALL guardar o endereço, o segredo e o caminho fora de backup e SHALL NOT pedir a API de nuvem. O segredo SHALL sair do campo. Com endereço gravado, a abertura SHALL pedir `GET /pastas` com `Authorization: Bearer` desse segredo e SHALL NOT mostrar o segredo.
@@ -80,12 +82,12 @@ Com pastas ou com a lista vazia, a tela SHALL mostrar `Atualizar`. O toque SHALL
 
 ### Requirement: Escolher pasta pede o prompt
 
-Tocar numa pasta SHALL abrir a tela da conversa dessa pasta, com `Prompt` e `Enviar`, e SHALL NOT enviar `POST /runs` nesse toque. Prompt em branco SHALL NOT enviar o `POST`.
+Tocar numa pasta SHALL abrir a tela da conversa dessa pasta, com `Prompt` e a seta de enviar dentro da caixa do prompt, e SHALL NOT enviar `POST /runs` nesse toque. Prompt em branco SHALL NOT enviar o `POST`.
 
 #### Scenario: Toque na linha
 
 - **WHEN** a pessoa toca em `Neoron Direct`
-- **THEN** a tela é a conversa dessa pasta, mostra `Prompt` e `Enviar`, e não há `POST /runs`
+- **THEN** a tela é a conversa dessa pasta, mostra `Prompt` e a seta de enviar dentro da caixa, e não há `POST /runs`
 
 #### Scenario: Prompt em branco
 
@@ -146,4 +148,3 @@ O código da pasta em `dev.remoteagent.domain` SHALL NOT importar Android, HTTP 
 
 - **WHEN** a fonte da pasta é lida
 - **THEN** ela não importa `android`, `okhttp3`, `java.net` nem `javax.crypto`
-
