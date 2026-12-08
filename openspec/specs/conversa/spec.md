@@ -31,12 +31,12 @@ Tocar numa conversa SHALL abrir a tela dessa run e SHALL pedir `GET /runs/{agent
 
 ### Requirement: Leitura mostra o texto
 
-A resposta `200` do `GET /runs/{agentId}/{runId}` SHALL mostrar cada linha `assistant` num cartão, com negrito, código e lista aplicados. Linhas `tool` seguidas SHALL aparecer uma vez por nome, com o estado em português. Estado `running` SHALL mostrar `Processando.` A tela visível com estado `running` SHALL repetir o `GET`. Sair da tela SHALL parar. Não há serviço em primeiro plano.
+A resposta `200` do `GET /runs/{agentId}/{runId}` SHALL mostrar cada linha `user` como o prompt enviado e cada linha `assistant` num cartão, com negrito, código e lista aplicados. Linhas `tool` seguidas SHALL aparecer uma vez por nome, com o estado em português. Estado `running` SHALL mostrar `Processando.` A tela visível com estado `running` SHALL repetir o `GET`. Sair da tela SHALL parar. Não há serviço em primeiro plano.
 
 #### Scenario: Texto e ferramenta
 
-- **WHEN** o `GET` traz uma linha `assistant` com `olha o teste` e uma linha `tool` com nome `Shell` e estado `done`
-- **THEN** a tela mostra `olha o teste` e `Shell` com `concluída`
+- **WHEN** o `GET` traz uma linha `user` com `explica o teste`, uma linha `assistant` com `olha o teste` e uma linha `tool` com nome `Shell` e estado `done`
+- **THEN** a tela mostra `explica o teste`, `olha o teste` e `Shell` com `concluída`
 
 #### Scenario: Processando
 
@@ -61,6 +61,29 @@ Com `agentId`, `Enviar` e um prompt SHALL pedir `POST /runs/{agentId}` cujo corp
 
 - **WHEN** o `POST /runs/agent-1` responde `409`
 - **THEN** o aviso é `Já existe uma run.`
+
+### Requirement: Comandos da pasta
+
+Com a lista de comandos da pasta já lida, um prompt que começa com `/` e ainda não escolheu um comando SHALL mostrar os nomes que combinam. Tocar num nome SHALL colocar esse comando no prompt. A lista vazia SHALL dizer `Nenhum comando nesta pasta.`
+
+#### Scenario: Barra abre a lista
+
+- **WHEN** a pasta tem `/opsx-fluxo` e `/opsx-apply` e o prompt é `/ops`
+- **THEN** a tela mostra os dois nomes
+
+#### Scenario: Escolha
+
+- **WHEN** a pessoa toca em `/opsx-fluxo`
+- **THEN** o prompt fica `/opsx-fluxo` e a lista fecha
+
+### Requirement: Parar a run
+
+Enquanto a conversa está em `running` e já tem `agentId` e `runId`, o mesmo controle de enviar SHALL se chamar `Parar` e SHALL pedir `POST /runs/{agentId}/{runId}/cancel`. `200` SHALL mostrar a conversa como `cancelled`.
+
+#### Scenario: Controle para a run
+
+- **WHEN** a conversa `agent-1` / `run-1` está em `running` e a pessoa toca no controle
+- **THEN** o pedido é `POST /runs/agent-1/run-1/cancel` e o estado passa a `cancelled`
 
 ### Requirement: Log sem segredo
 

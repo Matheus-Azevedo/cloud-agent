@@ -1,11 +1,18 @@
 package dev.remoteagent.data.api
 
 import dev.remoteagent.application.FolderRead
+import dev.remoteagent.application.LocalCancel
+import dev.remoteagent.application.LocalModels
 import dev.remoteagent.application.LocalRunOutcome
+import dev.remoteagent.application.ModelChoice
+import dev.remoteagent.application.ModelParamSelection
+import dev.remoteagent.application.ModelParameter
+import dev.remoteagent.application.ModelParameterValue
 import dev.remoteagent.application.Transcript
 import dev.remoteagent.domain.Conversation
 import dev.remoteagent.domain.ConversationLine
 import dev.remoteagent.domain.Folder
+import dev.remoteagent.domain.FolderCommand
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -64,6 +71,49 @@ private class TranscriptLineBody(
     val name: String = "",
     val state: String = "",
 )
+
+@Serializable
+private class CommandsBody(
+    val commands: List<CommandBody> = emptyList(),
+)
+
+@Serializable
+private class CommandBody(
+    val name: String = "",
+    val description: String = "",
+)
+
+fun commandsRequest(
+    secret: String,
+    address: String,
+    folder: String,
+): Request? {
+    val url = endpoint(address, "comandos")?.newBuilder()?.addQueryParameter("pasta", folder)?.build() ?: return null
+    return Request
+        .Builder()
+        .url(url)
+        .header("Authorization", "Bearer $secret")
+        .get()
+        .build()
+}
+
+fun commandsFrom(
+    status: Int,
+    body: String,
+): List<FolderCommand> {
+    if (status != 200) {
+        return emptyList()
+    }
+    val parsed =
+        try {
+            foldersJson.decodeFromString<CommandsBody>(body)
+        } catch (error: IllegalArgumentException) {
+            return emptyList()
+        }
+    return parsed.commands
+        .filter { command -> command.name.isNotBlank() }
+        .map { command -> FolderCommand(command.name, command.description) }
+}
 
 fun foldersRequest(
     secret: String,
@@ -254,6 +304,29 @@ fun continueRequest(
         .build()
 }
 
+fun cancelRequest(
+    secret: String,
+    address: String,
+    agentId: String,
+    runId: String,
+): Request? {
+    val url = endpoint(address, "runs/$agentId/$runId/cancel") ?: return null
+    return Request
+        .Builder()
+        .url(url)
+        .header("Authorization", "Bearer $secret")
+        .post("".toRequestBody(jsonType))
+        .build()
+}
+
+fun cancelFrom(status: Int): LocalCancel =
+    when (status) {
+        200 -> LocalCancel.Cancelled
+        404 -> LocalCancel.Missing
+        409 -> LocalCancel.NotRunning
+        else -> LocalCancel.Unreachable
+    }
+
 fun continueFrom(
     status: Int,
     body: String,
@@ -266,6 +339,129 @@ fun continueFrom(
         502 -> LocalRunOutcome.NotStarted
         else -> LocalRunOutcome.Unreachable
     }
+
+@Serializable
+private class LocalModelsBody(
+    val failed: Boolean = false,
+    val models: List<LocalModelBody> = emptyList(),
+    val choice: LocalChoiceBody = LocalChoiceBody(),
+)
+
+@Serializable
+private class LocalModelBody(
+    val id: String = "",
+    val displayName: String = "",
+    val parameters: List<LocalParameterBody> = emptyList(),
+)
+
+@Serializable
+private class LocalParameterBody(
+    val id: String = "",
+    val displayName: String = "",
+    val defaultValue: String = "",
+    val values: List<LocalValueBody> = emptyList(),
+)
+
+@Serializable
+private class LocalValueBody(
+    val value: String = "",
+    val displayName: String = "",
+)
+
+@Serializable
+private class LocalChoiceBody(
+    val id: String = "auto",
+    val params: List<LocalParamBody> = emptyList(),
+)
+
+@Serializable
+private class LocalParamBody(
+    val id: String = "",
+    val value: String = "",
+)
+
+@Serializable
+private class SaveModelBody(
+    val id: String,
+    val params: List<LocalParamBody>,
+)
+
+fun localModelsRequest(
+    secret: String,
+    address: String,
+): Request? {
+    val url = endpoint(address, "modelos") ?: return null
+    return Request
+        .Builder()
+        .url(url)
+        .header("Authorization", "Bearer $secret")
+        .get()
+        .build()
+}
+
+fun saveModelRequest(
+    secret: String,
+    address: String,
+    modelId: String?,
+    params: List<ModelParamSelection>,
+): Request? {
+    val url = endpoint(address, "modelos") ?: return null
+    val body =
+        foldersJson.encodeToString(
+            SaveModelBody(
+                id = modelId ?: "auto",
+                params = params.map { item -> LocalParamBody(item.id, item.value) },
+            ),
+        )
+    return Request
+        .Builder()
+        .url(url)
+        .header("Authorization", "Bearer $secret")
+        .post(body.toRequestBody(jsonType))
+        .build()
+}
+
+fun localModelsFrom(
+    status: Int,
+    body: String,
+): LocalModels {
+    if (status == 409) {
+        return LocalModels.NoKey
+    }
+    if (status != 200) {
+        return LocalModels.Unreachable
+    }
+    val parsed =
+        try {
+            foldersJson.decodeFromString<LocalModelsBody>(body)
+        } catch (error: IllegalArgumentException) {
+            return LocalModels.Unreachable
+        }
+    val models =
+        parsed.models
+            .filter { model -> model.id.isNotBlank() }
+            .map { model ->
+                ModelChoice(
+                    id = model.id,
+                    displayName = model.displayName.ifBlank { model.id },
+                    parameters =
+                        model.parameters.map { param ->
+                            ModelParameter(
+                                id = param.id,
+                                displayName = param.displayName.ifBlank { param.id },
+                                values =
+                                    param.values.map { item ->
+                                        ModelParameterValue(item.value, item.displayName.ifBlank { item.value })
+                                    },
+                                defaultValue = param.defaultValue,
+                            )
+                        },
+                )
+            }
+    val selected = parsed.choice.id.takeUnless { id -> id.isBlank() || id == "auto" }
+    val params = parsed.choice.params.map { item -> ModelParamSelection(item.id, item.value) }
+    return LocalModels.Ready(models, selected, params, parsed.failed)
+}
 
 private fun endpoint(
     address: String,

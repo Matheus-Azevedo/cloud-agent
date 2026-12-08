@@ -2,6 +2,7 @@ package dev.remoteagent.application
 
 import dev.remoteagent.domain.Conversation
 import dev.remoteagent.domain.ConversationLine
+import dev.remoteagent.domain.FolderCommand
 
 data class ConversationForm(
     val folders: FoldersForm,
@@ -14,16 +15,47 @@ data class ConversationForm(
     val notice: String?,
     val noticeIsError: Boolean,
     val sending: Boolean = false,
+    val commands: List<FolderCommand> = emptyList(),
+    val commandsReady: Boolean = false,
 ) {
     val title: String = folder
     val promptLabel: String = "Prompt"
     val sendLabel: String = "Enviar"
+    val stopLabel: String = "Parar"
     val processingLabel: String = "Processando."
     val busy: Boolean = sending || status == "running"
     val showsProcessing: Boolean = busy
     val sendEnabled: Boolean = prompt.isNotBlank() && !busy
+    val canStop: Boolean = busy && agentId != null && runId != null
     val keepsReading: Boolean = status == "running"
     val messages: List<ConversationLine> = joined(lines)
+    val commandFilter: String? =
+        if (
+            busy ||
+            !commandsReady ||
+            !prompt.startsWith("/") ||
+            prompt.contains(' ') ||
+            prompt.contains('\n') ||
+            commands.any { command -> command.name == prompt }
+        ) {
+            null
+        } else {
+            prompt.drop(1)
+        }
+    val visibleCommands: List<FolderCommand> =
+        commandFilter?.let { filter ->
+            commands.filter { command ->
+                filter.isEmpty() || command.name.removePrefix("/").contains(filter, ignoreCase = true)
+            }
+        } ?: emptyList()
+    val showsCommandMenu: Boolean = commandFilter != null
+    val commandNotice: String? =
+        when {
+            !showsCommandMenu -> null
+            visibleCommands.isNotEmpty() -> null
+            commands.isEmpty() -> "Nenhum comando nesta pasta."
+            else -> "Nenhum comando com esse nome."
+        }
 
     fun withPrompt(value: String): ConversationForm = copy(prompt = value)
 
@@ -34,6 +66,7 @@ data class ConversationForm(
 
     companion object {
         const val BUSY: String = "Já existe uma run."
+        const val NOT_STOPPABLE: String = "Essa run já não pode ser cancelada."
 
         fun fresh(
             folders: FoldersForm,

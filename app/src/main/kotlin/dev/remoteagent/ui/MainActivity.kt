@@ -166,10 +166,16 @@ class MainActivity : ComponentActivity() {
                                 onDisconnect = { session = openFolders.disconnect(current.form) },
                                 onSelect = { folder ->
                                     session = openConversation.begin(current.form, folder.name)
+                                    loadCommands()
                                 },
                                 onOpenConversation = { conversation ->
                                     openListed(current.form, conversation)
                                 },
+                                onToggleModels = { editFolders { form -> form.toggleModelMenu() } },
+                                onPickModel = { id -> saveLocalModel(current.form.withModel(id)) },
+                                onToggleParam = { id -> editFolders { form -> form.toggleParam(id) } },
+                                onPickParam = { id, value -> saveLocalModel(current.form.withParam(id, value)) },
+                                onRefreshModels = { refreshLocalModels(current.form) },
                                 onBack = { session = openFolders.close(current.form) },
                             )
                         }
@@ -179,6 +185,9 @@ class MainActivity : ComponentActivity() {
                                 form = current.form,
                                 onPrompt = { value ->
                                     session = openConversation.prompt(current.form, value)
+                                },
+                                onCommand = { name ->
+                                    session = openConversation.pick(current.form, name)
                                 },
                                 onSend = { sendConversation() },
                                 onBack = {
@@ -427,6 +436,29 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun saveLocalModel(form: FoldersForm) {
+        session = Session.Folders(form)
+        thread(name = "save-model") {
+            val next = openFolders.saveModel(form)
+            runOnUiThread {
+                if (!isDestroyed && session is Session.Folders) {
+                    session = next
+                }
+            }
+        }
+    }
+
+    private fun refreshLocalModels(form: FoldersForm) {
+        thread(name = "refresh-models") {
+            val next = openFolders.refreshModels(form)
+            runOnUiThread {
+                if (!isDestroyed && session is Session.Folders) {
+                    session = next
+                }
+            }
+        }
+    }
+
     private fun openListed(
         form: FoldersForm,
         conversation: dev.remoteagent.domain.Conversation,
@@ -441,13 +473,42 @@ class MainActivity : ComponentActivity() {
                 if (!isDestroyed && session is Session.Folders) {
                     session = next
                     watchConversation(next)
+                    loadCommands()
                 }
+            }
+        }
+    }
+
+    private fun loadCommands() {
+        val current = (session as? Session.Conversation)?.form ?: return
+        thread(name = "conversation-commands") {
+            val commands = openConversation.commands(current)
+            runOnUiThread {
+                if (isDestroyed) {
+                    return@runOnUiThread
+                }
+                val shown = (session as? Session.Conversation)?.form ?: return@runOnUiThread
+                if (shown.folder != current.folder) {
+                    return@runOnUiThread
+                }
+                session = Session.Conversation(shown.copy(commands = commands, commandsReady = true))
             }
         }
     }
 
     private fun sendConversation() {
         val current = (session as? Session.Conversation)?.form ?: return
+        if (current.canStop) {
+            thread(name = "stop-conversation") {
+                val next = openConversation.stop(current)
+                runOnUiThread {
+                    if (!isDestroyed && session is Session.Conversation) {
+                        session = next
+                    }
+                }
+            }
+            return
+        }
         if (!current.sendEnabled) {
             return
         }

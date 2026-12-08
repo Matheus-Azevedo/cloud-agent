@@ -44,6 +44,11 @@ fun FoldersScreen(
     onDisconnect: () -> Unit,
     onSelect: (Folder) -> Unit,
     onOpenConversation: (Conversation) -> Unit,
+    onToggleModels: () -> Unit,
+    onPickModel: (String?) -> Unit,
+    onToggleParam: (String) -> Unit,
+    onPickParam: (String, String) -> Unit,
+    onRefreshModels: () -> Unit,
     onBack: () -> Unit,
 ) {
     Column(
@@ -76,6 +81,19 @@ fun FoldersScreen(
                 }
                 Block(label = form.disconnectLabel, primary = false, onClick = onDisconnect)
             }
+            if (form.modelsMissingKey && form.showsRefresh) {
+                Text(text = form.modelMissing, color = Muted, fontSize = 14.sp)
+            }
+            if (form.showsModel) {
+                LocalModelBox(
+                    form = form,
+                    onToggleModels = onToggleModels,
+                    onPickModel = onPickModel,
+                    onToggleParam = onToggleParam,
+                    onPickParam = onPickParam,
+                    onRefresh = onRefreshModels,
+                )
+            }
             if (form.showsFolders || form.showsEmpty) {
                 SectionLabel(form.foldersLabel)
             }
@@ -104,6 +122,73 @@ fun FoldersScreen(
         if (notice != null) {
             Notice(text = notice, error = form.noticeIsError)
         }
+    }
+}
+
+@Composable
+private fun LocalModelBox(
+    form: FoldersForm,
+    onToggleModels: () -> Unit,
+    onPickModel: (String?) -> Unit,
+    onToggleParam: (String) -> Unit,
+    onPickParam: (String, String) -> Unit,
+    onRefresh: () -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(Surface)
+                .border(1.dp, Line, RoundedCornerShape(12.dp))
+                .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(text = form.modelField, color = Fg, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        SelectorRow(label = form.currentModelLabel, enabled = true, open = form.modelMenuOpen, onToggle = onToggleModels)
+        Text(text = form.modelHelp, color = Muted, fontSize = 14.sp)
+        if (form.modelsFailed) {
+            Text(text = form.modelFailed, color = Muted, fontSize = 14.sp)
+        }
+        if (form.modelMenuOpen) {
+            ModelRow(label = form.defaultModel, selected = form.selectedModelId == null, onPick = { onPickModel(null) })
+            form.models.forEach { model ->
+                ModelRow(
+                    label = model.displayName,
+                    selected = form.selectedModelId == model.id,
+                    onPick = { onPickModel(model.id) },
+                )
+            }
+        }
+        form.parameterRows.forEach { row ->
+            if (row.switch) {
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .tap { onPickParam(row.id, row.flipped()) }
+                            .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(text = row.label, color = Fg, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    SwitchMark(on = row.switchedOn)
+                }
+            } else {
+                Text(text = row.label, color = Fg, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                SelectorRow(label = row.valueLabel, enabled = true, open = row.open, onToggle = { onToggleParam(row.id) })
+                if (row.open) {
+                    row.options.forEach { option ->
+                        ModelRow(
+                            label = option.displayName,
+                            selected = option.value == row.value,
+                            onPick = { onPickParam(row.id, option.value) },
+                        )
+                    }
+                }
+            }
+        }
+        Block(label = form.modelRefresh, primary = false, onClick = onRefresh)
     }
 }
 

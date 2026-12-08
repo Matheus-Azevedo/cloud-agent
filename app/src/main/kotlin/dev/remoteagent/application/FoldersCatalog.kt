@@ -3,6 +3,7 @@ package dev.remoteagent.application
 import dev.remoteagent.domain.Conversation
 import dev.remoteagent.domain.ConversationLine
 import dev.remoteagent.domain.Folder
+import dev.remoteagent.domain.FolderCommand
 
 sealed class FolderRead {
     data class Ready(
@@ -31,6 +32,16 @@ sealed class LocalRunOutcome {
     data object Busy : LocalRunOutcome()
 
     data object Unreachable : LocalRunOutcome()
+}
+
+sealed class LocalCancel {
+    data object Cancelled : LocalCancel()
+
+    data object NotRunning : LocalCancel()
+
+    data object Missing : LocalCancel()
+
+    data object Unreachable : LocalCancel()
 }
 
 interface FoldersCatalog {
@@ -64,6 +75,44 @@ interface FoldersCatalog {
         agentId: String,
         prompt: String,
     ): LocalRunOutcome
+
+    fun cancel(
+        address: String,
+        secret: String,
+        agentId: String,
+        runId: String,
+    ): LocalCancel
+
+    fun commands(
+        address: String,
+        secret: String,
+        folder: String,
+    ): List<FolderCommand>
+
+    fun localModels(
+        address: String,
+        secret: String,
+    ): LocalModels
+
+    fun saveModel(
+        address: String,
+        secret: String,
+        modelId: String?,
+        params: List<ModelParamSelection>,
+    ): Boolean
+}
+
+sealed class LocalModels {
+    data class Ready(
+        val models: List<ModelChoice>,
+        val selectedId: String?,
+        val params: List<ModelParamSelection>,
+        val failed: Boolean,
+    ) : LocalModels()
+
+    data object NoKey : LocalModels()
+
+    data object Unreachable : LocalModels()
 }
 
 data class Transcript(

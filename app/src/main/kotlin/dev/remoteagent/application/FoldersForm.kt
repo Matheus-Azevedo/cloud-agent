@@ -15,6 +15,14 @@ data class FoldersForm(
     val noticeIsError: Boolean,
     val path: MachinePath = MachinePath.Wifi,
     val conversations: List<Conversation> = emptyList(),
+    val models: List<ModelChoice> = emptyList(),
+    val selectedModelId: String? = null,
+    val selectedParams: List<ModelParamSelection> = emptyList(),
+    val modelMenuOpen: Boolean = false,
+    val openParamId: String? = null,
+    val modelsReady: Boolean = false,
+    val modelsMissingKey: Boolean = false,
+    val modelsFailed: Boolean = false,
 ) {
     val title: String = "Diretório local"
     val phrase: String = PHRASE
@@ -48,6 +56,32 @@ data class FoldersForm(
     val emptyConversations: String = "Nenhuma conversa ainda."
     val foldersLabel: String = "Diretórios"
     val conversationsLabel: String = "Conversas"
+    val modelField: String = "Modelo"
+    val defaultModel: String = "Padrão da conta"
+    val modelHelp: String = "Auto deixa o padrão da conta."
+    val modelRefresh: String = "Atualizar lista"
+    val modelMissing: String = "Grave a chave nesta máquina para escolher o modelo."
+    val modelFailed: String = "A lista de modelos não veio. A run local continua em Auto."
+    val modelUpdated: String = "Lista de modelos atualizada."
+    val showsModel: Boolean = showsRefresh && modelsReady && !modelsMissingKey
+    val currentModelLabel: String = models.firstOrNull { model -> model.id == selectedModelId }?.displayName ?: defaultModel
+    val parameterRows: List<CreateForm.ParameterRow> =
+        models
+            .firstOrNull { model -> model.id == selectedModelId }
+            ?.parameters
+            .orEmpty()
+            .map { param ->
+                val selected = selectedParams.firstOrNull { item -> item.id == param.id }?.value ?: param.defaultValue
+                CreateForm.ParameterRow(
+                    id = param.id,
+                    label = param.displayName,
+                    value = selected,
+                    valueLabel = param.values.firstOrNull { item -> item.value == selected }?.displayName ?: selected,
+                    open = openParamId == param.id,
+                    options = param.values,
+                    switch = param.id.equals("fast", ignoreCase = true),
+                )
+            }
 
     fun listed(folders: List<Folder>): FoldersForm =
         copy(
@@ -98,6 +132,41 @@ data class FoldersForm(
         text: String,
         error: Boolean,
     ): FoldersForm = copy(notice = text, noticeIsError = error)
+
+    fun withModels(read: LocalModels.Ready): FoldersForm =
+        copy(
+            models = read.models,
+            selectedModelId = read.selectedId,
+            selectedParams = read.params,
+            modelsReady = true,
+            modelsMissingKey = false,
+            modelsFailed = read.failed,
+            modelMenuOpen = false,
+            openParamId = null,
+        )
+
+    fun withModel(id: String?): FoldersForm {
+        val chosen = models.firstOrNull { model -> model.id == id }
+        val params =
+            chosen
+                ?.parameters
+                ?.map { param -> ModelParamSelection(param.id, param.defaultValue) }
+                .orEmpty()
+        return copy(selectedModelId = id, selectedParams = params, modelMenuOpen = false, openParamId = null)
+    }
+
+    fun toggleModelMenu(): FoldersForm = copy(modelMenuOpen = !modelMenuOpen, openParamId = null)
+
+    fun toggleParam(id: String): FoldersForm = copy(openParamId = if (openParamId == id) null else id, modelMenuOpen = false)
+
+    fun withParam(
+        id: String,
+        value: String,
+    ): FoldersForm =
+        copy(
+            selectedParams = selectedParams.map { item -> if (item.id == id) item.copy(value = value) else item },
+            openParamId = null,
+        )
 
     enum class Phase {
         Ask,

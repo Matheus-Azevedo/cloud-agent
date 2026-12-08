@@ -3,9 +3,13 @@ package dev.remoteagent.data.api
 import android.util.Log
 import dev.remoteagent.application.FolderRead
 import dev.remoteagent.application.FoldersCatalog
+import dev.remoteagent.application.LocalCancel
+import dev.remoteagent.application.LocalModels
 import dev.remoteagent.application.LocalRunOutcome
+import dev.remoteagent.application.ModelParamSelection
 import dev.remoteagent.application.Transcript
 import dev.remoteagent.domain.Conversation
+import dev.remoteagent.domain.FolderCommand
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
@@ -70,6 +74,43 @@ class FoldersClient(
     ): LocalRunOutcome {
         val request = continueRequest(secret, address, agentId, prompt) ?: return LocalRunOutcome.Unreachable
         return read(request) { status, body -> continueFrom(status, body) }
+    }
+
+    override fun localModels(
+        address: String,
+        secret: String,
+    ): LocalModels {
+        val request = localModelsRequest(secret, address) ?: return LocalModels.Unreachable
+        return read(request) { status, body -> localModelsFrom(status, body) }
+    }
+
+    override fun saveModel(
+        address: String,
+        secret: String,
+        modelId: String?,
+        params: List<ModelParamSelection>,
+    ): Boolean {
+        val request = saveModelRequest(secret, address, modelId, params) ?: return false
+        return read(request) { status, _ -> status == 200 }
+    }
+
+    override fun commands(
+        address: String,
+        secret: String,
+        folder: String,
+    ): List<FolderCommand> {
+        val request = commandsRequest(secret, address, folder) ?: return emptyList()
+        return read(request) { status, body -> commandsFrom(status, body) }
+    }
+
+    override fun cancel(
+        address: String,
+        secret: String,
+        agentId: String,
+        runId: String,
+    ): LocalCancel {
+        val request = cancelRequest(secret, address, agentId, runId) ?: return LocalCancel.Unreachable
+        return read(request) { status, _ -> cancelFrom(status) }
     }
 
     private fun <T> read(
