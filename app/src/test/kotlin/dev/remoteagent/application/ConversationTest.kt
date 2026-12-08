@@ -3,6 +3,7 @@ package dev.remoteagent.application
 import dev.remoteagent.domain.Conversation
 import dev.remoteagent.domain.ConversationLine
 import dev.remoteagent.domain.Folder
+import dev.remoteagent.domain.FolderCommand
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -131,6 +132,58 @@ class ConversationTest {
         assertEquals("agent-1", catalog.continuations.single().agentId)
         assertEquals("explica o teste", catalog.continuations.single().prompt)
         assertEquals("run-2", form.runId)
+        assertEquals("running", form.status)
+        assertEquals("explica o teste", form.messages.last { line -> line.kind == "user" }.text)
+    }
+
+    @Test
+    fun slashShowsTheFolderCommands() {
+        val commands =
+            listOf(
+                FolderCommand("/opsx-fluxo", "Fluxo da change"),
+                FolderCommand("/opsx-apply", "Implementar"),
+            )
+        val form =
+            conversation(catalog()).copy(
+                status = "finished",
+                commands = commands,
+                commandsReady = true,
+                prompt = "/ops",
+            )
+
+        assertTrue(form.showsCommandMenu)
+        assertEquals(listOf("/opsx-fluxo", "/opsx-apply"), form.visibleCommands.map { command -> command.name })
+        val picked = (OpenConversation(saved(), catalog()).pick(form, "/opsx-fluxo") as Session.Conversation).form
+
+        assertEquals("/opsx-fluxo", picked.prompt)
+        assertFalse(picked.showsCommandMenu)
+    }
+
+    @Test
+    fun slashWithoutCommandsSaysTheFolderHasNone() {
+        val form =
+            conversation(catalog()).copy(
+                status = "finished",
+                commands = emptyList(),
+                commandsReady = true,
+                prompt = "/",
+            )
+
+        assertEquals("Nenhum comando nesta pasta.", form.commandNotice)
+    }
+
+    @Test
+    fun runningControlStopsTheRun() {
+        val catalog = catalog()
+        val form = conversation(catalog).copy(status = "running", prompt = "")
+
+        assertTrue(form.canStop)
+        assertFalse(form.sendEnabled)
+        val stopped = OpenConversation(saved(), catalog).stop(form)
+
+        assertEquals("cancelled", (stopped as Session.Conversation).form.status)
+        assertEquals("agent-1", catalog.cancels.single().agentId)
+        assertEquals("run-1", catalog.cancels.single().runId)
     }
 
     @Test
@@ -184,6 +237,7 @@ private class ListingCatalog : FoldersCatalog {
     val reads: MutableList<ReadCall> = mutableListOf()
     val opens: MutableList<String> = mutableListOf()
     val continuations: MutableList<ContinueCall> = mutableListOf()
+    val cancels: MutableList<CancelCall> = mutableListOf()
     val cloud: MutableList<String> = mutableListOf()
 
     override fun list(
@@ -225,6 +279,34 @@ private class ListingCatalog : FoldersCatalog {
         continuations += ContinueCall(agentId, prompt)
         return outcome
     }
+
+    override fun cancel(
+        address: String,
+        secret: String,
+        agentId: String,
+        runId: String,
+    ): LocalCancel {
+        cancels += CancelCall(agentId, runId)
+        return LocalCancel.Cancelled
+    }
+
+    override fun commands(
+        address: String,
+        secret: String,
+        folder: String,
+    ): List<FolderCommand> = emptyList()
+
+    override fun localModels(
+        address: String,
+        secret: String,
+    ): LocalModels = LocalModels.NoKey
+
+    override fun saveModel(
+        address: String,
+        secret: String,
+        modelId: String?,
+        params: List<ModelParamSelection>,
+    ): Boolean = true
 }
 
 private data class ReadCall(
@@ -236,4 +318,9 @@ private data class ReadCall(
 private data class ContinueCall(
     val agentId: String,
     val prompt: String,
+)
+
+private data class CancelCall(
+    val agentId: String,
+    val runId: String,
 )

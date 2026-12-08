@@ -19,7 +19,35 @@ class OpenFolders(
             return Session.Folders(read)
         }
         val conversations = catalog.conversations(target.address, target.secret)
-        return Session.Folders(read.copy(conversations = conversations))
+        return Session.Folders(applyModels(read.copy(conversations = conversations), target))
+    }
+
+    fun refreshModels(form: FoldersForm): Session {
+        val target = store.load() ?: return Session.Folders(FoldersForm.asking(form.list))
+        val next = applyModels(form, target)
+        val failed = next.modelsFailed || next.modelsMissingKey
+        val notice =
+            when {
+                next.modelsMissingKey -> next.modelMissing
+                next.modelsFailed -> next.modelFailed
+                else -> next.modelUpdated
+            }
+        return Session.Folders(next.copy(notice = notice, noticeIsError = failed))
+    }
+
+    fun saveModel(form: FoldersForm): Session {
+        val target = store.load() ?: return Session.Folders(FoldersForm.asking(form.list))
+        val saved =
+            catalog.saveModel(
+                target.address,
+                target.secret,
+                form.selectedModelId,
+                form.selectedParams,
+            )
+        if (saved) {
+            return Session.Folders(form)
+        }
+        return Session.Folders(form.told("Esse modelo não está na lista.", error = true))
     }
 
     fun save(form: FoldersForm): Session {
@@ -86,5 +114,15 @@ class OpenFolders(
             is FolderRead.Ready -> form.listed(read.folders)
             FolderRead.Empty -> form.emptied()
             FolderRead.Unreachable -> form.unreachable()
+        }
+
+    private fun applyModels(
+        form: FoldersForm,
+        target: MachineTarget,
+    ): FoldersForm =
+        when (val read = catalog.localModels(target.address, target.secret)) {
+            is LocalModels.Ready -> form.withModels(read)
+            LocalModels.NoKey -> form.copy(modelsReady = true, modelsMissingKey = true, models = emptyList(), modelsFailed = false)
+            LocalModels.Unreachable -> form.copy(modelsReady = true, modelsFailed = true, modelsMissingKey = false)
         }
 }

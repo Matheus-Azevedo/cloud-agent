@@ -44,6 +44,7 @@ fun ConversationScreen(
     form: ConversationForm,
     onPrompt: (String) -> Unit,
     onSend: () -> Unit,
+    onCommand: (String) -> Unit,
     onBack: () -> Unit,
 ) {
     Column(
@@ -70,6 +71,13 @@ fun ConversationScreen(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (form.showsCommandMenu) {
+                CommandMenu(
+                    commands = form.visibleCommands,
+                    notice = form.commandNotice,
+                    onCommand = onCommand,
+                )
+            }
             Text(text = form.promptLabel, color = Fg, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             Column(
                 modifier =
@@ -94,9 +102,10 @@ fun ConversationScreen(
                             .heightIn(min = 72.dp),
                 )
                 SendArrow(
-                    description = form.sendLabel,
-                    enabled = form.sendEnabled,
-                    busy = form.busy,
+                    description = if (form.canStop) form.stopLabel else form.sendLabel,
+                    enabled = form.sendEnabled || form.canStop,
+                    busy = form.busy && !form.canStop,
+                    stop = form.canStop,
                     onClick = onSend,
                 )
             }
@@ -109,10 +118,56 @@ fun ConversationScreen(
 }
 
 @Composable
+private fun CommandMenu(
+    commands: List<dev.remoteagent.domain.FolderCommand>,
+    notice: String?,
+    onCommand: (String) -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(max = 220.dp)
+                .verticalScroll(rememberScrollState())
+                .clip(RoundedCornerShape(12.dp))
+                .background(Surface)
+                .border(1.dp, Line, RoundedCornerShape(12.dp)),
+    ) {
+        if (notice != null) {
+            Text(
+                text = notice,
+                color = Muted,
+                fontSize = 14.sp,
+                modifier = Modifier.padding(12.dp),
+            )
+        }
+        commands.forEach { command ->
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .tap { onCommand(command.name) }
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+            ) {
+                Text(text = command.name, color = Fg, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                if (command.description.isNotBlank()) {
+                    Text(text = command.description, color = Muted, fontSize = 13.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun MessageList(lines: List<ConversationLine>) {
     var index = 0
     while (index < lines.size) {
         val line = lines[index]
+        if (line.kind == "user" && line.text.isNotBlank()) {
+            UserPrompt(line.text)
+            index += 1
+            continue
+        }
         if (line.kind == "assistant" && line.text.isNotBlank()) {
             AnswerCard(line.text)
             index += 1
@@ -151,10 +206,27 @@ private fun ToolStrip(lines: List<ConversationLine>) {
 }
 
 @Composable
+private fun UserPrompt(text: String) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        Text(
+            text = text,
+            color = Fg,
+            fontSize = 16.sp,
+            modifier =
+                Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Soft)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+        )
+    }
+}
+
+@Composable
 private fun SendArrow(
     description: String,
     enabled: Boolean,
     busy: Boolean,
+    stop: Boolean,
     onClick: () -> Unit,
 ) {
     val ready = enabled || busy
@@ -168,14 +240,22 @@ private fun SendArrow(
                 .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        if (busy) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(16.dp),
-                strokeWidth = 2.dp,
-                color = PrimaryFg,
-            )
-        } else {
-            ArrowUp(color = if (enabled) PrimaryFg else Muted)
+        when {
+            stop -> {
+                Box(Modifier.size(10.dp).clip(RoundedCornerShape(2.dp)).background(PrimaryFg))
+            }
+
+            busy -> {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(16.dp),
+                    strokeWidth = 2.dp,
+                    color = PrimaryFg,
+                )
+            }
+
+            else -> {
+                ArrowUp(color = if (enabled) PrimaryFg else Muted)
+            }
         }
     }
 }

@@ -254,6 +254,23 @@ class FoldersTest {
         assertEquals(1, catalog.lists.size)
     }
 
+    @Test
+    fun readyFolderShowsTheAccountModel() {
+        val catalog = catalogWith(twoFolders())
+        catalog.models =
+            LocalModels.Ready(
+                models = listOf(ModelChoice("grok-4.7", "Grok 4.7")),
+                selectedId = "grok-4.7",
+                params = emptyList(),
+                failed = false,
+            )
+        val form = listed(catalog)
+
+        assertTrue(form.showsModel)
+        assertEquals("Grok 4.7", form.currentModelLabel)
+        assertEquals("Padrão da conta", form.withModel(null).currentModelLabel)
+    }
+
     private fun assertNotice(
         outcome: LocalRunOutcome,
         notice: String,
@@ -363,6 +380,33 @@ internal class FakeFoldersCatalog : FoldersCatalog {
         agentId: String,
         prompt: String,
     ): LocalRunOutcome = outcome
+
+    override fun cancel(
+        address: String,
+        secret: String,
+        agentId: String,
+        runId: String,
+    ): LocalCancel = LocalCancel.Cancelled
+
+    override fun commands(
+        address: String,
+        secret: String,
+        folder: String,
+    ): List<dev.remoteagent.domain.FolderCommand> = emptyList()
+
+    var models: LocalModels = LocalModels.NoKey
+
+    override fun localModels(
+        address: String,
+        secret: String,
+    ): LocalModels = models
+
+    override fun saveModel(
+        address: String,
+        secret: String,
+        modelId: String?,
+        params: List<ModelParamSelection>,
+    ): Boolean = true
 }
 
 internal data class SentRun(

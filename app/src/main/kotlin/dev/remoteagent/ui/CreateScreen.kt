@@ -321,7 +321,7 @@ private fun ModelBox(
 }
 
 @Composable
-private fun SelectorRow(
+internal fun SelectorRow(
     label: String,
     enabled: Boolean,
     open: Boolean,
@@ -344,7 +344,7 @@ private fun SelectorRow(
 }
 
 @Composable
-private fun Chevron(open: Boolean) {
+internal fun Chevron(open: Boolean) {
     Canvas(
         modifier =
             Modifier
@@ -368,7 +368,7 @@ private fun Chevron(open: Boolean) {
 }
 
 @Composable
-private fun ModelRow(
+internal fun ModelRow(
     label: String,
     selected: Boolean,
     onPick: () -> Unit,
@@ -407,7 +407,7 @@ private fun ModelRow(
 }
 
 @Composable
-private fun SwitchMark(on: Boolean) {
+internal fun SwitchMark(on: Boolean) {
     Box(
         modifier =
             Modifier
