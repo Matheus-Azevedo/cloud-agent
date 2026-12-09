@@ -6,7 +6,7 @@ O computador pode ficar fechado. A run acontece numa VM da plataforma. O uso deb
 
 O processo na máquina é o projeto irmão [`../workspace-agent`](../workspace-agent/README.md). Ele abre uma run nova na pasta escolhida. Este app fala com ele. A conversa já aberta no editor não entra nesse canal. Os dois andam juntos.
 
-Na lista de agentes há dois destinos. **Repositório remoto** cria o agente na nuvem: repositório, branch opcional, o que fazer, modelo no mesmo bloco das opções dele e o interruptor de abrir pull request. A conversa criada fica nessa tela e o prompt seguinte entra nela. **Diretório local** fala com o processo desta máquina, por cabo, Wi-Fi ou túnel. A seta de enviar fica dentro da caixa do prompt. A resposta aparece numa mensagem, com negrito, código e lista. Girar o tablet permanece na mesma tela.
+Na lista de agentes há dois destinos. **Repositório remoto** cria o agente na nuvem: repositório, branch opcional, o que fazer, modelo no mesmo bloco das opções dele e o interruptor de abrir pull request. A conversa criada fica nessa tela e o prompt seguinte entra nela. **Diretório local** fala com o processo desta máquina, por cabo, Wi-Fi ou túnel. A seta de enviar fica dentro da caixa do prompt. A resposta aparece numa mensagem, com negrito, código e lista. Girar o tablet permanece na mesma tela. Quando a run faz uma pergunta com opções, a tela que mostra as alternativas e devolve a escolha está em `openspec/changes/pergunta-na-conversa/`. A escuta fica no workspace.
 
 Este repositório é público, licença Apache-2.0. O caderno de produto fica em [`docs/`](docs/README.md). Quem for implementar com IA começa por [`AGENTS.md`](AGENTS.md). O módulo Android está em [`app/`](app/). As próximas changes seguem o OpenSpec.
 
