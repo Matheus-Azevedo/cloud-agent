@@ -1,6 +1,7 @@
 package dev.remoteagent.application
 
 import dev.remoteagent.domain.Folder
+import dev.remoteagent.repositoryFile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -11,7 +12,7 @@ class FoldersTest {
     @Test
     fun firstVisitShowsTheAddressAndDoesNotCall() {
         val catalog = FakeFoldersCatalog()
-        val session = OpenFolders(MemoryMachineStore(), catalog).prepare(readyList())
+        val session = OpenFolders(MemoryMachineStore(), catalog).prepare()
         val form = folders(session)
 
         assertTrue(form.showsAsk)
@@ -32,7 +33,7 @@ class FoldersTest {
                 listOf(Folder("Neoron Direct", "/home/ana/dev/Neoron/neoron-direct")),
             )
         val useCase = OpenFolders(store, catalog)
-        val asking = folders(useCase.prepare(readyList()))
+        val asking = folders(useCase.prepare())
         val session =
             useCase.save(
                 asking.copy(addressDraft = "http://192.168.0.8:8765", secretDraft = secret),
@@ -87,7 +88,7 @@ class FoldersTest {
     fun retryAsksAgain() {
         val catalog = catalogWith(FolderRead.Unreachable)
         val useCase = OpenFolders(savedStore(), catalog)
-        val failed = folders(useCase.load(FoldersForm.asking(readyList())))
+        val failed = folders(useCase.load(FoldersForm.asking()))
         catalog.read = FolderRead.Empty
         useCase.retry(failed)
 
@@ -99,7 +100,7 @@ class FoldersTest {
     fun tappingAFolderOpensTheConversationWithoutPost() {
         val catalog = catalogWith(twoFolders())
         val folders = OpenFolders(savedStore(), catalog)
-        val listed = folders(folders.load(FoldersForm.asking(readyList())))
+        val listed = folders(folders.load(FoldersForm.asking()))
         val session = OpenConversation(savedStore(), catalog).begin(listed, "Neoron Direct")
         val form = (session as Session.Conversation).form
 
@@ -112,7 +113,7 @@ class FoldersTest {
     @Test
     fun blankPromptDoesNotPost() {
         val catalog = catalogWith(twoFolders())
-        val listed = folders(OpenFolders(savedStore(), catalog).load(FoldersForm.asking(readyList())))
+        val listed = folders(OpenFolders(savedStore(), catalog).load(FoldersForm.asking()))
         val conversation = OpenConversation(savedStore(), catalog)
         val form = (conversation.begin(listed, "Neoron Direct") as Session.Conversation).form
         conversation.send(form.copy(prompt = "  "))
@@ -124,7 +125,7 @@ class FoldersTest {
     fun openedRunStaysOnTheConversation() {
         val catalog = catalogWith(twoFolders())
         catalog.outcome = LocalRunOutcome.Opened("agent-1", "run-1")
-        val listed = folders(OpenFolders(savedStore(), catalog).load(FoldersForm.asking(readyList())))
+        val listed = folders(OpenFolders(savedStore(), catalog).load(FoldersForm.asking()))
         val conversation = OpenConversation(savedStore(), catalog)
         val form = (conversation.begin(listed, "Neoron Direct") as Session.Conversation).form
         val session = conversation.send(form.copy(prompt = "acrescente um teste"))
@@ -162,33 +163,45 @@ class FoldersTest {
     }
 
     @Test
-    fun backRestoresTheSameList() {
-        val list = readyList()
-        val useCase = OpenFolders(savedStore(), catalogWith(twoFolders()))
-        val form = folders(useCase.load(FoldersForm.asking(list)))
-        val session = useCase.close(form)
+    fun openingWithSavedMachineListsFolders() {
+        val catalog = catalogWith(twoFolders())
+        val useCase = OpenFolders(savedStore(), catalog)
+        val opening = folders(useCase.prepare())
+
+        assertFalse(opening.showsAsk)
+        assertTrue(catalog.lists.isEmpty())
+        val form = folders(useCase.load(opening))
 
         assertEquals("Diretório local", form.title)
-        assertTrue(session is Session.Agents)
-        assertTrue((session as Session.Agents).form === list)
+        assertEquals(1, catalog.lists.size)
+        val address = catalog.lists.single().first
+        assertEquals("http://192.168.0.8:8765", address)
+        assertFalse(address.contains("api.cursor.com"))
     }
 
     @Test
-    fun machineButtonOpensFoldersWithoutCloud() {
-        val list = readyList()
-        val session = AgentListActions().machine(list)
-        val form = folders(session)
+    fun rootBarHasNoBack() {
+        val source = repositoryFile("app/src/main/kotlin/dev/remoteagent/ui/FoldersScreen.kt").readText()
 
-        assertTrue(session is Session.Folders)
-        assertTrue(form.list === list)
-        assertEquals("Diretório local", list.machineLabel)
-        assertEquals("Diretório local", form.title)
-        assertTrue(list.showsMachine)
+        assertTrue(source.contains("AppBar(title = form.title)"))
+        assertFalse(source.contains("onBack"))
+    }
+
+    @Test
+    fun leavingTheConversationKeepsTheList() {
+        val catalog = catalogWith(twoFolders())
+        val listed = folders(OpenFolders(savedStore(), catalog).load(FoldersForm.asking()))
+        val conversation = OpenConversation(savedStore(), catalog)
+        val opened = (conversation.begin(listed, "Neoron Direct") as Session.Conversation).form
+        val back = folders(conversation.close(opened))
+
+        assertTrue(back === listed)
+        assertEquals(1, catalog.lists.size)
     }
 
     @Test
     fun firstVisitOffersCableWifiAndTunnel() {
-        val form = folders(OpenFolders(MemoryMachineStore(), FakeFoldersCatalog()).prepare(readyList()))
+        val form = folders(OpenFolders(MemoryMachineStore(), FakeFoldersCatalog()).prepare())
 
         assertEquals("Cabo", form.cableLabel)
         assertEquals("Wi-Fi", form.wifiLabel)
@@ -199,7 +212,7 @@ class FoldersTest {
 
     @Test
     fun cableFillsTheAddressAndWifiClearsIt() {
-        val cable = FoldersForm.asking(readyList()).choose(MachinePath.Cable)
+        val cable = FoldersForm.asking().choose(MachinePath.Cable)
         val wifi = cable.choose(MachinePath.Wifi)
 
         assertEquals("http://127.0.0.1:8765", cable.addressDraft)
@@ -212,7 +225,7 @@ class FoldersTest {
     fun refreshAsksTheProcessAgain() {
         val catalog = catalogWith(twoFolders())
         val useCase = OpenFolders(savedStore(), catalog)
-        val listed = folders(useCase.load(FoldersForm.asking(readyList())))
+        val listed = folders(useCase.load(FoldersForm.asking()))
 
         assertTrue(listed.showsRefresh)
         assertEquals("Atualizar", listed.refreshLabel)
@@ -226,7 +239,7 @@ class FoldersTest {
         val store = savedStore()
         val catalog = catalogWith(twoFolders())
         val useCase = OpenFolders(store, catalog)
-        val listed = folders(useCase.load(FoldersForm.asking(readyList())))
+        val listed = folders(useCase.load(FoldersForm.asking()))
         catalog.read = FolderRead.Unreachable
         val failed = folders(useCase.retry(listed))
 
@@ -244,7 +257,7 @@ class FoldersTest {
         val store = savedStore()
         val catalog = catalogWith(twoFolders())
         val useCase = OpenFolders(store, catalog)
-        val listed = folders(useCase.load(FoldersForm.asking(readyList())))
+        val listed = folders(useCase.load(FoldersForm.asking()))
         val session = useCase.disconnect(listed)
         val form = folders(session)
 
@@ -278,7 +291,7 @@ class FoldersTest {
         val catalog = catalogWith(twoFolders())
         catalog.outcome = outcome
         val useCase = OpenFolders(savedStore(), catalog)
-        val selected = folders(useCase.select(folders(useCase.load(FoldersForm.asking(readyList()))), "Neoron Direct"))
+        val selected = folders(useCase.select(folders(useCase.load(FoldersForm.asking())), "Neoron Direct"))
         val form = folders(useCase.open(selected.copy(prompt = "acrescente um teste")))
 
         assertEquals(notice, form.notice)
@@ -287,17 +300,11 @@ class FoldersTest {
     private fun listed(read: FolderRead): FoldersForm = listed(catalogWith(read))
 
     private fun listed(catalog: FakeFoldersCatalog): FoldersForm {
-        val session = OpenFolders(savedStore(), catalog).load(FoldersForm.asking(readyList()))
+        val session = OpenFolders(savedStore(), catalog).load(FoldersForm.asking())
         return folders(session)
     }
 
     private fun folders(session: Session): FoldersForm = (session as Session.Folders).form
-
-    private fun readyList(): AgentsForm =
-        AgentsForm.loading(null).copy(
-            phase = AgentsForm.Phase.Ready,
-            lines = listOf(AgentLine("bc-1", "Acrescentar health check", "Parado", "1 dez")),
-        )
 
     private fun savedStore(): MemoryMachineStore {
         val store = MemoryMachineStore()

@@ -4,7 +4,6 @@ import dev.remoteagent.domain.Conversation
 import dev.remoteagent.domain.Folder
 
 data class FoldersForm(
-    val list: AgentsForm,
     val phase: Phase,
     val folders: List<Folder>,
     val addressDraft: String,
@@ -65,14 +64,14 @@ data class FoldersForm(
     val modelUpdated: String = "Lista de modelos atualizada."
     val showsModel: Boolean = showsRefresh && modelsReady && !modelsMissingKey
     val currentModelLabel: String = models.firstOrNull { model -> model.id == selectedModelId }?.displayName ?: defaultModel
-    val parameterRows: List<CreateForm.ParameterRow> =
+    val parameterRows: List<ParameterRow> =
         models
             .firstOrNull { model -> model.id == selectedModelId }
             ?.parameters
             .orEmpty()
             .map { param ->
                 val selected = selectedParams.firstOrNull { item -> item.id == param.id }?.value ?: param.defaultValue
-                CreateForm.ParameterRow(
+                ParameterRow(
                     id = param.id,
                     label = param.displayName,
                     value = selected,
@@ -192,9 +191,8 @@ data class FoldersForm(
         const val TUNNEL_HELP: String =
             "Fora de casa. Copie o endereço da página Túnel. O segredo é o da página Celular."
 
-        fun asking(list: AgentsForm): FoldersForm =
+        fun asking(): FoldersForm =
             FoldersForm(
-                list = list,
                 phase = Phase.Ask,
                 folders = emptyList(),
                 addressDraft = "",

@@ -18,7 +18,7 @@ class ConversationTest {
                 Conversation("a", "r1", "Neoron Direct", "running"),
                 Conversation("a2", "r2", "Neoron Direct", "finished"),
             )
-        val form = folders(OpenFolders(saved(), catalog).load(FoldersForm.asking(ready())))
+        val form = folders(OpenFolders(saved(), catalog).load(FoldersForm.asking()))
 
         assertEquals("Diretórios", form.foldersLabel)
         assertEquals("Conversas", form.conversationsLabel)
@@ -30,7 +30,7 @@ class ConversationTest {
 
     @Test
     fun emptyConversationsShowTheCopy() {
-        val form = folders(OpenFolders(saved(), catalog()).load(FoldersForm.asking(ready())))
+        val form = folders(OpenFolders(saved(), catalog()).load(FoldersForm.asking()))
 
         assertTrue(form.conversations.isEmpty())
         assertEquals("Nenhuma conversa ainda.", form.emptyConversations)
@@ -40,7 +40,7 @@ class ConversationTest {
     fun lineOpensTheRunWithoutPost() {
         val catalog = catalog()
         catalog.transcript = Transcript(listOf(ConversationLine("assistant", text = "olha")), "finished", true)
-        val listed = folders(OpenFolders(saved(), catalog).load(FoldersForm.asking(ready())))
+        val listed = folders(OpenFolders(saved(), catalog).load(FoldersForm.asking()))
         val session =
             OpenConversation(saved(), catalog).open(
                 listed,
@@ -118,7 +118,7 @@ class ConversationTest {
     fun followUpPostsToTheAgent() {
         val catalog = catalog()
         catalog.outcome = LocalRunOutcome.Opened("agent-1", "run-2")
-        val listed = folders(OpenFolders(saved(), catalog).load(FoldersForm.asking(ready())))
+        val listed = folders(OpenFolders(saved(), catalog).load(FoldersForm.asking()))
         val opened =
             (
                 OpenConversation(saved(), catalog).open(
@@ -190,7 +190,7 @@ class ConversationTest {
     fun busyRunShowsTheNotice() {
         val catalog = catalog()
         catalog.outcome = LocalRunOutcome.Busy
-        val listed = folders(OpenFolders(saved(), catalog).load(FoldersForm.asking(ready())))
+        val listed = folders(OpenFolders(saved(), catalog).load(FoldersForm.asking()))
         val opened =
             (
                 OpenConversation(saved(), catalog).open(
@@ -204,7 +204,7 @@ class ConversationTest {
     }
 
     private fun conversation(catalog: ListingCatalog): ConversationForm {
-        val listed = folders(OpenFolders(saved(), catalog).load(FoldersForm.asking(ready())))
+        val listed = folders(OpenFolders(saved(), catalog).load(FoldersForm.asking()))
         val session =
             OpenConversation(saved(), catalog).open(
                 listed,
@@ -214,12 +214,6 @@ class ConversationTest {
     }
 
     private fun folders(session: Session): FoldersForm = (session as Session.Folders).form
-
-    private fun ready(): AgentsForm =
-        AgentsForm.loading(null).copy(
-            phase = AgentsForm.Phase.Ready,
-            lines = listOf(AgentLine("bc-1", "Acrescentar health check", "Parado", "1 dez")),
-        )
 
     private fun saved(): MemoryMachineStore {
         val store = MemoryMachineStore()

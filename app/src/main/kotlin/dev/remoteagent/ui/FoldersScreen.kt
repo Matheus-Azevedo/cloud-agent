@@ -49,7 +49,6 @@ fun FoldersScreen(
     onToggleParam: (String) -> Unit,
     onPickParam: (String, String) -> Unit,
     onRefreshModels: () -> Unit,
-    onBack: () -> Unit,
 ) {
     Column(
         modifier =
@@ -57,7 +56,7 @@ fun FoldersScreen(
                 .fillMaxSize()
                 .background(Bg),
     ) {
-        AppBar(title = form.title, onBack = onBack)
+        AppBar(title = form.title)
         Column(
             modifier =
                 Modifier
