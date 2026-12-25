@@ -1,8 +1,8 @@
 # Arquitetura e stack
 
-**Data:** 2026-12-01  
+**Data:** 2026-12-01, revista em 2026-12-25  
 **Estado:** aceite para o primeiro corte  
-**Decisões:** [ADR-001](adr/ADR-001-cliente-cloud-agents.md), [ADR-002](adr/ADR-002-kotlin-compose.md), [ADR-003](adr/ADR-003-chave-no-keystore.md), [ADR-004](adr/ADR-004-camadas-testes-e-review.md), [ADR-005](adr/ADR-005-stream-com-leitura-da-run.md), [ADR-006](adr/ADR-006-programa-local.md)
+**Decisões:** [ADR-002](adr/ADR-002-kotlin-compose.md), [ADR-004](adr/ADR-004-camadas-testes-e-review.md), [ADR-006](adr/ADR-006-programa-local.md), [ADR-007](adr/ADR-007-so-workspace-agent.md)
 
 ## Peças
 
@@ -10,28 +10,33 @@
 tela (Jetpack Compose)
         │
         ▼
-caso de uso (validar, listar, criar, acompanhar, continuar, cancelar)
+Session em MainActivity (Folders ou Conversation)
         │
         ▼
-domínio (agente, run, conta, repositório, evento)
+caso de uso (abrir pastas, abrir conversa)
+        │
+        ▼
+domínio (pasta, conversa, comando)
         │
         ▼
 adaptadores
-        ├── Cloud Agents API  https://api.cursor.com
-        └── Android Keystore  (a chave não sai do aparelho)
+        ├── workspace-agent   endereço e segredo da máquina
+        └── Android Keystore  (cifra machine.bin; a chave não sai do aparelho)
 ```
 
-A tela não conhece OkHttp. O domínio não conhece Android nem HTTP. O caso de uso não monta JSON e não abre o Keystore. Quem fala com a API é o adaptador HTTP. Quem guarda a chave é o adaptador de credencial.
+A tela não conhece OkHttp. O domínio não conhece Android nem HTTP. O caso de uso não monta JSON e não abre o Keystore. Quem fala com o `workspace-agent` é o adaptador HTTP. Quem guarda o endereço e o segredo é o adaptador de credencial.
+
+O estado é uma máquina de estados, `Session`, com dois casos: `Folders` e `Conversation`. `MainActivity` monta os casos de uso à mão e troca a tela conforme o estado. Não há ViewModel, injeção de dependência nem Navigation Compose.
 
 ## Camadas
 
-| Camada                  | Pacote                            | Responsabilidade                                                           |
-| ----------------------- | --------------------------------- | -------------------------------------------------------------------------- |
-| Domínio                 | `dev.remoteagent.domain`          | Agente, run, conta, repositório, evento de stream. Sem Android, sem OkHttp |
-| Aplicação               | `dev.remoteagent.application`     | Um caso de uso por ação. Devolve estado e `Flow`                           |
-| Adaptador HTTP          | `dev.remoteagent.data.api`        | OkHttp, Bearer, JSON, leitor de SSE, espera de `429`                       |
-| Adaptador de credencial | `dev.remoteagent.data.credencial` | Cifra a chave com o Android Keystore e apaga o arquivo                     |
-| Tela                    | `dev.remoteagent.ui`              | Compose, Material 3, um ViewModel por tela                                 |
+| Camada                  | Pacote                            | Responsabilidade                                                                        |
+| ----------------------- | --------------------------------- | --------------------------------------------------------------------------------------- |
+| Domínio                 | `dev.remoteagent.domain`          | Pasta, conversa, linha da conversa, comando. Sem Android, sem OkHttp                    |
+| Aplicação               | `dev.remoteagent.application`     | `OpenFolders` e `OpenConversation`, os formulários e `Session`                          |
+| Adaptador HTTP          | `dev.remoteagent.data.api`        | OkHttp, Bearer com o segredo da máquina, JSON, linha de log sem segredo                 |
+| Adaptador de credencial | `dev.remoteagent.data.credencial` | Cifra `machine.bin` com o Android Keystore. Apaga o `credential.bin` antigo na abertura |
+| Tela                    | `dev.remoteagent.ui`              | Compose, Material 3. `MainActivity` guarda a `Session` e chama os casos de uso          |
 
 Um módulo Gradle: `app/`. O código de domínio e de aplicação não importa Android, para o teste de unidade rodar na JVM.
 
@@ -40,10 +45,10 @@ Um módulo Gradle: `app/`. O código de domínio e de aplicação não importa A
 | Camada                                 | Escolha                                                          |
 | -------------------------------------- | ---------------------------------------------------------------- |
 | Linguagem                              | Kotlin. Identificadores em inglês. Pacote raiz `dev.remoteagent` |
-| Tela                                   | Jetpack Compose, Material 3, Navigation Compose                  |
+| Tela                                   | Jetpack Compose, Material 3                                      |
 | Aparelho                               | `minSdk` 26                                                      |
 | HTTP                                   | OkHttp 4.12.0. kotlinx.serialization 1.9.0 no JSON               |
-| Credencial                             | Android Keystore. Arquivo excluído de backup                     |
+| Credencial                             | Android Keystore cifra `machine.bin`. Excluído de backup         |
 | Teste de domínio, parser e caso de uso | JUnit na JVM, API falsa, sem rede e sem aparelho                 |
 | Teste de tela                          | Fora do primeiro corte, junto com o percurso manual              |
 | Formato                                | ktlint 1.8.0, plugin Gradle 14.2.0, na tarefa `test`             |
@@ -71,27 +76,23 @@ O `compileSdk` 37.1 é o que o Compose BOM `2026.11.01` exige. O Kotlin 2.5.0 li
 
 ## Internet
 
-O app fala só com `https://api.cursor.com`. Não há servidor nosso no meio. A chave vai no header e não volta em log.
-
-`GET /v1/repositories` pode levar dezenas de segundos e tem teto de 5 pedidos por minuto e 30 por hora. A lista fica na memória da sessão.
+O app fala só com o endereço do `workspace-agent` que a pessoa gravou: `http://127.0.0.1:8765` no cabo, o endereço da rede local ou o do túnel. Não há servidor nosso no meio e não há pedido a outro host. O segredo vai no header e não volta em log.
 
 ## Onde o código mora
 
-`app/src/main/kotlin/dev/remoteagent/`, nos pacotes da tabela acima. A change `fundacao` criou o módulo. A change `chave` acrescentou o adaptador de `GET /v1/me` e o cofre da chave. A change `agentes` lista a conta com `GET /v1/agents`. A change `novo` cria o agente com `POST /v1/agents`. A change `run` abre a run, acompanha o stream SSE, continua e cancela. A change `pastas` lista o destino desta máquina e abre a run nessa pasta. A change `conversa` abre a conversa dessa pasta e lista as que o processo devolve.
+`app/src/main/kotlin/dev/remoteagent/`, nos pacotes da tabela acima. A change `fundacao` criou o módulo. A change `pastas` lista o destino desta máquina e abre a run nessa pasta. A change `conversa` abre a conversa dessa pasta e lista as que o processo devolve. A change `remover-nuvem` tirou a conexão direta com a nuvem e as telas que dependiam dela ([ADR-007](adr/ADR-007-so-workspace-agent.md)).
 
 ## Projeto irmão
 
-O destino desta máquina é o repositório `workspace-agent`, ao lado deste. Detalhe em [05](05-programa-local.md).
+O processo desta máquina é o repositório `workspace-agent`, ao lado deste. Detalhe em [05](05-programa-local.md).
 
 ```text
 cloud-agent (este app)
         │
-        ├── nuvem ──────────► https://api.cursor.com
-        │
-        └── esta máquina ───► workspace-agent (Python, cursor-sdk)
-                                    │
-                                    ├── bridge em 127.0.0.1
-                                    └── cwd da pasta escolhida
+        └── cabo, Wi-Fi ou túnel ───► workspace-agent (Python, cursor-sdk)
+                                            │
+                                            ├── bridge em 127.0.0.1
+                                            └── cwd da pasta escolhida
 ```
 
 A chave da plataforma é gravada na janela do `workspace-agent` e não entra neste app. A fundação deste repositório não cria o processo.

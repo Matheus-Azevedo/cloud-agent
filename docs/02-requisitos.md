@@ -1,86 +1,80 @@
 # Requisitos
 
-**Data:** 2026-12-01  
+**Data:** 2026-12-01, revista em 2026-12-25 ([ADR-007](adr/ADR-007-so-workspace-agent.md))  
 **Estado:** primeiro corte
 
-Os requisitos descrevem comportamento. Detalhe de tela está em [04 — telas](04-telas.md). Stack e camadas estão em [03 — arquitetura](03-arquitetura-e-stack.md).
+Os requisitos descrevem comportamento. Detalhe de tela está em [04 — telas](04-telas.md). Stack e camadas estão em [03 — arquitetura](03-arquitetura-e-stack.md). O contrato do processo está em `workspace-agent/docs/`.
 
-Fonte da API, conferida em 2026-12-01:
-
-- `https://docs.grok.com/build/agents-window/cloud-agent/api/endpoints`
-- `https://docs.grok.com/build/agents-window/api`
-- `https://docs.grok.com/build/agents-window/security/api-keys`
+O app fala só com o `workspace-agent`. Todo pedido leva o segredo da máquina no header `Authorization: Bearer`.
 
 ## Funcionais
 
-### RF-001 — Guardar a chave
+### RF-001 a RF-009 — Retirados
 
-A pessoa cola a chave uma vez. O app grava no armazenamento cifrado do aparelho e não mostra o segredo de novo. Trocar a chave passa por apagar a atual.
+Chave, validação da conta, lista de agentes, criação na nuvem, acompanhamento por stream, continuação, cancelamento, modelos da nuvem e apagar a chave. Retirados pelo [ADR-007](adr/ADR-007-so-workspace-agent.md). Os números não são reaproveitados.
 
-### RF-002 — Validar a conta
+### RF-010 — Abertura em Diretório local
 
-Antes de gravar, o app chama `GET /v1/me`. Com sucesso, mostra o nome da chave e, quando a resposta trouxer, o e-mail. `401` não grava e diz que a chave não serve. `403` não grava e diz que a chave não tem permissão para esta API.
+A primeira tela é Diretório local. Sem endereço gravado, mostra a escolha de `Cabo`, `Wi-Fi` e `Túnel` e não faz pedido. Com endereço gravado, pede `GET /pastas` com o segredo gravado. Na abertura, o arquivo `credential.bin` de uma instalação anterior é apagado e `machine.bin` fica.
 
-### RF-003 — Lista de agentes
+### RF-011 — Endereço da máquina
 
-Com chave gravada, `GET /v1/agents` traz a página mais recente. O pedido manda `includeArchived=false`. A pessoa puxa para atualizar e pede a página seguinte enquanto existir `nextCursor`. A ausência de `nextCursor` é o fim da lista. Cada linha mostra nome, estado do agente e data.
+A pessoa escolhe `Cabo`, `Wi-Fi` ou `Túnel`, informa o endereço e o segredo e toca em `Usar esta máquina`. Em `Cabo`, o endereço já vem `http://127.0.0.1:8765`. O app grava os dois cifrados no aparelho. `Desconectar` apaga o endereço gravado e volta à escolha.
 
-### RF-004 — Criar agente
+### RF-012 — Diretórios e conversas
 
-A pessoa informa a URL do repositório e o que o agente deve fazer. A branch é opcional. O modelo é opcional: omitir o campo `model` deixa o padrão da conta. O interruptor de pull request manda `autoCreatePR`. O app chama `POST /v1/agents` com esse texto em `prompt.text` e lista a conversa abaixo da configuração. Entrar nela abre o agente. O prompt escrito nessa tela é a continuação, também em `prompt.text`.
+Com endereço gravado, `GET /pastas` traz os diretórios e `GET /conversas` traz as conversas, cada uma com o diretório e o estado. `Atualizar` repete a leitura. Lista vazia diz `Nenhum diretório ainda.` e `Nenhuma conversa ainda.` Sem resposta, a tela mostra `O processo desta máquina não respondeu.` e oferece `Tentar de novo` e `Desconectar`.
 
-`GET /v1/repositories` lista só GitHub. O app guarda essa lista na memória da sessão e não repete o pedido ao reabrir a tela. Para GitLab, Bitbucket, Azure DevOps e GitHub Enterprise Server, a pessoa cola a URL. Chave de service account pode receber lista vazia; a URL manual continua válida.
+### RF-013 — Abrir run num diretório
 
-### RF-005 — Abrir e acompanhar
+Tocar num diretório abre a conversa com o campo `Prompt`. Enviar pede `POST /runs` com o diretório e o prompt. `409` diz `Já existe uma run.` Diretório fora da lista, prompt vazio, falta da chave no processo e run que não começou têm cada um a sua frase.
 
-A tela do agente lê `GET /v1/agents/{id}` e a run em `latestRunId`. Enquanto a tela está visível, um stream SSE mostra texto do assistente, cada chamada de ferramenta numa linha (nome e estado) e o estado. Branch e URL de PR aparecem quando o campo `git` vier na run. A URL `agent.url` abre no navegador do aparelho.
+### RF-014 — Conversa
 
-### RF-006 — Continuação
+A conversa mostra os prompts, a resposta do assistente e as ferramentas numa linha com o estado. Enquanto a run está em andamento, a tela lê `GET /runs/{agentId}/{runId}` a cada 2 segundos e mostra `Processando.` O prompt seguinte vai para `POST /runs/{agentId}`, na mesma conversa. Tocar numa conversa da lista abre essa conversa. Sair da conversa volta para Diretório local com a mesma lista, sem outro `GET /pastas`.
 
-A pessoa escreve outro prompt no mesmo agente. O app chama `POST /v1/agents/{id}/runs` sem o campo `delivery`. Se a API responder `409 agent_busy`, a tela explica que já existe uma run e oferece cancelar essa run.
+### RF-015 — Comandos da pasta
 
-### RF-007 — Cancelar
+Um prompt que começa com `/` mostra os comandos da pasta que combinam, lidos em `GET /comandos`. Tocar num nome coloca esse comando no prompt. Sem comandos, a tela diz `Nenhum comando nesta pasta.`
 
-A pessoa cancela a run ativa com `POST /v1/agents/{id}/runs/{runId}/cancel`. A run cancelada não retoma. Outra continuação cria outra run. `409 run_not_cancellable` explica que essa run já não pode ser cancelada.
+### RF-016 — Modelo da run local
 
-### RF-008 — Modelos
+Diretório local tem um seletor de modelo lido em `GET /modelos`, com o padrão da conta em primeiro. Os parâmetros do modelo ficam no mesmo bloco. A escolha é gravada no processo com `POST /modelos`. Sem a chave gravada no processo, a tela pede para gravá-la no computador.
 
-Na criação, `GET /v1/models` alimenta um seletor fechado. A primeira opção é o padrão da conta e omite `model` no corpo. As outras mandam `model.id`. O seletor e, quando o modelo traz parâmetros, esses parâmetros ficam no mesmo bloco. Os parâmetros saem em `model.params`, começando no valor padrão da API. Fast é um interruptor: ligado manda `true` e desligado manda `false`. Os outros parâmetros seguem em seletores.
+### RF-017 — Parar
 
-### RF-009 — Apagar a chave
-
-Em Configurações, apagar a chave remove o segredo do aparelho e volta para a tela da chave. A lista em memória some junto.
+Com a run em andamento, o controle de enviar vira `Parar` e pede `POST /runs/{agentId}/{runId}/cancel`. A conversa passa a cancelada. Run que já não pode parar diz `Essa run já não pode ser cancelada.`
 
 ## Não funcionais
 
-### RNF-001 — Segredo no aparelho
+### RNF-001 — Segredo da máquina no aparelho
 
-A chave fica cifrada com chave do Android Keystore, no espaço privado do app. Backup de nuvem e transferência de aparelho não incluem esse arquivo. Detalhe no [ADR-003](adr/ADR-003-chave-no-keystore.md).
+O endereço e o segredo ficam em `machine.bin`, cifrados com uma chave do Android Keystore, no espaço privado do app. O alias é `dev.remoteagent.api-key`. Backup de nuvem e transferência de aparelho não incluem esse arquivo. A antiga chave da nuvem foi retirada pelo [ADR-007](adr/ADR-007-so-workspace-agent.md).
 
 ### RNF-002 — Segredo fora do projeto
 
-A chave não entra no repositório, no APK como constante, em `BuildConfig`, em recurso, em teste commitado nem em log. O log de HTTP registra método, caminho e status. O header `Authorization` não entra.
+O segredo da máquina não entra no repositório, no APK como constante, em `BuildConfig`, em recurso, em teste commitado nem em log. O log de HTTP registra método, caminho e status. O header `Authorization` e o prompt não entram.
 
-### RNF-003 — Limite de pedidos
+### RNF-003 — Retirado
 
-Em `429`, o app espera `Retry-After`. Se esse header faltar, espera até `X-RateLimit-Reset`. Uma nova tentativa. A lista de repositórios respeita o teto baixo desse endpoint e não entra em ciclo automático.
+Limite de pedidos da nuvem (`429`, `Retry-After`). Retirado pelo [ADR-007](adr/ADR-007-so-workspace-agent.md).
 
 ### RNF-004 — Idioma
 
-Texto da interface em português. Identificadores de código em inglês. Mensagem de erro da API vira uma frase em português. Código HTTP cru não é o texto principal.
+Texto da interface em português. Identificadores de código em inglês. Resposta de erro do processo vira uma frase em português. Código HTTP cru não é o texto principal.
 
 ### RNF-005 — O que o app é
 
-Configurações e o README dizem: projeto não oficial, API em beta, chave de quem usa, plano com cloud agents necessário para iniciar agente, sem vínculo com o Remote Control do iOS.
+O README diz: projeto não oficial, cliente do `workspace-agent`, chave da plataforma só no processo, sem vínculo com o Remote Control do iOS.
 
 ### RNF-006 — Licença e publicação
 
-Licença Apache-2.0. O repositório é público. Não há chave embutida para outras pessoas usarem.
+Licença Apache-2.0. O repositório é público. Não há chave nem segredo embutido para outras pessoas usarem.
 
 ### RNF-007 — Aparelho
 
-`minSdk` 26. O app funciona em retrato. Uma janela estreita empilha os blocos.
+`minSdk` 26. O app funciona em retrato. Uma janela estreita empilha os blocos. Girar o tablet permanece na mesma tela.
 
-### RNF-008 — Segundo plano
+### RNF-008 — Retirado
 
-Ao sair da tela do agente, o stream fecha. Ao voltar, o app reconecta com `Last-Event-ID` ou lê a run. Não há serviço em primeiro plano nesta versão. Detalhe no [ADR-005](adr/ADR-005-stream-com-leitura-da-run.md).
+Stream SSE e `Last-Event-ID` da run de nuvem. Retirado pelo [ADR-007](adr/ADR-007-so-workspace-agent.md). Hoje a conversa lê a run a cada 2 segundos e não há serviço em primeiro plano. Acompanhar ao vivo fica para uma change futura, com outro ADR.

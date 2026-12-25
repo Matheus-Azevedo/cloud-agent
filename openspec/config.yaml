@@ -1,29 +1,32 @@
 schema: spec-driven
 
 context: |
-  Projeto: cloud-agent. Cliente Android não oficial da Cloud Agents API
-  do Grok Build (https://api.cursor.com, v1, Bearer). Cada pessoa cola a
-  própria chave. Plano com cloud agents é necessário para iniciar agente.
-  A chave fica no Android Keystore e fora de backup, log e repositório.
+  Projeto: cloud-agent. Cliente Android não oficial do processo irmão
+  ../workspace-agent. O app fala só com ele, pelo endereço e segredo da
+  máquina (Bearer). Diretório local é a tela raiz; a conversa da pasta lê
+  a run a cada 2 s. A chave da plataforma fica só no workspace-agent.
+  O endereço e o segredo ficam em machine.bin, cifrado com o Android
+  Keystore e fora de backup, log e repositório.
 
-  Repositório público, Apache-2.0. Caderno em docs/. Código futuro em app/
-  (Kotlin, Jetpack Compose, OkHttp). O módulo de aplicação está em app/.
+  Repositório público, Apache-2.0. Caderno em docs/. Código em app/
+  (Kotlin, Jetpack Compose, OkHttp). Estado numa máquina de estados
+  (Session) em MainActivity, sem ViewModel e sem Navigation Compose.
   Pacote dev.remoteagent. minSdk 26. Um módulo.
 
   Fonte da verdade, nesta ordem:
     - AGENTS.md
     - docs/CONVENCOES-APP.md
-    - docs/adr/ADR-001-cliente-cloud-agents.md
+    - docs/adr/ADR-007-so-workspace-agent.md
     - docs/adr/ADR-002-kotlin-compose.md
-    - docs/adr/ADR-003-chave-no-keystore.md
     - docs/adr/ADR-004-camadas-testes-e-review.md
-    - docs/adr/ADR-005-stream-com-leitura-da-run.md
     - docs/adr/ADR-006-programa-local.md
     - docs/01-visao-e-escopo.md, 02-requisitos.md, 03-arquitetura-e-stack.md,
       04-telas.md, 05-programa-local.md
+  ADR-001, ADR-003 e ADR-005 estão substituídos pelo ADR-007. Ficam como
+  histórico e não valem como regra.
 
   Fora do primeiro corte: Remote Control, pareamento do iOS, /remote,
-  editor, terminal, diff, merge, steer, v0, chave embutida.
+  editor, terminal, diff, merge, chave embutida, acompanhar ao vivo.
   O processo na máquina é o repositório irmão ../workspace-agent.
   Este repositório não cria esse código. Os dois andam juntos.
   A conversa já aberta no editor fica de fora. Sem Remote Control.
@@ -65,7 +68,7 @@ rules:
     - Apply não começa enquanto houver TBD que bloqueie arquivo ou teste
     - Cada cenário WHEN/THEN tem um teste nomeado aqui
   design:
-    - Respeitar ADR-001, ADR-002, ADR-003, ADR-004 e ADR-005. Desvio pede outro ADR
+    - Respeitar ADR-002, ADR-004, ADR-006 e ADR-007. Desvio pede outro ADR
     - Domínio sem Android, sem HTTP e sem Keystore
   tasks:
     - Tarefas pequenas e em sequência

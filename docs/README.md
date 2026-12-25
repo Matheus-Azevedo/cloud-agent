@@ -11,10 +11,14 @@ Ordem de leitura:
 5. [Workspace agent](05-programa-local.md) — o processo mora no repositório irmão
 6. [Convenções da app](CONVENCOES-APP.md) — inclui o formato da spec, testes e review
 7. [Modelo da spec de código](TEMPLATE-CODE-SPEC.md)
-8. [ADR-001 — cliente da Cloud Agents API](adr/ADR-001-cliente-cloud-agents.md)
+8. [ADR-007 — só o workspace-agent](adr/ADR-007-so-workspace-agent.md)
 9. [ADR-002 — Kotlin e Compose](adr/ADR-002-kotlin-compose.md)
-10. [ADR-003 — chave no Keystore](adr/ADR-003-chave-no-keystore.md)
-11. [ADR-004 — camadas, testes e review](adr/ADR-004-camadas-testes-e-review.md)
-12. [ADR-005 — stream e leitura da run](adr/ADR-005-stream-com-leitura-da-run.md)
-13. [ADR-006 — workspace-agent](adr/ADR-006-programa-local.md)
-14. [Telas na versão escolhida](design/README.md)
+10. [ADR-004 — camadas, testes e review](adr/ADR-004-camadas-testes-e-review.md)
+11. [ADR-006 — workspace-agent](adr/ADR-006-programa-local.md)
+12. [Telas na versão escolhida](design/README.md)
+
+Histórico, substituído pelo ADR-007:
+
+- [ADR-001 — cliente da nuvem](adr/ADR-001-cliente-cloud-agents.md)
+- [ADR-003 — chave no Keystore](adr/ADR-003-chave-no-keystore.md)
+- [ADR-005 — stream e leitura da run](adr/ADR-005-stream-com-leitura-da-run.md)
