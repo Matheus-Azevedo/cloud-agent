@@ -1,0 +1,34 @@
+<!-- github-issue: Matheus-Azevedo/cloud-agent#14 -->
+
+## 1. Desenho
+
+- [x] 1.1 Mockups `docs/design/maquina.html`, `espacos.html`, `espaco.html` e `conversa.html`, com as classes novas em `base.css` e os links no índice.
+- [ ] 1.2 Aprovação dos mockups pela pessoa antes do código.
+
+## 2. Máquina
+
+- [ ] 2.1 `Machine(secret, addresses, active)` no domínio e `FileMachineStore` gravando o formato novo em `machine.bin`. Teste: o JSON antigo `{address, secret, path}` vira a máquina nova com o endereço no caminho que estava em uso.
+- [ ] 2.2 Teste de caminho: `GET /pastas` em cada caminho com endereço, em paralelo e com prazo curto, devolvendo `No ar` ou sem resposta. Teste com servidor falso.
+- [ ] 2.3 Conectar (primeira vez), com `401` mostrando `Segredo recusado.` e sem gravar nada.
+- [ ] 2.4 Folha Máquina: trocar de caminho, incluir endereço, editar endereço, esquecer com confirmação.
+- [ ] 2.5 Caminho caiu: pergunta antes de trocar; sem resposta em nenhum, `Tentar de novo` e `Trocar de caminho`.
+
+## 3. Espaços e Espaço
+
+- [ ] 3.1 `FoldersResponse` lendo `id`, `provider`, `account`, `accountName`, `color` e `dirs` em `/pastas`, e `space`, `title`, `updatedAt` e `account` em `/conversas`, todos opcionais. Testes com e sem os campos.
+- [ ] 3.2 Espaços como raiz: cartões, `Rodando`, carregando, vazio e puxar para atualizar.
+- [ ] 3.3 Espaço: filtro por espaço, ordem, grupos por dia, linha abre a conversa, `Voltar` sem novo pedido.
+- [ ] 3.4 Nova conversa, com a folha `Onde começar` quando há mais de um diretório.
+
+## 4. Conversa
+
+- [ ] 4.1 Barra com título e espaço; `Nova conversa` para conversa vazia.
+- [ ] 4.2 Ferramentas seguidas recolhidas em `▸ N ferramentas`.
+- [ ] 4.3 Chip do modelo na caixa do prompt e folha Modelo com `GET /modelos` e `POST /modelos`.
+- [ ] 4.4 `Ao vivo` enquanto a run anda; `Parar` no lugar de enviar.
+
+## 5. Fechamento
+
+- [ ] 5.1 Remover `FoldersScreen.kt`, `FoldersForm.kt`, `OpenFolders.kt` e os testes que só cobrem Diretório local.
+- [ ] 5.2 `./gradlew test installDebug` e teste no aparelho pelo cabo: trocar para Wi-Fi e voltar, abrir um espaço, abrir uma conversa rodando, enviar um prompt e parar.
+- [ ] 5.3 Atualizar `docs/design/index.html` e `docs/design/README.md` (`pastas.html` sai) e `docs/03`/`docs/04` com as telas novas.
