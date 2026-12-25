@@ -4,15 +4,15 @@ class OpenFolders(
     private val store: MachineStore,
     private val catalog: FoldersCatalog,
 ) {
-    fun prepare(list: AgentsForm): Session {
-        val target = store.load() ?: return Session.Folders(FoldersForm.asking(list))
+    fun prepare(): Session {
+        val target = store.load() ?: return Session.Folders(FoldersForm.asking())
         return Session.Folders(
-            FoldersForm.asking(list).copy(phase = FoldersForm.Phase.Ready, path = target.path),
+            FoldersForm.asking().copy(phase = FoldersForm.Phase.Ready, path = target.path),
         )
     }
 
     fun load(form: FoldersForm): Session {
-        val target = store.load() ?: return Session.Folders(FoldersForm.asking(form.list))
+        val target = store.load() ?: return Session.Folders(FoldersForm.asking())
         val withPath = form.copy(path = target.path)
         val read = applyRead(withPath, catalog.list(target.address, target.secret))
         if (!read.showsConversationList) {
@@ -23,7 +23,7 @@ class OpenFolders(
     }
 
     fun refreshModels(form: FoldersForm): Session {
-        val target = store.load() ?: return Session.Folders(FoldersForm.asking(form.list))
+        val target = store.load() ?: return Session.Folders(FoldersForm.asking())
         val next = applyModels(form, target)
         val failed = next.modelsFailed || next.modelsMissingKey
         val notice =
@@ -36,7 +36,7 @@ class OpenFolders(
     }
 
     fun saveModel(form: FoldersForm): Session {
-        val target = store.load() ?: return Session.Folders(FoldersForm.asking(form.list))
+        val target = store.load() ?: return Session.Folders(FoldersForm.asking())
         val saved =
             catalog.saveModel(
                 target.address,
@@ -65,7 +65,7 @@ class OpenFolders(
 
     fun disconnect(form: FoldersForm): Session {
         store.clear()
-        return Session.Folders(FoldersForm.asking(form.list))
+        return Session.Folders(FoldersForm.asking())
     }
 
     fun select(
@@ -83,7 +83,7 @@ class OpenFolders(
         if (name == null || form.prompt.isBlank()) {
             return Session.Folders(form)
         }
-        val target = store.load() ?: return Session.Folders(FoldersForm.asking(form.list))
+        val target = store.load() ?: return Session.Folders(FoldersForm.asking())
         val outcome =
             catalog.open(
                 address = target.address,
@@ -103,8 +103,6 @@ class OpenFolders(
             }
         return Session.Folders(told)
     }
-
-    fun close(form: FoldersForm): Session = Session.Agents(form.list)
 
     private fun applyRead(
         form: FoldersForm,

@@ -45,7 +45,7 @@ class OpenConversation(
         if (form.prompt.isBlank()) {
             return Session.Conversation(form)
         }
-        val target = store.load() ?: return Session.Folders(FoldersForm.asking(form.folders.list))
+        val target = store.load() ?: return Session.Folders(FoldersForm.asking())
         val agentId = form.agentId
         val outcome =
             if (agentId == null) {
@@ -100,7 +100,7 @@ class OpenConversation(
         if (agentId == null || runId == null) {
             return Session.Conversation(form)
         }
-        val target = store.load() ?: return Session.Folders(FoldersForm.asking(form.folders.list))
+        val target = store.load() ?: return Session.Folders(FoldersForm.asking())
         return when (catalog.cancel(target.address, target.secret, agentId, runId)) {
             LocalCancel.Cancelled -> {
                 Session.Conversation(
@@ -133,7 +133,7 @@ class OpenConversation(
         if (agentId == null || runId == null) {
             return Session.Conversation(form)
         }
-        val target = store.load() ?: return Session.Folders(FoldersForm.asking(form.folders.list))
+        val target = store.load() ?: return Session.Folders(FoldersForm.asking())
         val transcript = catalog.read(target.address, target.secret, agentId, runId)
         if (!transcript.reachable) {
             return Session.Conversation(form.told(FoldersForm.UNREACHABLE, error = true).copy(status = null))
