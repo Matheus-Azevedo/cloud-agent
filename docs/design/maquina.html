@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Máquina — Remote-Agent</title>
+    <link rel="stylesheet" href="base.css" />
+  </head>
+  <body>
+    <main class="sheet">
+      <nav class="mocknav" aria-label="Telas">
+        <a href="index.html">Índice</a>
+        <a class="on" href="maquina.html">Máquina</a>
+        <a href="espacos.html">Espaços</a>
+        <a href="espaco.html">Espaço</a>
+        <a href="conversa.html">Conversa</a>
+      </nav>
+      <h1>Máquina</h1>
+      <p class="lead">
+        Um computador só. O segredo vale para os três caminhos e cada caminho guarda o próprio
+        endereço. Sem nada gravado, a folha ocupa a tela inteira. Depois, abre pelo chip da barra e
+        troca de caminho com um toque.
+      </p>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Primeira vez</h2>
+          <p>
+            Sem máquina gravada. O app pede o segredo e o endereço do caminho escolhido. Cabo já vem
+            preenchido.
+          </p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <h1>Conectar</h1>
+            </div>
+            <div class="body">
+              <p class="phrase">
+                Ligue este celular ao computador. O endereço e o segredo estão na página Celular do
+                workspace-agent.
+              </p>
+              <div class="row" style="gap: 8px">
+                <button class="btn" type="button" style="flex: 1">Cabo</button>
+                <button class="btn btn-primary" type="button" style="flex: 1">Wi-Fi</button>
+                <button class="btn" type="button" style="flex: 1">Túnel</button>
+              </div>
+              <p class="sub">
+                O celular e o computador estão na mesma rede. Copie o endereço da página Celular.
+              </p>
+              <div class="field">
+                <label for="e1">Endereço</label>
+                <input id="e1" class="input mono" value="http://192.168.0.8:8765" />
+              </div>
+              <div class="field">
+                <label for="s1">Segredo</label>
+                <input id="s1" class="input" type="password" value="segredo-ficticio" />
+              </div>
+              <button class="btn btn-primary btn-block" type="button">Conectar</button>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Trocar de caminho</h2>
+          <p>
+            Toque no chip da barra. Cada caminho mostra o endereço e se responde. Tocar noutro troca
+            na hora e recarrega a lista.
+          </p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <h1>Espaços</h1>
+              <span class="spacer"></span>
+              <span class="conn">Wi-Fi</span>
+            </div>
+            <div class="body">
+              <div class="skel"></div>
+              <div class="skel"></div>
+            </div>
+            <div class="scrim">
+              <div class="sheet-dialog">
+                <h2>Máquina</h2>
+                <div class="path">
+                  <span class="dot"><i></i></span>
+                  <div class="info">
+                    <div class="name">Cabo</div>
+                    <div class="mono sub">http://127.0.0.1:8765</div>
+                  </div>
+                  <span class="badge b-ok">No ar</span>
+                </div>
+                <div class="path on">
+                  <span class="dot"><i></i></span>
+                  <div class="info">
+                    <div class="name">Wi-Fi</div>
+                    <div class="mono sub">http://192.168.0.8:8765</div>
+                  </div>
+                  <span class="badge b-ok">Em uso</span>
+                </div>
+                <div class="path">
+                  <span class="dot"><i></i></span>
+                  <div class="info">
+                    <div class="name">Túnel</div>
+                    <div class="sub">Sem endereço. Toque para incluir.</div>
+                  </div>
+                </div>
+                <button class="btn btn-block" type="button">Editar endereço</button>
+                <button class="btn btn-danger btn-block" type="button">
+                  Esquecer esta máquina
+                </button>
+              </div>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Caminho sem endereço</h2>
+          <p>Tocar no Túnel sem endereço pede só o endereço. O segredo já está gravado.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <h1>Espaços</h1>
+              <span class="spacer"></span>
+              <span class="conn">Wi-Fi</span>
+            </div>
+            <div class="body">
+              <div class="skel"></div>
+              <div class="skel"></div>
+            </div>
+            <div class="scrim">
+              <div class="sheet-dialog">
+                <h2>Endereço do Túnel</h2>
+                <p class="sub">Copie o endereço da página Túnel. O segredo continua o mesmo.</p>
+                <input class="input mono" value="https://exemplo.trycloudflare.com" />
+                <button class="btn btn-primary btn-block" type="button">Usar Túnel</button>
+                <button class="btn btn-block" type="button">Voltar</button>
+              </div>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Caminho caiu</h2>
+          <p>
+            O caminho em uso parou de responder e outro responde. O app pergunta antes de trocar.
+          </p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <h1>Espaços</h1>
+              <span class="spacer"></span>
+              <span class="conn off">Wi-Fi</span>
+            </div>
+            <div class="body">
+              <div class="skel"></div>
+              <div class="skel"></div>
+            </div>
+            <div class="scrim">
+              <div class="sheet-dialog">
+                <h2>O Wi-Fi não responde</h2>
+                <p class="sub">O Túnel está no ar. Quer usar o Túnel?</p>
+                <button class="btn btn-primary btn-block" type="button">Usar Túnel</button>
+                <button class="btn btn-block" type="button">Continuar no Wi-Fi</button>
+              </div>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Esquecer esta máquina</h2>
+          <p>Apaga o segredo e os três endereços. Volta para Conectar.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <h1>Espaços</h1>
+              <span class="spacer"></span>
+              <span class="conn">Wi-Fi</span>
+            </div>
+            <div class="body">
+              <div class="skel"></div>
+              <div class="skel"></div>
+            </div>
+            <div class="scrim">
+              <div class="sheet-dialog">
+                <h2>Esquecer esta máquina?</h2>
+                <p class="sub">
+                  O segredo e os endereços saem deste celular. Para voltar, copie de novo da página
+                  Celular.
+                </p>
+                <button class="btn btn-danger btn-block" type="button">Esquecer</button>
+                <button class="btn btn-block" type="button">Cancelar</button>
+              </div>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

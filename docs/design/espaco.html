@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Espaço — Remote-Agent</title>
+    <link rel="stylesheet" href="base.css" />
+  </head>
+  <body>
+    <main class="sheet">
+      <nav class="mocknav" aria-label="Telas">
+        <a href="index.html">Índice</a>
+        <a href="maquina.html">Máquina</a>
+        <a href="espacos.html">Espaços</a>
+        <a class="on" href="espaco.html">Espaço</a>
+        <a href="conversa.html">Conversa</a>
+      </nav>
+      <h1>Espaço</h1>
+      <p class="lead">
+        As conversas de um espaço, da mais recente para a mais antiga, agrupadas por dia. Cada linha
+        mostra o título, a hora ou a data e o estado. Nova conversa fica no botão de baixo.
+      </p>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Conversas</h2>
+          <p>A que está rodando vem primeiro. Tocar numa linha abre a conversa.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <a class="iconbtn" href="espacos.html" aria-label="Voltar"
+                ><i class="ic i-back"></i
+              ></a>
+              <h1>Projetos</h1>
+              <span class="spacer"></span>
+              <span class="conn">Cabo</span>
+            </div>
+            <div class="body">
+              <div class="meta">
+                <span class="badge">Cursor</span><span>Cursor Pessoal</span><span>·</span
+                ><span class="mono">~/Desenvolvimento/Pessoal/Projetos</span>
+              </div>
+              <p class="group">Hoje</p>
+              <a class="convo" href="conversa.html">
+                <span class="title">Remover a Cloud Agents API do app</span>
+                <div class="row between">
+                  <span class="sub">03:18</span><span class="live">Rodando</span>
+                </div>
+              </a>
+              <a class="convo" href="conversa.html">
+                <span class="title">Investigar acesso remoto pelo celular</span>
+                <div class="row between">
+                  <span class="sub">02:26</span><span class="badge b-ok">Terminada</span>
+                </div>
+              </a>
+              <p class="group">Ontem</p>
+              <a class="convo" href="conversa.html">
+                <span class="title">Instalar o postgres no docker</span>
+                <div class="row between">
+                  <span class="sub">22:40</span><span class="badge b-falha">Erro</span>
+                </div>
+              </a>
+              <a class="convo" href="conversa.html">
+                <span class="title">Ajustar a janela do editor</span>
+                <div class="row between">
+                  <span class="sub">18:02</span><span class="badge b-parado">Cancelada</span>
+                </div>
+              </a>
+              <p class="group">Esta semana</p>
+              <a class="convo" href="conversa.html">
+                <span class="title">Revisar o túnel do guia</span>
+                <div class="row between">
+                  <span class="sub">seg, 21 dez</span><span class="badge b-ok">Terminada</span>
+                </div>
+              </a>
+            </div>
+            <button class="fab" type="button">Nova conversa</button>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Nova conversa com vários diretórios</h2>
+          <p>
+            Quando o espaço tem mais de um diretório, o botão pergunta onde abrir. Com um só, abre
+            direto.
+          </p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <a class="iconbtn" href="espacos.html" aria-label="Voltar"
+                ><i class="ic i-back"></i
+              ></a>
+              <h1>Inova</h1>
+              <span class="spacer"></span>
+              <span class="conn">Cabo</span>
+            </div>
+            <div class="body">
+              <div class="skel"></div>
+              <div class="skel"></div>
+            </div>
+            <div class="scrim">
+              <div class="sheet-dialog">
+                <h2>Abrir em qual diretório?</h2>
+                <div class="choice on">
+                  <span class="dot"><i></i></span>
+                  <div>
+                    <div>Inova</div>
+                    <div class="mono sub">~/Desenvolvimento/Trabalho/Inova</div>
+                  </div>
+                </div>
+                <div class="choice">
+                  <span class="dot"><i></i></span>
+                  <div>
+                    <div>Farmácia digital</div>
+                    <div class="mono sub">~/Desenvolvimento/Trabalho/Inova/farmacia</div>
+                  </div>
+                </div>
+                <button class="btn btn-primary btn-block" type="button">Abrir conversa</button>
+              </div>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Espaço sem conversa</h2>
+          <p>O botão continua embaixo.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <a class="iconbtn" href="espacos.html" aria-label="Voltar"
+                ><i class="ic i-back"></i
+              ></a>
+              <h1>Concurso</h1>
+              <span class="spacer"></span>
+              <span class="conn">Cabo</span>
+            </div>
+            <div class="body">
+              <div class="meta"><span class="badge">Cursor</span><span>Cursor Pessoal</span></div>
+              <p class="phrase">Nenhuma conversa ainda neste espaço.</p>
+            </div>
+            <button class="fab" type="button">Nova conversa</button>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

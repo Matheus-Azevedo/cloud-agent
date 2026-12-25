@@ -8,6 +8,19 @@ Como ver: abra [`index.html`](index.html) no navegador. Não precisa de servidor
 | --------------- | -------------------------- | ------------------------------------------------------------------------------------------- |
 | Diretório local | [pastas.html](pastas.html) | Caminho, lista deste computador, vazia, processo sem resposta e a conversa da pasta, no fim |
 
+## Proposta em revisão
+
+Change [`telas-espacos`](../../openspec/changes/telas-espacos/proposal.md). Quando for aprovada e implementada, estas telas substituem Diretório local.
+
+| Tela     | Arquivo                        | O que mostra                                                                                                  |
+| -------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| Máquina  | [maquina.html](maquina.html)   | Conectar na primeira vez, trocar entre Cabo, Wi-Fi e Túnel, caminho sem endereço, caminho que caiu e esquecer |
+| Espaços  | [espacos.html](espacos.html)   | Tela raiz. Um cartão por espaço com cor, provedor, conta e conversas; carregando, vazio e sem resposta        |
+| Espaço   | [espaco.html](espaco.html)     | Conversas do espaço agrupadas por dia, `Nova conversa`, escolha do diretório e espaço vazio                   |
+| Conversa | [conversa.html](conversa.html) | Ao vivo, ferramentas recolhidas e abertas, folha do modelo e conversa nova                                    |
+
+Na proposta, `running` aparece como `Rodando`.
+
 As telas Chave, Agentes, Repositório remoto, Agente e Configurações saíram com o [ADR-007](../adr/ADR-007-so-workspace-agent.md).
 
 ## Escolha da tela

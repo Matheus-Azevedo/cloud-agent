@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Espaços — Remote-Agent</title>
+    <link rel="stylesheet" href="base.css" />
+  </head>
+  <body>
+    <main class="sheet">
+      <nav class="mocknav" aria-label="Telas">
+        <a href="index.html">Índice</a>
+        <a href="maquina.html">Máquina</a>
+        <a class="on" href="espacos.html">Espaços</a>
+        <a href="espaco.html">Espaço</a>
+        <a href="conversa.html">Conversa</a>
+      </nav>
+      <h1>Espaços</h1>
+      <p class="lead">
+        Tela inicial com a máquina gravada. Um cartão por espaço do workspace-agent, com a cor, o
+        provedor, a conta e quantas conversas há. O ponto azul diz que alguma conversa está rodando.
+      </p>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Com espaços</h2>
+          <p>Tocar num cartão abre as conversas desse espaço. Puxar para baixo atualiza.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <h1>Espaços</h1>
+              <span class="spacer"></span>
+              <span class="conn">Cabo</span>
+            </div>
+            <div class="body">
+              <a class="space" href="espaco.html">
+                <span class="stripe" style="background: #2563eb"></span>
+                <div class="info">
+                  <div class="row between">
+                    <span class="name">Projetos</span>
+                    <span class="live">Rodando</span>
+                  </div>
+                  <div class="meta">
+                    <span class="badge">Cursor</span><span>Cursor Pessoal</span><span>·</span
+                    ><span>26 conversas</span>
+                  </div>
+                </div>
+              </a>
+              <a class="space" href="espaco.html">
+                <span class="stripe" style="background: #9a6700"></span>
+                <div class="info">
+                  <span class="name">Inova</span>
+                  <div class="meta">
+                    <span class="badge">Claude</span><span>Claude Inova</span><span>·</span
+                    ><span>9 conversas</span>
+                  </div>
+                </div>
+              </a>
+              <a class="space" href="espaco.html">
+                <span class="stripe" style="background: #15803d"></span>
+                <div class="info">
+                  <span class="name">Neoron</span>
+                  <div class="meta">
+                    <span class="badge">Cursor</span><span>Cursor Neoron</span><span>·</span
+                    ><span>5 conversas</span>
+                  </div>
+                </div>
+              </a>
+              <a class="space" href="espaco.html">
+                <span class="stripe" style="background: #7c3aed"></span>
+                <div class="info">
+                  <span class="name">Estudos</span>
+                  <div class="meta">
+                    <span class="badge">Cursor</span><span>Cursor Pessoal</span><span>·</span
+                    ><span>4 conversas</span>
+                  </div>
+                </div>
+              </a>
+              <a class="space" href="espaco.html">
+                <span class="stripe" style="background: #71717a"></span>
+                <div class="info">
+                  <span class="name">Concurso</span>
+                  <div class="meta">
+                    <span class="badge">Cursor</span><span>Cursor Pessoal</span><span>·</span
+                    ><span>Nenhuma conversa</span>
+                  </div>
+                </div>
+              </a>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Carregando</h2>
+          <p>Enquanto a primeira leitura não volta.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <h1>Espaços</h1>
+              <span class="spacer"></span>
+              <span class="conn">Cabo</span>
+            </div>
+            <div class="body">
+              <div class="skel"></div>
+              <div class="skel"></div>
+              <div class="skel"></div>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Sem espaço</h2>
+          <p>O processo está no ar e ainda não tem espaço.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <h1>Espaços</h1>
+              <span class="spacer"></span>
+              <span class="conn">Cabo</span>
+            </div>
+            <div class="body">
+              <p class="phrase">
+                Nenhum espaço ainda. Crie um no Início do workspace-agent, neste computador.
+              </p>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Processo sem resposta</h2>
+          <p>
+            O caminho em uso não responde e nenhum outro está no ar. O chip fica vermelho e abre a
+            folha Máquina.
+          </p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <h1>Espaços</h1>
+              <span class="spacer"></span>
+              <span class="conn off">Cabo</span>
+            </div>
+            <div class="body">
+              <p class="phrase">O computador não respondeu pelo Cabo.</p>
+              <button class="btn btn-block" type="button">Tentar de novo</button>
+              <button class="btn btn-block" type="button">Trocar de caminho</button>
+            </div>
+            <div class="notice err">O processo desta máquina não respondeu.</div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
