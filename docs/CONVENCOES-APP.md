@@ -12,14 +12,15 @@ Fonte de produto: [visão](01-visao-e-escopo.md), [requisitos](02-requisitos.md)
 - Este repositório é o `cloud-agent` e é público, licença Apache-2.0.
 - `docs/` é o caderno de produto. Spec de comportamento fica no OpenSpec, não espalhada em comentário de código.
 - O código da app fica em `app/`. O processo na máquina é o repositório irmão `../workspace-agent`.
-- Nunca commitar chave, `local.properties`, keystore de assinatura, `.env` nem log com header `Authorization`.
+- Nunca commitar chave, segredo da máquina, `local.properties`, keystore de assinatura, `.env` nem log com header `Authorization`.
 - Commit em `main` é permitido. Push de `app/` só se for pedido. Push de `docs/` e `openspec/` faz parte do fluxo, quando o remoto existir.
 - Mensagens em português, Conventional Commits (`feat`, `fix`, `docs`, `chore`, `test`, `refactor`).
 
 ## Stack
 
-- Kotlin, Jetpack Compose, Material 3, Navigation Compose, OkHttp, kotlinx.serialization, Android Keystore. `minSdk` 26. Pacote `dev.remoteagent`. Um módulo `app/`.
-- Coordenadas e o que fica de fora estão no [ADR-002](adr/ADR-002-kotlin-compose.md) e no [ADR-001](adr/ADR-001-cliente-cloud-agents.md).
+- Kotlin, Jetpack Compose, Material 3, OkHttp, kotlinx.serialization, Android Keystore. `minSdk` 26. Pacote `dev.remoteagent`. Um módulo `app/`.
+- Sem ViewModel e sem Navigation Compose. O estado é a máquina de estados `Session`, montada em `MainActivity`.
+- Coordenadas e o que fica de fora estão no [ADR-002](adr/ADR-002-kotlin-compose.md) e no [ADR-007](adr/ADR-007-so-workspace-agent.md).
 - O formatador Kotlin entra na change `fundacao`. Detalhe no [ADR-004](adr/ADR-004-camadas-testes-e-review.md).
 - Não instalar biblioteca por se.
 
@@ -56,16 +57,16 @@ Falha do `gh` não bloqueia o comando. Trabalho sem change (caderno, decisão) n
 
 - Quatro camadas: domínio, aplicação, adaptadores, tela. Detalhe no [ADR-004](adr/ADR-004-camadas-testes-e-review.md).
 - O domínio não abre HTTP, não lê o Keystore e não importa Android.
-- Um caso de uso por ação: validar chave, listar, criar, acompanhar, continuar, cancelar, apagar chave.
+- Casos de uso por tela: `OpenFolders` (caminho, lista, modelo, desconectar) e `OpenConversation` (abrir, enviar, comandos, acompanhar, parar).
 - Identificadores de código em inglês. Texto da tela, docs e commits em português.
 - Mudança em código da app inclui teste.
-- A API v1 é a única superfície do app de nuvem. Não chamar v0. Não implementar Remote Control.
+- O app fala só com o `workspace-agent`. Não chamar `api.cursor.com`. Não implementar Remote Control.
 - O `workspace-agent` usa `cursor-sdk` com runtime `local`. A bridge permanece em `127.0.0.1`. Quem atende este app é esse processo.
 
 ## Testes
 
-- Domínio, leitor de SSE e espera de `429`: JUnit na JVM, sem rede.
-- Caso de uso: API falsa em memória. Sem aparelho.
+- Domínio e leitor de resposta do `workspace-agent`: JUnit na JVM, sem rede.
+- Caso de uso: processo falso em memória. Sem aparelho.
 - Cada cenário WHEN/THEN da spec tem um teste nomeado no `code-spec.md`. Sem percentual mínimo de cobertura.
 - Sem teste de ponta a ponta no primeiro corte. O percurso no aparelho é o passo `testar` do fluxo.
 
@@ -80,8 +81,8 @@ Falha do `gh` não bloqueia o comando. Trabalho sem change (caderno, decisão) n
 
 ## Log e credencial
 
-- Log com método, caminho e status. Sem header `Authorization`, sem corpo que ecoe a chave. [RNF-002](02-requisitos.md).
-- A chave cifrada fica fora do git e fora do backup de nuvem. [ADR-003](adr/ADR-003-chave-no-keystore.md).
+- Log com método, caminho e status. Sem header `Authorization`, sem corpo que ecoe o segredo da máquina ou o prompt. [RNF-002](02-requisitos.md).
+- O endereço e o segredo da máquina ficam em `machine.bin`, cifrado, fora do git e fora do backup de nuvem. [RNF-001](02-requisitos.md).
 
 ## Formato
 
@@ -92,8 +93,8 @@ Falha do `gh` não bloqueia o comando. Trabalho sem change (caderno, decisão) n
 ## Interface
 
 - Copy em português. Sem código de requisito na tela.
-- Ação (validar, criar, continuar, cancelar): aviso breve e botão em progresso. O indicador substitui o texto e não muda o tamanho do botão.
-- Botão primário para a ação principal. Outline para voltar e fechar diálogo. Destrutivo só para apagar a chave e cancelar a run.
+- Ação (usar esta máquina, abrir run, enviar, parar): aviso breve e botão em progresso. O indicador substitui o texto e não muda o tamanho do botão.
+- Botão primário para a ação principal. Outline para voltar e fechar diálogo. Destrutivo só para cancelar a run.
 - Um único sistema de aviso na tela. O aviso tem faixa própria no rodapé e não cobre conteúdo.
 - Toda tela abre com uma frase que diz o que ela mostra.
 - As telas em [04](04-telas.md) e os telefones em [design/](design/README.md) são a referência. Na construção, abrir esses arquivos antes de escrever a interface e repetir blocos, estados, frases, botões e cores. Conferir a tela inteira contra o mockup antes de dar a tarefa por feita. Não inventar layout, cor nem controle que o desenho não tenha. O primeiro corte não tem layout de tablet.

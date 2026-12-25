@@ -1,6 +1,6 @@
 # ADR-005 — Stream na tela aberta e leitura da run
 
-**Estado:** aceite  
+**Estado:** substituído pelo [ADR-007](ADR-007-so-workspace-agent.md)  
 **Data:** 2026-12-01
 
 ## Contexto
