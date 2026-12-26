@@ -1,27 +1,39 @@
 # Telas
 
-**Data:** 2026-12-01, revista em 2026-12-25 ([ADR-007](adr/ADR-007-so-workspace-agent.md))  
-**Estado:** aceite para o primeiro corte
+**Data:** 2026-12-01, revista em 2026-12-25  
+**Estado:** desenho da change [`telas-espacos`](../openspec/changes/telas-espacos/proposal.md)
 
-Duas telas de app, desenhadas como telefone: Diretório local e a conversa da pasta. Onde há mais de um bloco, os seguintes são estados da mesma tela. O mockup está em [design/](design/README.md). As duas falam só com o `workspace-agent`. A lista em si fica no processo.
+As telas de app são Máquina, Espaços, Espaço e Conversa. Onde há mais de um bloco, os seguintes são estados da mesma tela. O mockup está em [design/](design/README.md). Todas falam só com o `workspace-agent`. A lista em si fica no processo. Um computador só.
 
-## Diretório local
+## Máquina
 
-Tela raiz. A abertura do app cai aqui. A barra mostra o título `Diretório local` e não tem `Voltar`. O voltar do sistema fecha o app. A pessoa vê os diretórios que o `workspace-agent` já guardou e escolhe um para abrir a run. Cadastrar e retirar ficam na página local do processo, neste computador.
+Sem máquina gravada, a tela é Conectar e ocupa a tela inteira. Mostra a frase do desenho, as escolhas `Cabo`, `Wi-Fi` e `Túnel`, os campos `Endereço` e `Segredo` e o botão `Conectar`. Em `Cabo`, o endereço é `http://127.0.0.1:8765`. `Wi-Fi` e `Túnel` explicam de qual página do computador copiar o endereço. `401` mostra `Segredo recusado.` e não grava.
 
-Sem endereço gravado, a tela mostra a escolha de `Cabo`, `Wi-Fi` ou `Túnel`, com `Endereço`, `Segredo` e `Usar esta máquina`. Em `Cabo`, o endereço é `http://127.0.0.1:8765`.
+Com máquina gravada, Espaços, Espaço e Conversa mostram na barra um chip com o caminho em uso. O ponto é verde quando a última leitura respondeu e vermelho quando falhou. Tocar no chip abre a folha Máquina, com `Cabo`, `Wi-Fi` e `Túnel`, cada um com o endereço ou `Sem endereço. Toque para incluir.` O caminho que responde mostra `No ar`. O caminho em uso mostra `Em uso`. Tocar noutro caminho com endereço troca na hora, guarda o segredo e recarrega a tela. Tocar num caminho sem endereço pede só o endereço, com `Salvar e usar`. `Editar endereço` abre o mesmo campo para o caminho em uso. `Esquecer esta máquina` pede confirmação, apaga o segredo e os três endereços e volta a Conectar.
 
-Com endereço gravado, a tela diz por onde está conectada e oferece `Atualizar` e `Desconectar`. `Desconectar` volta à escolha. O seletor `Modelo` escolhe o modelo da run local, com o padrão da conta em primeiro e os parâmetros no mesmo bloco. A lista de diretórios leva o rótulo `Diretórios`. Abaixo, a lista de conversas leva o rótulo `Conversas`, com o diretório e o estado, ou `Nenhuma conversa ainda.`
+Se o caminho em uso cai e outro responde, a folha pergunta `O <caminho> não responde`, com `Usar <outro>` e `Continuar no <caminho>`. Se nenhum responde, a tela mostra `O processo desta máquina não respondeu.`, `Tentar de novo` e `Trocar de caminho`. O app não troca de caminho sozinho.
 
-Estados: escolha do caminho, com diretórios, vazia, processo sem resposta. Sem resposta, a tela mantém o caminho e oferece `Tentar de novo` e `Desconectar`.
+## Espaços
+
+Tela raiz com a máquina gravada. A barra mostra `Espaços` e o chip do caminho, sem `Voltar`. Um cartão por espaço, com a cor na faixa da esquerda, o nome, o provedor, a conta e quantas conversas há. Espaço com conversa rodando mostra `Rodando`. Tocar no cartão abre Espaço. Puxar para baixo atualiza.
+
+Sem `id`, provedor, conta ou cor na resposta, o cartão usa o nome do espaço e a cor padrão. `folders` vazio mostra `Nenhum espaço ainda.` e a frase que manda criar o espaço no computador. Enquanto a leitura não volta, a lista mostra cartões vazios.
+
+## Espaço
+
+A barra mostra o nome do espaço, `Voltar` e o chip do caminho. Embaixo, o provedor, a conta e a raiz. As conversas desse espaço vêm com as que estão rodando primeiro e depois da mais recente para a mais antiga, agrupadas em `Hoje`, `Ontem`, `Esta semana` e `Antes`. Cada linha mostra o título, a hora (ou a data, fora de hoje e ontem) e o estado. Sem título, a linha usa o nome do diretório. Sem data, a lista fica na ordem recebida, sem grupos. Tocar numa linha abre a Conversa. `Voltar` devolve Espaços com a mesma lista.
+
+O botão `Nova conversa` fica embaixo. Com um diretório só, abre a Conversa vazia desse espaço. Com mais de um, a folha `Onde começar` mostra o espaço inteiro e cada diretório. Espaço sem conversa mostra `Nenhuma conversa neste espaço.` e o mesmo botão.
 
 ## Conversa
 
-Abre ao tocar num diretório ou numa conversa da lista. O título é o nome do diretório. A barra tem `Voltar`, que devolve Diretório local com a mesma lista, sem ler de novo.
+A barra mostra o título e, embaixo, o espaço e a conta. Sem título, usa o primeiro prompt numa linha. Conversa nova mostra `Nova conversa`. `Voltar` devolve Espaço com a mesma lista.
 
-A tela mostra os prompts, a resposta numa mensagem com negrito, código e lista, e cada ferramenta numa linha com o estado. O campo `Prompt` fica numa caixa branca com borda, alta o bastante para várias linhas, presa ao fim da tela. A seta de enviar fica dentro dessa caixa, no canto, sem a palavra `Enviar`. Um prompt que começa com `/` abre a lista de comandos da pasta. Enquanto a run trabalha, a tela mostra `Processando.`, lê a run a cada 2 segundos e o controle de enviar vira `Parar`.
+Os prompts e a resposta aparecem como no desenho, com negrito, código e lista. As ferramentas seguidas ficam numa linha `▸ N ferramentas`, que abre e recolhe ao toque. Enquanto a run anda, a tela mostra `Ao vivo` e lê a run a cada 2 segundos.
 
-Estados: nova, sem run ainda; em andamento; terminada; cancelada; com erro; run já em andamento (`Já existe uma run.`); processo sem resposta.
+O campo do prompt fica numa caixa presa ao fim da tela. Dentro dela, o chip do modelo abre a folha Modelo. A seta de enviar fica no canto. Enquanto a run anda, essa seta vira `Parar`. Um prompt que começa com `/` abre a lista de comandos da pasta.
+
+Estados: nova, sem run ainda; rodando; terminada; cancelada; com erro; run já em andamento (`Já existe uma run.`); processo sem resposta.
 
 ## Aviso
 

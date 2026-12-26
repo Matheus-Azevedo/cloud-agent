@@ -4,14 +4,6 @@ Mockups estáticos do app, já na versão escolhida. Onde há mais de um bloco, 
 
 Como ver: abra [`index.html`](index.html) no navegador. Não precisa de servidor nem de build. O que se vê é um telefone. A barra de horário e o traço de baixo são do aparelho desenhado. O app Android não implementa essas duas peças.
 
-| Tela            | Arquivo                    | O que mostra                                                                                |
-| --------------- | -------------------------- | ------------------------------------------------------------------------------------------- |
-| Diretório local | [pastas.html](pastas.html) | Caminho, lista deste computador, vazia, processo sem resposta e a conversa da pasta, no fim |
-
-## Proposta em revisão
-
-Change [`telas-espacos`](../../openspec/changes/telas-espacos/proposal.md). Quando for aprovada e implementada, estas telas substituem Diretório local.
-
 | Tela     | Arquivo                        | O que mostra                                                                                                  |
 | -------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
 | Máquina  | [maquina.html](maquina.html)   | Conectar na primeira vez, trocar entre Cabo, Wi-Fi e Túnel, caminho sem endereço, caminho que caiu e esquecer |
@@ -19,19 +11,19 @@ Change [`telas-espacos`](../../openspec/changes/telas-espacos/proposal.md). Quan
 | Espaço   | [espaco.html](espaco.html)     | Conversas do espaço agrupadas por dia, `Nova conversa`, escolha do diretório e espaço vazio                   |
 | Conversa | [conversa.html](conversa.html) | Ao vivo, ferramentas recolhidas e abertas, folha do modelo e conversa nova                                    |
 
-Na proposta, `running` aparece como `Rodando`.
+Estas telas são a change [`telas-espacos`](../../openspec/changes/telas-espacos/proposal.md). Na implementação, o desenho a seguir é este.
 
 As telas Chave, Agentes, Repositório remoto, Agente e Configurações saíram com o [ADR-007](../adr/ADR-007-so-workspace-agent.md).
 
 ## Escolha da tela
 
-Decidida em 1 dez 2026. O HTML mostra só esta versão.
-
-| Tela            | O que fica                                                                                                                     |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Todas           | Um telefone de 390px de largura. Blocos empilhados. Botão principal na largura da tela. Sem layout de tablet no primeiro corte |
-| Diretório local | Só escolha. Cadastrar e retirar abrem a página local do `workspace-agent`. É a tela raiz e não tem `Voltar`                    |
-| Conversa        | O prompt numa caixa presa ao fim da tela, com a seta de enviar dentro. Os prompts seguintes ficam na mesma tela                |
+| Tela     | O que fica                                                                                                 |
+| -------- | ---------------------------------------------------------------------------------------------------------- |
+| Todas    | Um telefone de 390px de largura. Blocos empilhados. Sem layout de tablet no primeiro corte                 |
+| Máquina  | Um segredo e um endereço por caminho. Trocar de caminho não pede o segredo de novo. Esquecer fica separado |
+| Espaços  | Tela raiz, sem `Voltar`. Um cartão por espaço                                                              |
+| Espaço   | Conversas do espaço, agrupadas por dia. `Nova conversa` no botão de baixo                                  |
+| Conversa | Título e espaço na barra. Ferramentas recolhidas. Modelo no chip do prompt. `Parar` enquanto a run anda    |
 
 ## Regras aplicadas
 
@@ -43,9 +35,9 @@ Decidida em 1 dez 2026. O HTML mostra só esta versão.
 
 ## Vocabulário na tela
 
-| Na tela      | No `workspace-agent` |
-| ------------ | -------------------- |
-| Em andamento | `running`            |
-| Terminada    | `finished`           |
-| Cancelada    | `cancelled`          |
-| Erro         | `error` ou `failed`  |
+| Na tela   | No `workspace-agent` |
+| --------- | -------------------- |
+| Rodando   | `running`            |
+| Terminada | `finished`           |
+| Cancelada | `cancelled`          |
+| Erro      | `error` ou `failed`  |

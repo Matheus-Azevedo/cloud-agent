@@ -3,7 +3,8 @@
 ## 1. Desenho
 
 - [x] 1.1 Mockups `docs/design/maquina.html`, `espacos.html`, `espaco.html` e `conversa.html`, com as classes novas em `base.css` e os links no índice.
-- [ ] 1.2 Aprovação dos mockups pela pessoa antes do código.
+- [x] 1.2 Tirar o desenho antigo: apagar `docs/design/pastas.html` e deixar o índice, o `docs/design/README.md` e o `docs/04-telas.md` só com Máquina, Espaços, Espaço e Conversa.
+- [ ] 1.3 Aprovação dos mockups pela pessoa antes do código.
 
 ## 2. Máquina
 
@@ -31,4 +32,4 @@
 
 - [ ] 5.1 Remover `FoldersScreen.kt`, `FoldersForm.kt`, `OpenFolders.kt` e os testes que só cobrem Diretório local.
 - [ ] 5.2 `./gradlew test installDebug` e teste no aparelho pelo cabo: trocar para Wi-Fi e voltar, abrir um espaço, abrir uma conversa rodando, enviar um prompt e parar.
-- [ ] 5.3 Atualizar `docs/design/index.html` e `docs/design/README.md` (`pastas.html` sai) e `docs/03`/`docs/04` com as telas novas.
+- [ ] 5.3 Atualizar `docs/03` com as telas novas. O desenho e o `docs/04-telas.md` já estão na versão nova.

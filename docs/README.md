@@ -15,7 +15,7 @@ Ordem de leitura:
 9. [ADR-002 — Kotlin e Compose](adr/ADR-002-kotlin-compose.md)
 10. [ADR-004 — camadas, testes e review](adr/ADR-004-camadas-testes-e-review.md)
 11. [ADR-006 — workspace-agent](adr/ADR-006-programa-local.md)
-12. [Telas na versão escolhida](design/README.md)
+12. [Telas](design/README.md)
 
 Histórico, substituído pelo ADR-007:
 
