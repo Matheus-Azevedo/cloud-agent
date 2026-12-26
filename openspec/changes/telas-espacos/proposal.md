@@ -28,7 +28,7 @@ Diretório local junta numa rolagem só a conexão, o modelo, os diretórios e a
 ## Impact
 
 - Código em `app/`: `MachineStore` e `FileMachineStore` com três endereços, `Session` com as telas novas, telas Compose novas, `FoldersResponse` lendo os campos opcionais. Nenhuma biblioteca nova.
-- Desenho: os quatro mockups novos substituem `pastas.html` quando a change for arquivada.
+- Desenho: `docs/design/` fica só com `maquina.html`, `espacos.html`, `espaco.html` e `conversa.html`. `pastas.html` saiu antes da implementação.
 - Depende de uma change no `workspace-agent` para mandar espaço, provedor, conta, cor, diretórios, título e data. O app funciona sem ela, com menos informação.
 
 ## Non-goals
