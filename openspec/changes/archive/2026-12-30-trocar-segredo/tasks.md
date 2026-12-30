@@ -12,4 +12,4 @@
 ## 3. Fechamento
 
 - [x] 3.1 `./gradlew test`.
-- [ ] 3.2 Com `testar`, no aparelho: segredo recusado, segredo errado, segredo novo, `Voltar` pelos dois caminhos e endereços mantidos.
+- [x] 3.2 Com `testar`, no aparelho: segredo recusado, segredo errado, segredo novo, `Voltar` pelos dois caminhos e endereços mantidos.
