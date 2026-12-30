@@ -116,12 +116,14 @@ class FoldersResponseTest {
         val body =
             """{"conversations":[
             {"agentId":"a","runId":"r","folder":"P","status":"running","space":"s1","title":"T",
-             "updatedAt":"2026-12-25T03:18:00-03:00","account":"pessoal"},
+             "updatedAt":"2026-12-25T03:18:00-03:00","account":"pessoal","open":true},
             {"agentId":"b","runId":"r","folder":"P","status":"finished","updatedAt":"ontem"}]}"""
         val (full, bare) = conversationsFrom(200, body)!!
 
         assertEquals("s1", full.space)
         assertEquals("T", full.title)
+        assertEquals(true, full.open)
+        assertNull(bare.open)
         assertEquals(Instant.parse("2026-12-25T06:18:00Z"), full.updatedAt)
         assertNull(bare.updatedAt)
         assertNull(bare.title)

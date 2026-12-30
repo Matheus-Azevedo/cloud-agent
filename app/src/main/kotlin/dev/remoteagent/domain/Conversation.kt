@@ -11,8 +11,11 @@ data class Conversation(
     val title: String? = null,
     val updatedAt: Instant? = null,
     val account: String? = null,
+    /** Se a conversa está aberta no computador. Nulo com um computador que ainda não diz. */
+    val open: Boolean? = null,
 ) {
     val running: Boolean = status == "running"
+    val failed: Boolean = status == "error" || status == "failed"
 
     // As conversas da extensão do Claude chegam com este prefixo e o workspace-agent só as deixa ler.
     val readOnly: Boolean = agentId.startsWith("ext-")

@@ -95,6 +95,7 @@ private class ConversationBody(
     val title: String? = null,
     val updatedAt: String? = null,
     val account: String? = null,
+    val open: Boolean? = null,
 )
 
 @Serializable
@@ -359,6 +360,7 @@ fun conversationsFrom(
                 title = item.title.present(),
                 updatedAt = item.updatedAt.instant(),
                 account = item.account.present(),
+                open = item.open,
             )
         }
     }

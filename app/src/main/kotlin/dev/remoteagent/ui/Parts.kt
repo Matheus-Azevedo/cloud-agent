@@ -42,7 +42,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.remoteagent.application.Link
+import dev.remoteagent.application.conversationListLabel
 import dev.remoteagent.application.conversationStatusLabel
+import dev.remoteagent.domain.Conversation
 
 internal enum class ButtonKind { Primary, Outline, Danger }
 
@@ -151,6 +153,16 @@ internal fun StatusBadge(status: String) {
         "running" -> Live(label)
         "finished" -> Badge(label, Ok, OkBg)
         "error", "failed" -> Badge(label, Falha, FalhaBg)
+        else -> Badge(label, Parado, ParadoBg)
+    }
+}
+
+@Composable
+internal fun ListBadge(item: Conversation) {
+    val label = conversationListLabel(item)
+    when {
+        item.running || item.failed || item.open == null -> StatusBadge(item.status)
+        item.open -> Badge(label, Ok, OkBg)
         else -> Badge(label, Parado, ParadoBg)
     }
 }

@@ -94,6 +94,20 @@ class ConversationTest {
     }
 
     @Test
+    fun theListTellsIfTheConversationIsOpenOnTheComputer() {
+        val label = { status: String, open: Boolean? ->
+            conversationListLabel(Conversation("a", "r", "Projetos", status, open = open))
+        }
+
+        assertEquals("Aberta", label("finished", true))
+        assertEquals("Fechada", label("finished", false))
+        assertEquals("Fechada", label("cancelled", false))
+        assertEquals("Rodando", label("running", true))
+        assertEquals("Erro", label("error", true))
+        assertEquals("computador que ainda não diz", "Terminada", label("finished", null))
+    }
+
+    @Test
     fun readingKeepsWhatWasTyped() {
         val bench = Bench()
         val form = bench.opened()

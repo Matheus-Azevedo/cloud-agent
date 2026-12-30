@@ -25,7 +25,7 @@ Sem `id`, provedor, conta ou cor na resposta, o cartão usa o nome do espaço e 
 
 ## Espaço
 
-A barra mostra o nome do espaço, `Voltar` e o chip do caminho. Embaixo, o provedor, a conta e a raiz. As conversas desse espaço vêm com as que estão rodando primeiro e depois da mais recente para a mais antiga, agrupadas em `Hoje`, `Ontem`, `Esta semana` e `Antes`. Cada linha mostra o título, a hora (ou a data, fora de hoje e ontem) e o estado. Sem título, a linha usa o nome do diretório. Sem data, a lista fica na ordem recebida, sem grupos. Tocar numa linha abre a Conversa. `Voltar` devolve Espaços com a mesma lista.
+A barra mostra o nome do espaço, `Voltar` e o chip do caminho. Embaixo, o provedor, a conta e a raiz. As conversas desse espaço vêm com as que estão rodando primeiro e depois da mais recente para a mais antiga, agrupadas em `Hoje`, `Ontem`, `Esta semana` e `Antes`. Cada linha mostra o título, a hora (ou a data, fora de hoje e ontem) e o estado: `Rodando`, `Erro`, `Aberta` ou `Fechada`. Aberta é a que está numa janela do computador agora. Sem título, a linha usa o nome do diretório. Sem data, a lista fica na ordem recebida, sem grupos. Tocar numa linha abre a Conversa. `Voltar` devolve Espaços com a mesma lista.
 
 O botão `Nova conversa` fica numa faixa própria no rodapé e não cobre a lista. Com um diretório só, abre a Conversa vazia desse espaço. Com mais de um, a folha `Onde começar` mostra o espaço inteiro e cada diretório, com `Abrir conversa`. Espaço sem conversa mostra `Nenhuma conversa neste espaço.` e o mesmo botão.
 

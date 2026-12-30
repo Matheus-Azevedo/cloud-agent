@@ -97,7 +97,7 @@ private fun ConversationCard(
                 color = Fg,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -107,7 +107,7 @@ private fun ConversationCard(
                     color = Muted,
                     fontSize = 14.sp,
                 )
-                StatusBadge(row.conversation.status)
+                ListBadge(row.conversation)
             }
         }
     }

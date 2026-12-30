@@ -31,12 +31,17 @@ Enquanto os pedidos não respondem, a tela SHALL mostrar cartões vazios no luga
 
 ### Requirement: Espaço lista as conversas
 
-Tocar num cartão SHALL abrir Espaço, com o nome do espaço na barra, `Voltar`, o provedor, a conta e a raiz. A lista SHALL ter as conversas desse espaço, as `running` primeiro e depois da mais recente para a mais antiga, agrupadas em `Hoje`, `Ontem`, `Esta semana` e `Antes`. Cada linha SHALL mostrar o título, a hora (ou a data, fora de hoje e ontem) e o estado em português. Sem `title`, a linha SHALL mostrar o nome do diretório. Sem `updatedAt`, a lista SHALL ficar na ordem recebida, sem grupos. `Voltar` SHALL voltar a Espaços com a mesma lista, sem outro pedido.
+Tocar num cartão SHALL abrir Espaço, com o nome do espaço na barra, `Voltar`, o provedor, a conta e a raiz. A lista SHALL ter as conversas desse espaço, as `running` primeiro e depois da mais recente para a mais antiga, agrupadas em `Hoje`, `Ontem`, `Esta semana` e `Antes`. Cada linha SHALL mostrar o título, a hora (ou a data, fora de hoje e ontem) e o estado: `Rodando`, `Erro` ou, nos outros casos, `Aberta` ou `Fechada`, conforme a conversa esteja ou não aberta no computador. Se o computador não diz se ela está aberta, a linha SHALL mostrar como a run terminou. Sem `title`, a linha SHALL mostrar o nome do diretório. Sem `updatedAt`, a lista SHALL ficar na ordem recebida, sem grupos. `Voltar` SHALL voltar a Espaços com a mesma lista, sem outro pedido.
 
 #### Scenario: Conversas de hoje e de ontem
 
 - **WHEN** `Projetos` tem `Remover a Cloud Agents API do app` `running` às 03:18 de hoje e `Instalar o postgres no docker` com erro às 22:40 de ontem
 - **THEN** a tela mostra `Hoje` com a primeira linha, `03:18` e `Rodando`, e `Ontem` com a segunda, `22:40` e `Erro`
+
+#### Scenario: Aberta no computador
+
+- **WHEN** uma conversa terminada está aberta numa janela do computador e outra não está
+- **THEN** a primeira mostra `Aberta` e a segunda mostra `Fechada`
 
 #### Scenario: Linha abre a conversa
 

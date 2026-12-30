@@ -41,3 +41,5 @@ As telas Chave, Agentes, Repositório remoto, Agente e Configurações saíram c
 | Terminada | `finished`           |
 | Cancelada | `cancelled`          |
 | Erro      | `error` ou `failed`  |
+
+Na lista de Espaço, uma conversa que não está rodando nem com erro mostra `Aberta` ou `Fechada`, pelo campo `open`.

@@ -174,6 +174,14 @@ fun joined(lines: List<ConversationLine>): List<ConversationLine> {
     return merged
 }
 
+/** Na lista importa se a conversa está aberta no computador. Rodando e com erro dizem mais do que isso. */
+fun conversationListLabel(item: Conversation): String =
+    when {
+        item.running || item.failed || item.open == null -> conversationStatusLabel(item.status)
+        item.open -> "Aberta"
+        else -> "Fechada"
+    }
+
 fun conversationStatusLabel(status: String): String =
     when (status) {
         "running" -> "Rodando"
