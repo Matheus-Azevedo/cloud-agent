@@ -25,7 +25,7 @@ Nenhuma.
 ## Impact
 
 - `data/api`, `OpenMachine`, `OpenSpaces`, `OpenConversation` e a configuração de rede do Android.
-- Dependências só de teste: `mockwebserver` e `okhttp-tls`. O [ADR-008](../../../docs/adr/ADR-008-wifi-cifrado.md) registra a decisão.
+- Dependências só de teste: `mockwebserver` e `okhttp-tls`. O [ADR-008](../../../../docs/adr/ADR-008-wifi-cifrado.md) registra a decisão.
 
 ## Non-goals
 

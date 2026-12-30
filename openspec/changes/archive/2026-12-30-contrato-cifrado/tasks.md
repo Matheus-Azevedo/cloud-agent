@@ -18,4 +18,4 @@
 ## 4. Fechamento
 
 - [x] 4.1 `README.md` e `docs/` com a conexão nova.
-- [ ] 4.2 `./gradlew test` e, com `testar`, teste no aparelho: conectar pelo Wi-Fi com a máquina já gravada, cabo, segredo errado e envio repetido. `./gradlew test` passou em 30/12/2026. No aparelho, em 30/12/2026, contra um guia de teste: Wi-Fi cifrado, segredo errado (o segredo não saiu do celular), envio repetido (uma conversa só) e Wi-Fi sem cifra recusado com 426. Faltam o cabo e a máquina já gravada, depois de reiniciar o guia.
+- [x] 4.2 `./gradlew test` e, com `testar`, teste no aparelho: conectar pelo Wi-Fi com a máquina já gravada, cabo, segredo errado e envio repetido. `./gradlew test` passou em 30/12/2026. No aparelho, em 30/12/2026, contra um guia de teste: Wi-Fi cifrado, segredo errado (o segredo não saiu do celular), envio repetido (uma conversa só) e Wi-Fi sem cifra recusado com 426. Depois, com o guia do computador reiniciado: a máquina já gravada conectou pelo Wi-Fi cifrado, o segredo foi trocado e o cabo respondeu.
