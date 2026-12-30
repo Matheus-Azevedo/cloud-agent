@@ -1,30 +1,37 @@
 ## Why
 
-A conversa de Diretório local mostra o texto da run e uma linha quando uma ferramenta termina. Quando a run faz uma pergunta com opções, o app não mostra as alternativas nem devolve a escolha. O editor já tem esse cartão. A escuta que entrega a pergunta fica no workspace, em `skills-na-run`. Esta change é a tela.
+Durante uma run, o agente pode perguntar com alternativas, como `Qual banco? Postgres / SQLite`. A run espera a resposta sem prazo. O chat do editor mostra um cartão com as opções. A Conversa do celular não mostra nada além de `Ao vivo`, e a run fica parada até alguém responder no computador.
+
+**Depende da change `skills-na-run` do `../workspace-agent`**, que cria as rotas da pergunta. Em 30/12/2026 elas estão especificadas lá e ainda não estão no código.
 
 ## What Changes
 
-- Na conversa de Diretório local, a pergunta chega com o texto e as opções que o processo enviou.
-- A pessoa toca numa opção. O app devolve essa escolha ao processo, com o segredo. A run segue.
-- Sem a pergunta, a tela continua como está. O app não inventa opções.
+- Enquanto a run está `running`, a Conversa também pede `GET /runs/{agentId}/pergunta` e mostra a pergunta pendente num cartão, com as opções que o processo enviou.
+- A pessoa marca a opção e toca em `Continuar`, ou toca em `Pular`. O app envia `POST /runs/{agentId}/pergunta` e a run segue.
+- A pergunta é a mesma do editor. Vale a primeira resposta. Se o editor respondeu antes, o cartão some e o app avisa.
+- Com um `workspace-agent` sem essas rotas, a Conversa fica como está.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `pergunta`: a conversa local mostra a pergunta com opções e devolve a escolha.
+- `pergunta`: a Conversa mostra a pergunta pendente da run e devolve a resposta.
 
 ### Modified Capabilities
 
+Nenhuma.
+
 ## Impact
 
-- Código em `app/`, na tela da conversa de Diretório local. Nenhuma biblioteca nova.
-- O processo irmão entrega a pergunta e recebe a escolha. Este repositório não contém essa escuta.
+- Desenho: estados novos em `docs/design/conversa.html` e em `docs/04-telas.md`.
+- Código em `app/`: a Conversa, `OpenConversation` e o cliente HTTP. Nenhuma biblioteca nova.
+- O `workspace-agent` não muda nesta change.
 - Não se implementa código até que seja pedido.
 
 ## Non-goals
 
-- Não implementar enquanto a pessoa não pedir.
-- Não desenhar de novo o chat do editor. O cartão de lá já está em `chat-do-editor` no workspace.
-- Não carregar skills. Isso fica na run do workspace.
-- Não gravar o segredo nem o texto da skill no log.
+- Criar as rotas da pergunta. Isso é da `skills-na-run`.
+- Campo `Outro`, para escrever uma resposta fora das opções. O editor tem. No celular, a pessoa pula e escreve no prompt seguinte.
+- Avisar da pergunta com o app fechado ou em Espaços e Espaço.
+- Pergunta em conversa do Claude (`ext-`), que no celular é só leitura.
+- Gravar no log a pergunta, as opções, a resposta ou o segredo.
