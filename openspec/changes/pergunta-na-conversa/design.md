@@ -34,7 +34,7 @@ ou `204` sem pergunta, ou `404` para agente desconhecido. `POST` na mesma rota r
 5. **Várias opções.** As escolhidas vão num texto só, separadas por vírgula e na ordem da lista, como a `skills-na-run` pede.
 6. **Marcação.** As opções marcadas são ligadas ao `id`. A mesma pergunta relida mantém a marcação. Um `id` novo começa sem marcação.
 7. **Resposta dada.** Depois do `200`, o cartão vira uma linha com a pergunta e a resposta. A linha `question` que o computador manda em `GET /runs/{agentId}/{runId}` traz só o texto, sem a resposta. Por isso o app guarda a resposta dada enquanto a conversa está aberta. Ao reabrir, mostra só a pergunta.
-8. **`Parar`.** Continua disponível com o cartão na tela. Cancelar a run já pula a pergunta no computador.
+8. **`Parar`.** Continua disponível com o cartão na tela, menos durante o envio da resposta. Cancelar a run já pula a pergunta no computador.
 
 ## Risks / Trade-offs
 

@@ -37,6 +37,8 @@ A barra mostra o título, o espaço e a conta. A conversa mostra os prompts, a r
 
 Conversa do Claude é só leitura: no lugar da caixa do prompt, a tela diz `Este espaço ainda não recebe mensagens pelo celular.`
 
+Quando a run faz uma pergunta, a tela lê `GET /runs/{agentId}/pergunta` junto com a run e mostra um cartão com as opções, `Pular` e `Continuar`. A resposta vai para `POST /runs/{agentId}/pergunta`. Vale a primeira resposta, do celular ou do editor. Se o editor respondeu antes, o aviso diz `Essa pergunta já foi respondida.`
+
 ### RF-015 — Comandos da pasta
 
 Um prompt que começa com `/` mostra os comandos da pasta que combinam, lidos em `GET /comandos`. Tocar num nome coloca esse comando no prompt. Sem comandos, a tela diz `Nenhum comando nesta pasta.`

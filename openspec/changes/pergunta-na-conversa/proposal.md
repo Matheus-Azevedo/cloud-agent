@@ -2,7 +2,7 @@
 
 Durante uma run, o agente pode perguntar com alternativas, como `Qual banco? Postgres / SQLite`. A run espera a resposta sem prazo. O chat do editor mostra um cartão com as opções. A Conversa do celular não mostra nada além de `Ao vivo`, e a run fica parada até alguém responder no computador.
 
-**Depende da change `skills-na-run` do `../workspace-agent`**, que cria as rotas da pergunta. Em 30/12/2026 elas estão especificadas lá e ainda não estão no código.
+**Depende da change `skills-na-run` do `../workspace-agent`**, que cria as rotas da pergunta. As duas foram construídas em 30/12/2026.
 
 ## What Changes
 
@@ -26,7 +26,7 @@ Nenhuma.
 - Desenho: estados novos em `docs/design/conversa.html` e em `docs/04-telas.md`.
 - Código em `app/`: a Conversa, `OpenConversation` e o cliente HTTP. Nenhuma biblioteca nova.
 - O `workspace-agent` não muda nesta change.
-- Não se implementa código até que seja pedido.
+- Implementação pedida em 30/12/2026.
 
 ## Non-goals
 
