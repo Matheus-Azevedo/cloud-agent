@@ -33,6 +33,8 @@ Os prompts e a resposta aparecem como no desenho, com negrito, código e lista. 
 
 O campo do prompt fica numa caixa presa ao fim da tela. Em conversa nova, o chip do modelo dentro dela abre a folha Modelo. A escolha vale para as novas conversas deste celular. A conversa já aberta segue com o modelo dela e não mostra o chip. A seta de enviar fica no canto. Enquanto a run anda, essa seta vira `Parar`. Um prompt que começa com `/` abre a lista de comandos da pasta.
 
+Quando a run faz uma pergunta, um cartão aparece no fim da conversa com o texto, as opções, `Pular` e `Continuar`. Marcar uma opção não envia. `Continuar` fica desligado até todas as perguntas terem resposta. Pergunta que aceita várias opções usa caixa quadrada e diz `Pode marcar mais de uma.` Respondida, vira uma linha com a pergunta e a resposta, ou `Pulada`. Se alguém respondeu antes no computador, o cartão some e o aviso diz `Essa pergunta já foi respondida.` Desenho da change [`pergunta-na-conversa`](../openspec/changes/pergunta-na-conversa/proposal.md), ainda não construído.
+
 Conversa do Claude é só leitura: no lugar da caixa, a tela mostra `Este espaço ainda não recebe mensagens pelo celular.` Se o espaço recusa o envio, o mesmo texto aparece no aviso e o prompt fica no campo.
 
 Estados: nova, sem run ainda; rodando; terminada; cancelada; com erro; run já em andamento (`Já existe uma run.`); processo sem resposta.

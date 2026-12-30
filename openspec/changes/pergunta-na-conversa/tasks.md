@@ -3,7 +3,7 @@
 ## 1. Antes do código
 
 - [ ] 1.1 Esperar as rotas da `skills-na-run` no `../workspace-agent`, reler o formato no código e gerar o `code-spec.md`, com um teste por cenário.
-- [ ] 1.2 Desenhar em `docs/design/conversa.html` os estados pergunta com uma escolha, várias perguntas, enviando e respondida, e descrevê-los em `docs/04-telas.md`. Aprovação da pessoa antes do código.
+- [x] 1.2 Desenhar em `docs/design/conversa.html` os estados pergunta com uma escolha, várias perguntas, enviando e respondida, e descrevê-los em `docs/04-telas.md`. Aprovação da pessoa antes do código. Aprovado em 30/12/2026.
 
 ## 2. Leitura
 
