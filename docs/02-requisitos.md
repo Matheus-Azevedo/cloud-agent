@@ -35,7 +35,7 @@ A máquina tem um segredo e um endereço por caminho. A folha Máquina troca de 
 
 A barra mostra o título, o espaço e a conta. A conversa mostra os prompts, a resposta do assistente e as ferramentas seguidas recolhidas numa linha, que abre ao toque. Enquanto a run está em andamento, a tela lê `GET /runs/{agentId}/{runId}` a cada 2 segundos e mostra `Ao vivo`. O prompt seguinte vai para `POST /runs/{agentId}`, na mesma conversa. `409` diz `Já existe uma run.` Sair volta para Espaço com a mesma lista, sem outro pedido.
 
-Conversa do Claude é só leitura: no lugar da caixa do prompt, a tela diz `Este espaço ainda não recebe mensagens pelo celular.`
+Conversa do Claude recebe mensagens quando o espaço chega com `canSend` verdadeiro em `GET /pastas`. Nela, a tela lê também `GET /runs/{agentId}/permissao` e mostra um cartão com `Negar` e `Permitir`, que respondem em `POST /runs/{agentId}/permissao` com `id` e `allow`. Sem `canSend`, ela é só leitura: no lugar da caixa do prompt, a tela diz `Só leitura. Para enviar daqui, ligue “Claude pelo celular” na página Celular do Início.`
 
 Quando a run faz uma pergunta, a tela lê `GET /runs/{agentId}/pergunta` junto com a run e mostra um cartão com as opções, `Pular` e `Continuar`. A resposta vai para `POST /runs/{agentId}/pergunta`. Vale a primeira resposta, do celular ou do editor. Se o editor respondeu antes, o aviso diz `Essa pergunta já foi respondida.`
 

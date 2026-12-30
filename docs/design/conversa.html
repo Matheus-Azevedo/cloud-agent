@@ -428,8 +428,142 @@
 
       <section class="variant">
         <header class="vhead">
+          <h2>Pedido de permissão</h2>
+          <p>
+            O Claude quer agir e espera. A resposta vale só para esta ação. Parar continua
+            disponível.
+          </p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <a class="iconbtn" href="espaco.html" aria-label="Voltar"
+                ><i class="ic i-back"></i
+              ></a>
+              <div style="min-width: 0; flex: 1">
+                <h1 style="font-size: 17px">Revisar o contrato da farmácia</h1>
+                <div class="sub">Orion · Claude Orion</div>
+              </div>
+              <span class="conn dot-only" role="button" aria-label="Caminho em uso: Cabo"></span>
+            </div>
+            <div class="body">
+              <p class="phrase">Rode os testes do contrato.</p>
+              <p class="toolsum">▸ 5 ferramentas</p>
+              <div class="ask">
+                <p class="ask-prompt">Rodar este comando?</p>
+                <p class="sub">Na pasta farmacia</p>
+                <pre class="ask-code">npm test -- contrato</pre>
+                <div class="ask-actions">
+                  <button class="btn" type="button">Negar</button
+                  ><button class="btn btn-primary" type="button">Permitir</button>
+                </div>
+              </div>
+              <span class="live">Ao vivo</span><span class="spacer"></span>
+              <div class="composer">
+                <textarea class="area" rows="2" aria-label="Prompt"></textarea>
+                <div class="bar">
+                  <span class="spacer"></span
+                  ><button class="stop" type="button" aria-label="Parar"></button>
+                </div>
+              </div>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Permissão para um arquivo</h2>
+          <p>Mostra o arquivo e o começo do que será gravado. Texto cortado diz que foi cortado.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <a class="iconbtn" href="espaco.html" aria-label="Voltar"
+                ><i class="ic i-back"></i
+              ></a>
+              <div style="min-width: 0; flex: 1">
+                <h1 style="font-size: 17px">Revisar o contrato da farmácia</h1>
+                <div class="sub">Orion · Claude Orion</div>
+              </div>
+              <span class="conn dot-only" role="button" aria-label="Caminho em uso: Cabo"></span>
+            </div>
+            <div class="body">
+              <p class="phrase">Corrija o erro de estoque.</p>
+              <p class="toolsum">▸ 2 ferramentas</p>
+              <div class="ask">
+                <p class="ask-prompt">Alterar este arquivo?</p>
+                <p class="sub">src/estoque.ts</p>
+                <pre class="ask-code">
+- return saldo
++ return Math.max(saldo, 0)</pre>
+                <div class="ask-actions">
+                  <button class="btn" type="button">Negar</button
+                  ><button class="btn btn-primary" type="button">Permitir</button>
+                </div>
+              </div>
+              <span class="live">Ao vivo</span><span class="spacer"></span>
+              <div class="composer">
+                <textarea class="area" rows="2" aria-label="Prompt"></textarea>
+                <div class="bar">
+                  <span class="spacer"></span
+                  ><button class="stop" type="button" aria-label="Parar"></button>
+                </div>
+              </div>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Depois da resposta</h2>
+          <p>O cartão vira uma linha, no lugar em que estava, e a conversa segue.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <a class="iconbtn" href="espaco.html" aria-label="Voltar"
+                ><i class="ic i-back"></i
+              ></a>
+              <div style="min-width: 0; flex: 1">
+                <h1 style="font-size: 17px">Revisar o contrato da farmácia</h1>
+                <div class="sub">Orion · Claude Orion</div>
+              </div>
+              <span class="conn dot-only" role="button" aria-label="Caminho em uso: Cabo"></span>
+            </div>
+            <div class="body">
+              <p class="phrase">Rode os testes do contrato.</p>
+              <p class="toolsum">▸ 5 ferramentas</p>
+              <p class="sub">Permitido: npm test -- contrato</p>
+              <div class="bubble">Os 14 testes passaram.</div>
+              <span class="badge b-ok" style="align-self: flex-start">Terminada</span
+              ><span class="spacer"></span>
+              <div class="composer">
+                <textarea class="area" rows="2" aria-label="Prompt"></textarea>
+                <div class="bar">
+                  <span class="spacer"></span
+                  ><button class="send" type="button" aria-label="Enviar"></button>
+                </div>
+              </div>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
           <h2>Conversa do Claude</h2>
-          <p>Só leitura por enquanto. No lugar da caixa do prompt, a frase diz por quê.</p>
+          <p>
+            Com “Claude pelo celular” desligado no computador, é só leitura. No lugar da caixa do
+            prompt, a frase diz como ligar.
+          </p>
         </header>
         <div class="bezel">
           <div class="phone">
@@ -450,7 +584,10 @@
               <div class="bubble">O contrato está coerente. Falta só o erro de estoque.</div>
               <span class="badge b-ok" style="align-self: flex-start">Terminada</span>
               <span class="spacer"></span>
-              <p class="sub">Este espaço ainda não recebe mensagens pelo celular.</p>
+              <p class="sub">
+                Só leitura. Para enviar daqui, ligue “Claude pelo celular” na página Celular do
+                Início.
+              </p>
             </div>
             <div class="gesture"></div>
           </div>
@@ -491,7 +628,10 @@ Revise o contrato da API.</textarea>
                 </div>
               </div>
             </div>
-            <div class="notice err">Este espaço ainda não recebe mensagens pelo celular.</div>
+            <div class="notice err">
+              Só leitura. Para enviar daqui, ligue “Claude pelo celular” na página Celular do
+              Início.
+            </div>
             <div class="gesture"></div>
           </div>
         </div>

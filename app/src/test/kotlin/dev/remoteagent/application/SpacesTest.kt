@@ -153,5 +153,9 @@ class SpacesTest {
 
         assertFalse(bench.space("Orion").showsNew)
         assertFalse(bench.space("Vazio").showsNew)
+        bench.catalog.folders = listOf(Folder("Orion", "/i", canSend = false))
+        assertFalse(bench.space("Orion").showsNew)
+        bench.catalog.folders = listOf(Folder("Orion", "/i", canSend = true))
+        assertTrue(bench.space("Orion").showsNew)
     }
 }

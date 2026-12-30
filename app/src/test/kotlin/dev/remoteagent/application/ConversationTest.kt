@@ -228,7 +228,7 @@ class ConversationTest {
         val expected =
             mapOf(
                 LocalRunOutcome.Busy to "Já existe uma run.",
-                LocalRunOutcome.ReadOnly to "Este espaço ainda não recebe mensagens pelo celular.",
+                LocalRunOutcome.ReadOnly to Notices.READ_ONLY,
                 LocalRunOutcome.NeedPrompt to "Informe o prompt.",
                 LocalRunOutcome.MissingFolder to "Esse diretório não está na lista.",
                 LocalRunOutcome.NoPlatformKey to "Sem chave gravada, uma run local não começa.",

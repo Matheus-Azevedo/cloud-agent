@@ -9,6 +9,8 @@ data class Folder(
     val accountName: String? = null,
     val color: String? = null,
     val dirs: List<Directory> = emptyList(),
+    /** Só num espaço Claude: se o computador aceita pedidos do celular. Nulo nos outros e num computador antigo. */
+    val canSend: Boolean? = null,
 ) {
     val accountLabel: String? = accountName ?: account
 
@@ -21,8 +23,10 @@ data class Folder(
             conversation.folder == name
         }
 
+    val isClaude: Boolean = canSend != null || provider == EXTENSION_PROVIDER
+
     fun readOnly(conversations: List<Conversation>): Boolean =
-        provider == EXTENSION_PROVIDER || conversations.any { item -> owns(item) && item.readOnly }
+        canSend != true && (isClaude || conversations.any { item -> owns(item) && item.fromClaude })
 
     companion object {
         const val EXTENSION_PROVIDER: String = "claude-extension"

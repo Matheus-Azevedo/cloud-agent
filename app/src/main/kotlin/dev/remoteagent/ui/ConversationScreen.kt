@@ -59,6 +59,7 @@ fun ConversationScreen(
     onModel: () -> Unit,
     onPick: (Int, Int) -> Unit,
     onAnswer: (Boolean) -> Unit,
+    onAllow: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     Column(
@@ -92,11 +93,15 @@ fun ConversationScreen(
                         is ConversationItem.Answer -> AnswerCard(item.text)
                         is ConversationItem.Asked -> AskedRows(item.rows)
                         is ConversationItem.Tools -> ToolSummary(item)
+                        is ConversationItem.Noted -> Text(text = item.text, color = Muted, fontSize = 14.sp)
                     }
                 }
             }
             form.question?.let { card ->
                 QuestionCard(form = card, enabled = !form.sending, onPick = onPick, onAnswer = onAnswer)
+            }
+            form.permission?.let { card ->
+                PermissionCard(form = card, enabled = !form.sending, onReply = onAllow)
             }
             if (form.keepsReading) {
                 Live(form.liveLabel)

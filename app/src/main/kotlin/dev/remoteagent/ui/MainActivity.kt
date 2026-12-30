@@ -138,6 +138,7 @@ class MainActivity : ComponentActivity() {
                     onModel = { editConversation { form -> form.copy(model = form.model.copy(open = true)) } },
                     onPick = { item, option -> editConversation { form -> form.pick(item, option) } },
                     onAnswer = ::answerQuestion,
+                    onAllow = ::allowAction,
                     onBack = ::goBack,
                 )
                 if (current.form.model.open) {
@@ -395,6 +396,25 @@ class MainActivity : ComponentActivity() {
             if (started == visit) {
                 session = next.withSheet(session.sheet)
                 (next as? Session.Conversation)?.form?.takeIf { shown -> shown.keepsReading }?.let(::watchConversation)
+            }
+        }
+    }
+
+    private fun allowAction(allow: Boolean) {
+        val form = (session as? Session.Conversation)?.form ?: return
+        val card = form.permission ?: return
+        if (form.sending || card.sending != null) {
+            return
+        }
+        // Uma leitura feita antes do envio traria o cartão de volta.
+        watch += 1
+        val started = visit
+        editConversation { shown -> shown.copy(permission = card.copy(sending = allow), notice = null) }
+        inBackground("allow-action", { conversations.allow(form, allow) }) { outcome ->
+            editConversation(started) { shown -> conversations.allowed(shown, allow, outcome) }
+            val shown = (session as? Session.Conversation)?.form
+            if (started == visit && shown != null) {
+                if (outcome == QuestionOutcome.Unreachable) watchConversation(shown) else readConversation(shown)
             }
         }
     }

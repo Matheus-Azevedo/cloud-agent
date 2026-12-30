@@ -11,6 +11,7 @@ data class Reading(
     val fallen: MachineSheet?,
     /** `null` quando esta leitura não pediu a pergunta. */
     val question: QuestionRead? = null,
+    val permission: PermissionRead? = null,
 )
 
 class OpenConversation(
@@ -124,7 +125,7 @@ class OpenConversation(
         val next =
             when (catalog.cancel(machine.address, machine.secret, agentId, runId)) {
                 LocalCancel.Cancelled -> {
-                    form.copy(status = "cancelled", question = null, notice = null, noticeIsError = false)
+                    form.copy(status = "cancelled", question = null, permission = null, notice = null, noticeIsError = false)
                 }
 
                 LocalCancel.NotRunning -> {
@@ -150,9 +151,13 @@ class OpenConversation(
         if (!transcript.reachable) {
             return Reading(runId, transcript, machines.fallen())
         }
-        val asks = transcript.status == "running" && form.asksQuestion && !form.readOnly
+        val waits = transcript.status == "running" && !form.readOnly
+        val permission =
+            if (waits && form.isClaude) catalog.permission(machine.address, machine.secret, agentId) else null
+        // O Claude espera uma coisa por vez.
+        val asks = waits && form.asksQuestion && permission !is PermissionRead.Pending
         val question = if (asks) catalog.question(machine.address, machine.secret, agentId) else null
-        return Reading(runId, transcript, null, question)
+        return Reading(runId, transcript, null, question, permission)
     }
 
     /** Envia a resposta do cartão ou, com `skip`, pula a pergunta. */
@@ -175,10 +180,46 @@ class OpenConversation(
         val card = form.question ?: return form
         val open = form.copy(question = card.copy(sending = null))
         return when (outcome) {
-            QuestionOutcome.Accepted -> form.copy(question = null, answered = form.answered + card.answered(skip))
+            QuestionOutcome.Accepted -> form.copy(question = null).keeping(card.answered(skip))
             QuestionOutcome.Late -> form.copy(question = null).told(Notices.QUESTION_DONE, error = true)
             QuestionOutcome.Incomplete -> open.told(Notices.QUESTION_INCOMPLETE, error = true)
             QuestionOutcome.Unreachable -> open.told(Notices.UNREACHABLE, error = true)
+        }
+    }
+
+    /** O Claude não manda a linha da pergunta: a resposta fica no lugar em que foi dada. */
+    private fun ConversationForm.keeping(answer: AnsweredQuestion): ConversationForm =
+        if (isClaude) noted(ConversationItem.Asked(answer.rows)) else copy(answered = answered + answer)
+
+    /** Permite ou nega a ação que o Claude pediu. Vale só para ela. */
+    fun allow(
+        form: ConversationForm,
+        allow: Boolean,
+    ): QuestionOutcome {
+        val agentId = form.agentId ?: return QuestionOutcome.Unreachable
+        val card = form.permission ?: return QuestionOutcome.Late
+        val machine = store.load() ?: return QuestionOutcome.Unreachable
+        return catalog.allow(machine.address, machine.secret, agentId, card.permission.id, allow)
+    }
+
+    fun allowed(
+        form: ConversationForm,
+        allow: Boolean,
+        outcome: QuestionOutcome,
+    ): ConversationForm {
+        val card = form.permission ?: return form
+        return when (outcome) {
+            QuestionOutcome.Accepted -> {
+                form.copy(permission = null).noted(card.done(allow))
+            }
+
+            QuestionOutcome.Late -> {
+                form.copy(permission = null).told(Notices.PERMISSION_DONE, error = true)
+            }
+
+            QuestionOutcome.Incomplete, QuestionOutcome.Unreachable -> {
+                form.copy(permission = card.copy(sending = null)).told(Notices.UNREACHABLE, error = true)
+            }
         }
     }
 
@@ -203,6 +244,7 @@ class OpenConversation(
                 lines = reading.transcript.lines,
                 status = reading.transcript.status,
                 question = form.questionAfter(reading),
+                permission = form.permissionAfter(reading),
                 asksQuestion = form.asksQuestion && reading.question != QuestionRead.Unsupported,
                 notice = form.notice.takeUnless { recovered },
                 noticeIsError = form.noticeIsError && !recovered,
@@ -211,6 +253,21 @@ class OpenConversation(
     }
 
     fun close(form: ConversationForm): Session = Session.Space(form.spaceAfter())
+
+    private fun ConversationForm.permissionAfter(reading: Reading): PermissionForm? =
+        when (val read = reading.permission) {
+            is PermissionRead.Pending -> {
+                permission?.takeIf { card -> card.permission.id == read.permission.id } ?: PermissionForm(read.permission)
+            }
+
+            PermissionRead.Unreachable -> {
+                permission
+            }
+
+            PermissionRead.None, null -> {
+                null
+            }
+        }
 
     /** A mesma pergunta relida mantém o que a pessoa marcou. */
     private fun ConversationForm.questionAfter(reading: Reading): QuestionForm? =

@@ -21,6 +21,11 @@ sealed class ConversationItem {
         val rows: List<AnswerRow>,
     ) : ConversationItem()
 
+    /** A linha que fica depois de permitir ou negar. */
+    data class Noted(
+        val text: String,
+    ) : ConversationItem()
+
     data class Tools(
         val uses: List<ToolUse>,
     ) : ConversationItem() {
@@ -28,10 +33,17 @@ sealed class ConversationItem {
     }
 }
 
+/** O que esta visita acrescenta à conversa, depois das `after` primeiras linhas do computador. */
+data class Note(
+    val item: ConversationItem,
+    val after: Int,
+)
+
 /** O que a tela mostra. Linhas sem desenho, como `thinking`, não separam um grupo de ferramentas. */
 fun conversationItems(
     lines: List<ConversationLine>,
     answered: List<AnsweredQuestion> = emptyList(),
+    notes: List<Note> = emptyList(),
 ): List<ConversationItem> {
     val given = answersByLine(lines, answered)
     val items = mutableListOf<ConversationItem>()
@@ -43,8 +55,13 @@ fun conversationItems(
             tools = mutableListOf()
         }
     }
-    joined(lines).forEach { line ->
+    joined(lines.withNotes(notes)).forEach { line ->
         when {
+            line.kind == NOTE -> {
+                flush()
+                items += notes[line.text.toInt()].item
+            }
+
             line.kind == "tool" && line.name.isNotBlank() -> {
                 tools.receive(line)
             }
@@ -70,6 +87,14 @@ fun conversationItems(
     // A resposta aparece na hora. A linha do computador chega na leitura seguinte.
     given.filterNotNull().forEach { late -> items += ConversationItem.Asked(late.rows) }
     return items
+}
+
+private fun List<ConversationLine>.withNotes(notes: List<Note>): List<ConversationLine> {
+    val merged = toMutableList()
+    notes.withIndex().reversed().forEach { (index, note) ->
+        merged.add(note.after.coerceAtMost(size), ConversationLine(NOTE, text = index.toString()))
+    }
+    return merged
 }
 
 /**
@@ -100,3 +125,4 @@ private fun MutableList<ToolUse>.receive(line: ConversationLine) {
 }
 
 private const val RUNNING = "running"
+private const val NOTE = "note"

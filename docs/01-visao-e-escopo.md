@@ -33,7 +33,7 @@ O app fala só com o endereço do `workspace-agent`. Não chama `https://api.cur
 - Conversa lida a cada 2 segundos enquanto está aberta.
 - Prompt seguinte, comandos da pasta e `Parar`.
 - Modelo escolhido na conversa nova, com `Auto` em primeiro.
-- Conversa do Claude só para leitura.
+- Conversa do Claude: leitura sempre; envio, pergunta, permissão e `Parar` com `Claude pelo celular` ligado no computador.
 
 ## Projeto irmão
 
@@ -41,7 +41,7 @@ O processo que abre a run na pasta desta máquina é o repositório `workspace-a
 
 ## Próximo passo
 
-Fora deste corte: o `workspace-agent` enviar o provedor, a conta, a cor e os diretórios de cada espaço, e o título e a data das conversas. O app já lê esses campos. Enquanto eles não chegam, mostra só o nome do espaço e o estado. Mandar prompt em conversa do Claude também fica para depois. Cada parte entra numa change própria, e trocar a leitura a cada 2 segundos por um stream pede outro ADR.
+Fora deste corte: o `workspace-agent` enviar o provedor, a conta, a cor e os diretórios de cada espaço, e o título e a data das conversas. O app já lê esses campos. Enquanto eles não chegam, mostra só o nome do espaço e o estado. Cada parte entra numa change própria, e trocar a leitura a cada 2 segundos por um stream pede outro ADR.
 
 ## Fora do primeiro corte
 

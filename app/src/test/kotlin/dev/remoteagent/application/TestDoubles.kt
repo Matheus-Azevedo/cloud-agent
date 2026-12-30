@@ -35,6 +35,7 @@ internal class FakeCatalog : FoldersCatalog {
     var savesModel: Boolean = true
     var question: QuestionRead = QuestionRead.None
     var answered: QuestionOutcome = QuestionOutcome.Accepted
+    var permission: PermissionRead = PermissionRead.None
     val answers: MutableMap<String, FolderRead> = mutableMapOf()
 
     /** Quando preenchido, qualquer outro segredo é recusado. */
@@ -136,6 +137,26 @@ internal class FakeCatalog : FoldersCatalog {
         answers: List<String>?,
     ): QuestionOutcome {
         calls += "POST /runs/$agentId/pergunta $questionId ${answers ?: "skip"}"
+        return answered
+    }
+
+    override fun permission(
+        address: String,
+        secret: String,
+        agentId: String,
+    ): PermissionRead {
+        calls += "GET /runs/$agentId/permissao"
+        return permission
+    }
+
+    override fun allow(
+        address: String,
+        secret: String,
+        agentId: String,
+        permissionId: String,
+        allow: Boolean,
+    ): QuestionOutcome {
+        calls += "POST /runs/$agentId/permissao $permissionId $allow"
         return answered
     }
 

@@ -7,6 +7,7 @@ import dev.remoteagent.application.LocalCancel
 import dev.remoteagent.application.LocalModels
 import dev.remoteagent.application.LocalRunOutcome
 import dev.remoteagent.application.ModelParamSelection
+import dev.remoteagent.application.PermissionRead
 import dev.remoteagent.application.QuestionOutcome
 import dev.remoteagent.application.QuestionRead
 import dev.remoteagent.application.Transcript
@@ -123,6 +124,27 @@ class FoldersClient(
     ): QuestionOutcome {
         val request =
             answerRequest(secret, address, agentId, questionId, answers) ?: return QuestionOutcome.Unreachable
+        return read(request) { status, _ -> answerFrom(status) }
+    }
+
+    override fun permission(
+        address: String,
+        secret: String,
+        agentId: String,
+    ): PermissionRead {
+        val request = permissionRequest(secret, address, agentId) ?: return PermissionRead.Unreachable
+        return read(request) { status, body -> permissionFrom(status, body) }
+    }
+
+    override fun allow(
+        address: String,
+        secret: String,
+        agentId: String,
+        permissionId: String,
+        allow: Boolean,
+    ): QuestionOutcome {
+        val request =
+            allowRequest(secret, address, agentId, permissionId, allow) ?: return QuestionOutcome.Unreachable
         return read(request) { status, _ -> answerFrom(status) }
     }
 

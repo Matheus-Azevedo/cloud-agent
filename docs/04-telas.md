@@ -39,7 +39,9 @@ O campo do prompt fica numa caixa presa ao fim da tela. Em conversa nova, o chip
 
 Quando a run faz uma pergunta, um cartão aparece no fim da conversa com o texto, as opções, `Pular` e `Continuar`. Marcar uma opção não envia. `Continuar` fica desligado até todas as perguntas terem resposta. Pergunta que aceita várias opções usa caixa quadrada e diz `Pode marcar mais de uma.` Respondida, vira uma linha com a pergunta e a resposta, ou `Pulada`. Se alguém respondeu antes no computador, o cartão some e o aviso diz `Essa pergunta já foi respondida.` Desenho da change [`pergunta-na-conversa`](../openspec/changes/archive/2026-12-30-pergunta-na-conversa/proposal.md).
 
-Conversa do Claude é só leitura: no lugar da caixa, a tela mostra `Este espaço ainda não recebe mensagens pelo celular.` Se o espaço recusa o envio, o mesmo texto aparece no aviso e o prompt fica no campo.
+Num espaço Claude, com `Claude pelo celular` ligado no computador, a Conversa envia, responde e para como as outras, sem o chip do modelo. Quando o Claude pede licença para agir, um cartão mostra o título, o lugar e o começo do que ele vai fazer, com `Negar` e `Permitir`. A resposta vale só para aquela ação e vira uma linha, como `Permitido: npm test`. Se alguém respondeu antes no computador, o cartão some e o aviso diz `Esse pedido já foi respondido.`
+
+Com a função desligada, a Conversa do Claude é só leitura: no lugar da caixa, a tela mostra `Só leitura. Para enviar daqui, ligue “Claude pelo celular” na página Celular do Início.` Se o espaço recusa o envio, o mesmo texto aparece no aviso e o prompt fica no campo.
 
 Estados: nova, sem run ainda; rodando; terminada; cancelada; com erro; run já em andamento (`Já existe uma run.`); processo sem resposta.
 

@@ -9,6 +9,7 @@ import dev.remoteagent.application.ModelParamSelection
 import dev.remoteagent.application.ModelParameter
 import dev.remoteagent.application.ModelParameterValue
 import dev.remoteagent.application.Notices
+import dev.remoteagent.application.PermissionRead
 import dev.remoteagent.application.QuestionOutcome
 import dev.remoteagent.application.QuestionRead
 import dev.remoteagent.application.Transcript
@@ -17,6 +18,7 @@ import dev.remoteagent.domain.ConversationLine
 import dev.remoteagent.domain.Directory
 import dev.remoteagent.domain.Folder
 import dev.remoteagent.domain.FolderCommand
+import dev.remoteagent.domain.Permission
 import dev.remoteagent.domain.Question
 import dev.remoteagent.domain.QuestionItem
 import dev.remoteagent.domain.machineAddress
@@ -53,6 +55,7 @@ private class FolderBody(
     val accountName: String? = null,
     val color: String? = null,
     val dirs: List<DirectoryBody>? = null,
+    val canSend: Boolean? = null,
 )
 
 @Serializable
@@ -218,6 +221,7 @@ fun foldersFrom(
                             .orEmpty()
                             .filter { dir -> dir.name.isNotBlank() && dir.path.isNotBlank() }
                             .map { dir -> Directory(dir.name, dir.path) },
+                    canSend = item.canSend,
                 )
             }
         }
@@ -559,6 +563,77 @@ fun answerFrom(status: Int): QuestionOutcome =
         409 -> QuestionOutcome.Late
         else -> QuestionOutcome.Unreachable
     }
+
+@Serializable
+private class PermissionBody(
+    val id: String = "",
+    val title: String = "",
+    val where: String = "",
+    val preview: String = "",
+    val truncated: Boolean = false,
+)
+
+@Serializable
+private class AllowBody(
+    val id: String,
+    val allow: Boolean,
+)
+
+fun permissionRequest(
+    secret: String,
+    address: String,
+    agentId: String,
+): Request? {
+    val url = endpoint(address, "runs/$agentId/permissao") ?: return null
+    return Request
+        .Builder()
+        .url(url)
+        .header("Authorization", "Bearer $secret")
+        .get()
+        .build()
+}
+
+fun permissionFrom(
+    status: Int,
+    body: String,
+): PermissionRead {
+    // `404` é um computador que ainda não tem a rota.
+    if (status == 204 || status == 404) {
+        return PermissionRead.None
+    }
+    if (status != 200) {
+        return PermissionRead.Unreachable
+    }
+    val parsed =
+        try {
+            foldersJson.decodeFromString<PermissionBody>(body)
+        } catch (error: IllegalArgumentException) {
+            return PermissionRead.Unreachable
+        }
+    if (parsed.id.isBlank() || parsed.title.isBlank()) {
+        return PermissionRead.None
+    }
+    return PermissionRead.Pending(
+        Permission(parsed.id, parsed.title, parsed.where, parsed.preview, parsed.truncated),
+    )
+}
+
+fun allowRequest(
+    secret: String,
+    address: String,
+    agentId: String,
+    permissionId: String,
+    allow: Boolean,
+): Request? {
+    val url = endpoint(address, "runs/$agentId/permissao") ?: return null
+    val body = foldersJson.encodeToString(AllowBody(permissionId, allow))
+    return Request
+        .Builder()
+        .url(url)
+        .header("Authorization", "Bearer $secret")
+        .post(body.toRequestBody(jsonType))
+        .build()
+}
 
 @Serializable
 private class LocalModelsBody(

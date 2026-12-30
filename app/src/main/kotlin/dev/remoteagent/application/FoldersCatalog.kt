@@ -4,6 +4,7 @@ import dev.remoteagent.domain.Conversation
 import dev.remoteagent.domain.ConversationLine
 import dev.remoteagent.domain.Folder
 import dev.remoteagent.domain.FolderCommand
+import dev.remoteagent.domain.Permission
 import dev.remoteagent.domain.Question
 
 sealed class FolderRead {
@@ -70,6 +71,17 @@ sealed class QuestionRead {
     data object Unreachable : QuestionRead()
 }
 
+sealed class PermissionRead {
+    data class Pending(
+        val permission: Permission,
+    ) : PermissionRead()
+
+    data object None : PermissionRead()
+
+    data object Unreachable : PermissionRead()
+}
+
+/** Vale para a pergunta e para a permissão. */
 enum class QuestionOutcome { Accepted, Late, Incomplete, Unreachable }
 
 /** `sendId` é o mesmo ao repetir um envio que não teve resposta: o computador devolve a run que já abriu. */
@@ -133,6 +145,20 @@ interface FoldersCatalog {
         agentId: String,
         questionId: String,
         answers: List<String>?,
+    ): QuestionOutcome
+
+    fun permission(
+        address: String,
+        secret: String,
+        agentId: String,
+    ): PermissionRead
+
+    fun allow(
+        address: String,
+        secret: String,
+        agentId: String,
+        permissionId: String,
+        allow: Boolean,
     ): QuestionOutcome
 
     fun commands(

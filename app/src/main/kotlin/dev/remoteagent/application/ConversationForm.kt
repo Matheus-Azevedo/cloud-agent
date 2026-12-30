@@ -31,9 +31,13 @@ data class ConversationForm(
     val asksQuestion: Boolean = true,
     val answered: List<AnsweredQuestion> = emptyList(),
     val attempt: SendAttempt? = null,
+    val permission: PermissionForm? = null,
+    /** O que a pessoa respondeu nesta visita a um espaço Claude, no lugar em que respondeu. */
+    val notes: List<Note> = emptyList(),
 ) {
     val isNew: Boolean = agentId == null
-    val readOnly: Boolean = agentId?.startsWith("ext-") == true
+    val isClaude: Boolean = space.folder.isClaude || Conversation.isClaude(agentId)
+    val readOnly: Boolean = isClaude && space.folder.canSend != true
     val title: String =
         name?.takeIf { value -> value.isNotBlank() }
             ?: lines
@@ -45,8 +49,11 @@ data class ConversationForm(
     val subtitle: String = listOfNotNull(space.folder.name, space.folder.accountLabel).joinToString(" · ")
     val link: Link = space.spaces.link
     val phrase: String? =
-        "O que o agente deve fazer em $folder? Digite / para ver os comandos.".takeIf { isNew && lines.isEmpty() }
-    val showsModel: Boolean = isNew
+        "O que o agente deve fazer em $folder?${if (isClaude) "" else " Digite / para ver os comandos."}"
+            .takeIf { isNew && lines.isEmpty() }
+
+    /** O modelo do Claude é o da conta, escolhido na extensão. */
+    val showsModel: Boolean = isNew && !isClaude
 
     /** O motivo que o computador mandou com o fim da run, como o limite de uso da conta. */
     val endReason: String? =
@@ -60,9 +67,9 @@ data class ConversationForm(
     val liveLabel: String = "Ao vivo"
     val busy: Boolean = sending || status == "running"
     val sendEnabled: Boolean = prompt.isNotBlank() && !busy && !model.saving && !readOnly
-    val canStop: Boolean = busy && agentId != null && runId != null && question?.sending == null
+    val canStop: Boolean = busy && agentId != null && runId != null && question?.sending == null && permission?.sending == null
     val keepsReading: Boolean = status == "running"
-    val items: List<ConversationItem> = conversationItems(lines, answered)
+    val items: List<ConversationItem> = conversationItems(lines, answered, notes)
     val endLabel: String? =
         status?.takeIf { value -> value.isNotBlank() && !busy && !isNew }?.let(::conversationStatusLabel)
     val commandFilter: String? =
@@ -104,6 +111,8 @@ data class ConversationForm(
         text: String,
         error: Boolean,
     ): ConversationForm = copy(notice = text, noticeIsError = error)
+
+    fun noted(item: ConversationItem): ConversationForm = copy(notes = notes + Note(item, lines.count { line -> line.kind != "status" }))
 
     fun linked(link: Link): ConversationForm = copy(space = space.copy(spaces = space.spaces.copy(link = link)))
 

@@ -17,7 +17,7 @@ Ele é o par do [`workspace-agent`](https://github.com/Matheus-Azevedo/workspace
 - Para a run.
 - Conecta por cabo USB, Wi-Fi cifrado ou túnel, e troca de caminho sem pedir o segredo de novo.
 
-A conversa de um espaço Claude aparece só para leitura.
+Num espaço Claude, a conversa vem só para leitura. Com «Claude pelo celular» ligado no computador, o app também envia, responde, permite ou nega cada ação e para. A função é experimental.
 
 ## Instalar
 

@@ -17,8 +17,12 @@ data class Conversation(
     val running: Boolean = status == "running"
     val failed: Boolean = status == "error" || status == "failed"
 
-    // As conversas da extensão do Claude chegam com este prefixo e o workspace-agent só as deixa ler.
-    val readOnly: Boolean = agentId.startsWith("ext-")
+    val fromClaude: Boolean = isClaude(agentId)
+
+    companion object {
+        /** As conversas da extensão do Claude chegam com este prefixo. */
+        fun isClaude(agentId: String?): Boolean = agentId?.startsWith("ext-") == true
+    }
 }
 
 data class ConversationLine(
