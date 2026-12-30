@@ -60,6 +60,22 @@ Enquanto a run está `running` e a tela está visível, a tela SHALL mostrar `Ao
 - **WHEN** a última linha de estado é `running`
 - **THEN** a tela mostra `Ao vivo` e repete o `GET`
 
+## MODIFIED Requirements
+
+### Requirement: Leitura mostra o texto
+
+A resposta `200` do `GET /runs/{agentId}/{runId}` SHALL mostrar cada linha `user` como o prompt enviado e cada linha `assistant` num cartão, com negrito, código e lista aplicados. As linhas `tool` seguem o requisito Ferramentas recolhidas, e o estado `running` segue o requisito Ao vivo. Não há serviço em primeiro plano.
+
+#### Scenario: Texto e ferramenta
+
+- **WHEN** o `GET` traz uma linha `user` com `explica o teste`, uma linha `assistant` com `olha o teste` e uma linha `tool` com nome `Shell` e estado `done`
+- **THEN** a tela mostra `explica o teste`, `olha o teste` e uma linha de ferramentas que, ao toque, mostra `Shell` com `concluída`
+
+#### Scenario: Sair para
+
+- **WHEN** a pessoa sai da conversa enquanto o estado é `running`
+- **THEN** o app não repete o `GET`
+
 ## REMOVED Requirements
 
 ### Requirement: Lista abaixo das pastas

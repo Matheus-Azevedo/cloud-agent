@@ -32,5 +32,5 @@
 ## 5. Fechamento
 
 - [x] 5.1 Remover `FoldersScreen.kt`, `FoldersForm.kt`, `OpenFolders.kt` e os testes que só cobrem Diretório local.
-- [ ] 5.2 `./gradlew test installDebug` e teste no aparelho pelo cabo: trocar para Wi-Fi e voltar, abrir um espaço, abrir uma conversa rodando, enviar um prompt e parar.
-- [ ] 5.3 Atualizar `docs/03` com as telas novas. O desenho e o `docs/04-telas.md` já estão na versão nova.
+- [ ] 5.2 `./gradlew test installDebug` e teste no aparelho pelo cabo: trocar para Wi-Fi e voltar, abrir um espaço, abrir uma conversa rodando, enviar um prompt e parar. Feito em 30/12/2026, menos `Parar`: falta testar com uma run real, porque a conta do Cursor do espaço está no limite de uso. O teste automático cobre o caso com um computador simulado.
+- [x] 5.3 Atualizar `docs/03` com as telas novas. O desenho e o `docs/04-telas.md` já estão na versão nova.

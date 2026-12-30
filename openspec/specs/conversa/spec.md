@@ -2,46 +2,18 @@
 
 ## Purpose
 
-Abrir, ler, continuar e listar a conversa local de uma pasta.
+Ler, continuar e parar uma conversa, com as ferramentas recolhidas, a escolha do modelo e a conversa só leitura.
 
 ## Requirements
 
-### Requirement: Lista abaixo das pastas
-
-Com pastas na tela, o app SHALL pedir `GET /conversas` e SHALL mostrar cada item abaixo das pastas, com a pasta e o estado. A lista de pastas SHALL levar o rótulo `Diretórios`. A lista de conversas SHALL levar o rótulo `Conversas`. Lista vazia SHALL mostrar `Nenhuma conversa ainda.` Runs em andamento e as que já terminaram SHALL aparecer. O pedido SHALL usar o segredo da máquina e SHALL NOT pedir `api.cursor.com`.
-
-#### Scenario: Duas conversas
-
-- **WHEN** `GET /conversas` responde `200` com `Acme Direct` em andamento e `Acme Direct` terminada
-- **THEN** a tela mostra o rótulo `Diretórios`, as pastas, o rótulo `Conversas` e as duas linhas, cada uma com a pasta e o estado, e não há pedido a `api.cursor.com`
-
-#### Scenario: Nenhuma conversa
-
-- **WHEN** `GET /conversas` responde `200` com `conversations` vazio
-- **THEN** a tela mostra o rótulo `Conversas` e `Nenhuma conversa ainda.`
-
-### Requirement: Linha abre a conversa
-
-Tocar numa conversa SHALL abrir a tela dessa run e SHALL pedir `GET /runs/{agentId}/{runId}`. O toque SHALL NOT enviar `POST /runs`.
-
-#### Scenario: Abrir a linha
-
-- **WHEN** a pessoa toca na conversa `agent-1` / `run-1` da pasta `Acme Direct`
-- **THEN** a tela é a conversa dessa pasta e o pedido é `GET /runs/agent-1/run-1`, sem `POST /runs`
-
 ### Requirement: Leitura mostra o texto
 
-A resposta `200` do `GET /runs/{agentId}/{runId}` SHALL mostrar cada linha `user` como o prompt enviado e cada linha `assistant` num cartão, com negrito, código e lista aplicados. Linhas `tool` seguidas SHALL aparecer uma vez por nome, com o estado em português. Estado `running` SHALL mostrar `Processando.` A tela visível com estado `running` SHALL repetir o `GET`. Sair da tela SHALL parar. Não há serviço em primeiro plano.
+A resposta `200` do `GET /runs/{agentId}/{runId}` SHALL mostrar cada linha `user` como o prompt enviado e cada linha `assistant` num cartão, com negrito, código e lista aplicados. As linhas `tool` seguem o requisito Ferramentas recolhidas, e o estado `running` segue o requisito Ao vivo. Não há serviço em primeiro plano.
 
 #### Scenario: Texto e ferramenta
 
 - **WHEN** o `GET` traz uma linha `user` com `explica o teste`, uma linha `assistant` com `olha o teste` e uma linha `tool` com nome `Shell` e estado `done`
-- **THEN** a tela mostra `explica o teste`, `olha o teste` e `Shell` com `concluída`
-
-#### Scenario: Processando
-
-- **WHEN** a última linha de estado é `running` e a tela continua visível
-- **THEN** a tela mostra `Processando.` e repete o `GET`
+- **THEN** a tela mostra `explica o teste`, `olha o teste` e uma linha de ferramentas que, ao toque, mostra `Shell` com `concluída`
 
 #### Scenario: Sair para
 
@@ -102,3 +74,63 @@ O código da conversa em `dev.remoteagent.domain` SHALL NOT importar Android, HT
 
 - **WHEN** a fonte da conversa é lida
 - **THEN** ela não importa `android`, `okhttp3`, `java.net` nem `javax.crypto`
+
+### Requirement: Barra com título e espaço
+
+A barra da Conversa SHALL mostrar o título da conversa e, embaixo, o espaço e a conta. Sem `title`, o título SHALL ser o primeiro prompt, numa linha. Conversa nova SHALL mostrar `Nova conversa`. `Voltar` SHALL voltar para Espaço com a mesma lista, sem outro pedido.
+
+#### Scenario: Conversa com título
+
+- **WHEN** a conversa `Remover a Cloud Agents API do app` de `Projetos` (Cursor Pessoal) abre
+- **THEN** a barra mostra esse título e `Projetos · Cursor Pessoal`
+
+### Requirement: Ferramentas recolhidas
+
+As linhas `tool` seguidas SHALL virar uma linha `▸ N ferramentas`. Tocar nela SHALL mostrar cada ferramenta com o nome e o estado em português. Tocar de novo SHALL recolher. A linha de fim de uma ferramenta SHALL fechar a linha `running` aberta com o mesmo nome, e as duas SHALL contar como uma. Linhas que a tela não mostra, como `thinking`, SHALL NOT separar o grupo.
+
+#### Scenario: Início e fim da mesma ferramenta
+
+- **WHEN** chegam `shell` `running`, `thinking`, `shell` `completed` e `edit` `completed`
+- **THEN** a tela mostra `▸ 2 ferramentas`
+
+#### Scenario: Doze ferramentas
+
+- **WHEN** a resposta tem doze linhas `tool` seguidas
+- **THEN** a tela mostra `▸ 12 ferramentas` e não mostra os nomes até o toque
+
+### Requirement: Modelo no prompt
+
+A caixa do prompt de uma conversa nova SHALL ter um chip com o modelo escolhido. Conversa com `agentId` SHALL NOT mostrar o chip. Tocar no chip SHALL abrir a folha Modelo com a lista de `GET /modelos` e a frase `Vale para as novas conversas deste celular.` Escolher SHALL pedir `POST /modelos` e SHALL mudar o chip. Sem `GET /modelos`, o chip SHALL mostrar `Auto`.
+
+#### Scenario: Trocar o modelo
+
+- **WHEN** a conversa é nova e a pessoa toca no chip `Auto` e escolhe `Opus`
+- **THEN** o pedido é `POST /modelos` com `Opus` e o chip mostra `Opus`
+
+#### Scenario: Conversa já aberta
+
+- **WHEN** a conversa `agent-1` abre
+- **THEN** a caixa do prompt não mostra o chip do modelo
+
+### Requirement: Conversa só leitura
+
+Conversa cujo `agentId` começa com `ext-` SHALL mostrar `Este espaço ainda não recebe mensagens pelo celular.` no lugar da caixa do prompt e SHALL NOT pedir `POST`. Envio que recebe `409` de só leitura SHALL mostrar o mesmo texto no aviso e SHALL manter o prompt no campo.
+
+#### Scenario: Conversa do Claude
+
+- **WHEN** a conversa `ext-1` abre
+- **THEN** a tela mostra a resposta e `Este espaço ainda não recebe mensagens pelo celular.`, sem a caixa do prompt
+
+#### Scenario: Envio recusado
+
+- **WHEN** a pessoa envia `revise o contrato` numa conversa nova e o `POST /runs` responde `409` de só leitura
+- **THEN** o aviso mostra `Este espaço ainda não recebe mensagens pelo celular.` e o campo continua com `revise o contrato`
+
+### Requirement: Ao vivo
+
+Enquanto a run está `running` e a tela está visível, a tela SHALL mostrar `Ao vivo` com o ponto azul e SHALL repetir o `GET /runs/{agentId}/{runId}` a cada 2 segundos. Sair da tela SHALL parar.
+
+#### Scenario: Run em andamento
+
+- **WHEN** a última linha de estado é `running`
+- **THEN** a tela mostra `Ao vivo` e repete o `GET`

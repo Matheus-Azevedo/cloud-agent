@@ -57,7 +57,7 @@ Falha do `gh` não bloqueia o comando. Trabalho sem change (caderno, decisão) n
 
 - Quatro camadas: domínio, aplicação, adaptadores, tela. Detalhe no [ADR-004](adr/ADR-004-camadas-testes-e-review.md).
 - O domínio não abre HTTP, não lê o Keystore e não importa Android.
-- Casos de uso por tela: `OpenFolders` (caminho, lista, modelo, desconectar) e `OpenConversation` (abrir, enviar, comandos, acompanhar, parar).
+- Casos de uso por tela: `OpenMachine` (conectar, trocar de caminho, endereço, esquecer), `OpenSpaces` (espaços, conversas do espaço, nova conversa) e `OpenConversation` (enviar, comandos, modelo, acompanhar, parar).
 - Identificadores de código em inglês. Texto da tela, docs e commits em português.
 - Mudança em código da app inclui teste.
 - O app fala só com o `workspace-agent`. Não chamar `api.cursor.com`. Não implementar Remote Control.

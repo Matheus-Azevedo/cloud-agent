@@ -1,6 +1,6 @@
 # Visão e escopo
 
-**Data:** 2026-12-01, revista em 2026-12-25 ([ADR-007](adr/ADR-007-so-workspace-agent.md))  
+**Data:** 2026-12-01, revista em 2026-12-30 ([ADR-007](adr/ADR-007-so-workspace-agent.md))  
 **Estado:** aceite para o primeiro corte
 
 ## Por que o app existe
@@ -15,9 +15,9 @@ Não há chave do projeto. Não há conta compartilhada. Não há revenda de ace
 
 ## O que a solução faz
 
-- Guarda o endereço e o segredo da máquina, cifrados no aparelho.
-- Lista os diretórios que o `workspace-agent` já guardou e as conversas que ele devolve.
-- Abre uma run num diretório com um prompt.
+- Guarda o segredo da máquina e um endereço por caminho (`Cabo`, `Wi-Fi` e `Túnel`), cifrados no aparelho.
+- Lista os espaços que o `workspace-agent` já guardou e as conversas de cada um.
+- Abre uma run num espaço com um prompt.
 - Mostra a conversa e manda o prompt seguinte na mesma conversa.
 - Mostra os comandos da pasta quando o prompt começa com `/`.
 - Escolhe o modelo da run local, gravado no `workspace-agent`.
@@ -27,11 +27,13 @@ O app fala só com o endereço do `workspace-agent`. Não chama `https://api.cur
 
 ## Primeiro corte
 
-- Abertura direto em Diretório local. Sem endereço gravado, escolha de `Cabo`, `Wi-Fi` ou `Túnel`, com endereço e segredo.
-- Lista de diretórios e de conversas, com `Atualizar` e `Desconectar`.
-- Conversa da pasta lida a cada 2 segundos enquanto está aberta.
+- Conectar na primeira vez, com `Cabo`, `Wi-Fi` ou `Túnel`, endereço e segredo. Depois, a abertura é em Espaços.
+- Folha Máquina: trocar de caminho sem repetir o segredo, incluir ou editar endereço e esquecer a máquina.
+- Espaços em cartões e, em cada Espaço, as conversas agrupadas por dia. Puxar a lista atualiza.
+- Conversa lida a cada 2 segundos enquanto está aberta.
 - Prompt seguinte, comandos da pasta e `Parar`.
-- Seletor de modelo da run local, com o padrão da conta em primeiro.
+- Modelo escolhido na conversa nova, com `Auto` em primeiro.
+- Conversa do Claude só para leitura.
 
 ## Projeto irmão
 
@@ -39,14 +41,14 @@ O processo que abre a run na pasta desta máquina é o repositório `workspace-a
 
 ## Próximo passo
 
-Fora deste corte: listar no celular as conversas do `workspace-agent` por espaço e conta, nas runs do Cursor e na extensão do Claude, abrir, mandar prompt e acompanhar ao vivo. Cada parte entra numa change própria, e o acompanhamento ao vivo pede outro ADR.
+Fora deste corte: o `workspace-agent` enviar o provedor, a conta, a cor e os diretórios de cada espaço, e o título e a data das conversas. O app já lê esses campos. Enquanto eles não chegam, mostra só o nome do espaço e o estado. Mandar prompt em conversa do Claude também fica para depois. Cada parte entra numa change própria, e trocar a leitura a cada 2 segundos por um stream pede outro ADR.
 
 ## Fora do primeiro corte
 
 - O código do `workspace-agent`. Ele tem o próprio repositório e a própria fundação.
 - Remote Control, o pareamento do app de iOS, o comando `/remote` e qualquer protocolo não publicado.
 - Conexão direta com a nuvem da plataforma. Saiu pelo [ADR-007](adr/ADR-007-so-workspace-agent.md).
-- Acompanhar ao vivo e aviso com o app fechado.
+- Stream da resposta e aviso com o app fechado.
 - Editor, terminal e navegador de arquivos.
 - Diff, merge e artefatos.
 - Cadastrar ou retirar diretório pelo celular. Isso fica na página do processo, no computador.
@@ -59,7 +61,8 @@ Fora deste corte: listar no celular as conversas do `workspace-agent` por espaç
 | Workspace agent | Processo em Python no repositório irmão. Executa uma run nova na pasta. A janela dele configura pastas, chave, segredo e túnel |
 | Endereço        | URL do `workspace-agent` que o celular alcança: cabo, rede local ou túnel                                                      |
 | Segredo         | Valor da página Celular do `workspace-agent`. Vai no header `Authorization` e fica só no aparelho, cifrado                     |
-| Diretório       | Pasta deste computador já cadastrada no `workspace-agent`                                                                      |
-| Conversa        | Agente aberto pelo `workspace-agent` num diretório, com uma ou mais runs                                                       |
+| Espaço          | Pasta deste computador já cadastrada no `workspace-agent`, com provedor e conta. Pode ter mais de um diretório                 |
+| Caminho         | Por onde o celular alcança o computador: `Cabo`, `Wi-Fi` ou `Túnel`. Cada um tem o próprio endereço                            |
+| Conversa        | Agente aberto num espaço, com uma ou mais runs                                                                                 |
 | Run             | Uma passagem a partir de um prompt. O estado de execução mora na run                                                           |
 | Chave           | Chave da plataforma. Fica só no `workspace-agent`, nunca no app                                                                |

@@ -1,7 +1,7 @@
 # Telas
 
-**Data:** 2026-12-01, revista em 2026-12-25  
-**Estado:** desenho da change [`telas-espacos`](../openspec/changes/telas-espacos/proposal.md)
+**Data:** 2026-12-01, revista em 2026-12-30  
+**Estado:** construído na change [`telas-espacos`](../openspec/changes/archive/2026-12-30-telas-espacos/proposal.md)
 
 As telas de app são Máquina, Espaços, Espaço e Conversa. Onde há mais de um bloco, os seguintes são estados da mesma tela. O mockup está em [design/](design/README.md). Todas falam só com o `workspace-agent`. A lista em si fica no processo. Um computador só.
 

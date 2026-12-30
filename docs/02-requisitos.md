@@ -1,6 +1,6 @@
 # Requisitos
 
-**Data:** 2026-12-01, revista em 2026-12-25 ([ADR-007](adr/ADR-007-so-workspace-agent.md))  
+**Data:** 2026-12-01, revista em 2026-12-30 ([ADR-007](adr/ADR-007-so-workspace-agent.md))  
 **Estado:** primeiro corte
 
 Os requisitos descrevem comportamento. Detalhe de tela está em [04 — telas](04-telas.md). Stack e camadas estão em [03 — arquitetura](03-arquitetura-e-stack.md). O contrato do processo está em `workspace-agent/docs/`.
@@ -13,25 +13,29 @@ O app fala só com o `workspace-agent`. Todo pedido leva o segredo da máquina n
 
 Chave, validação da conta, lista de agentes, criação na nuvem, acompanhamento por stream, continuação, cancelamento, modelos da nuvem e apagar a chave. Retirados pelo [ADR-007](adr/ADR-007-so-workspace-agent.md). Os números não são reaproveitados.
 
-### RF-010 — Abertura em Diretório local
+### RF-010 — Abertura
 
-A primeira tela é Diretório local. Sem endereço gravado, mostra a escolha de `Cabo`, `Wi-Fi` e `Túnel` e não faz pedido. Com endereço gravado, pede `GET /pastas` com o segredo gravado. Na abertura, o arquivo `credential.bin` de uma instalação anterior é apagado e `machine.bin` fica.
+Sem máquina gravada, a primeira tela é Conectar e não há pedido. Com máquina gravada, a primeira tela é Espaços e o app pede `GET /pastas` pelo caminho em uso. Na abertura, o arquivo `credential.bin` de uma instalação anterior é apagado e `machine.bin` fica. Um `machine.bin` no formato antigo continua valendo, com o endereço no caminho que estava em uso.
 
-### RF-011 — Endereço da máquina
+### RF-011 — Máquina e caminhos
 
-A pessoa escolhe `Cabo`, `Wi-Fi` ou `Túnel`, informa o endereço e o segredo e toca em `Usar esta máquina`. Em `Cabo`, o endereço já vem `http://127.0.0.1:8765`. O app grava os dois cifrados no aparelho. `Desconectar` apaga o endereço gravado e volta à escolha.
+Em Conectar, a pessoa escolhe `Cabo`, `Wi-Fi` ou `Túnel`, informa o endereço e o segredo e toca em `Conectar`. Em `Cabo`, o endereço já vem `http://127.0.0.1:8765`. `401` diz `Segredo recusado.` e não grava.
 
-### RF-012 — Diretórios e conversas
+A máquina tem um segredo e um endereço por caminho. A folha Máquina troca de caminho sem pedir o segredo, inclui ou edita um endereço e mostra qual caminho está `No ar`. Se o caminho em uso cai e outro responde, o app pergunta antes de trocar. `Esquecer esta máquina` pede confirmação e apaga o segredo e os endereços.
 
-Com endereço gravado, `GET /pastas` traz os diretórios e `GET /conversas` traz as conversas, cada uma com o diretório e o estado. `Atualizar` repete a leitura. Lista vazia diz `Nenhum diretório ainda.` e `Nenhuma conversa ainda.` Sem resposta, a tela mostra `O processo desta máquina não respondeu.` e oferece `Tentar de novo` e `Desconectar`.
+### RF-012 — Espaços e conversas
 
-### RF-013 — Abrir run num diretório
+`GET /pastas` traz os espaços e `GET /conversas` traz as conversas. Espaços mostra um cartão por espaço, com `Rodando` quando há run em andamento. Espaço mostra as conversas dele, com as que estão rodando primeiro e as outras agrupadas por dia. Puxar a lista repete a leitura. Sem espaço, a tela diz `Nenhum espaço ainda.` Sem conversa, diz `Nenhuma conversa neste espaço.` Sem resposta em nenhum caminho, mostra o aviso `O processo desta máquina não respondeu.`, `Tentar de novo` e `Trocar de caminho`.
 
-Tocar num diretório abre a conversa com o campo `Prompt`. Enviar pede `POST /runs` com o diretório e o prompt. `409` diz `Já existe uma run.` Diretório fora da lista, prompt vazio, falta da chave no processo e run que não começou têm cada um a sua frase.
+### RF-013 — Nova conversa
+
+`Nova conversa`, em Espaço, abre a conversa vazia. Com mais de um diretório no espaço, a folha `Onde começar` pergunta antes. Enviar pede `POST /runs` com o nome do espaço ou do diretório e o prompt. Diretório fora da lista, prompt vazio, falta da chave no processo e run que não começou têm cada um a sua frase.
 
 ### RF-014 — Conversa
 
-A conversa mostra os prompts, a resposta do assistente e as ferramentas numa linha com o estado. Enquanto a run está em andamento, a tela lê `GET /runs/{agentId}/{runId}` a cada 2 segundos e mostra `Processando.` O prompt seguinte vai para `POST /runs/{agentId}`, na mesma conversa. Tocar numa conversa da lista abre essa conversa. Sair da conversa volta para Diretório local com a mesma lista, sem outro `GET /pastas`.
+A barra mostra o título, o espaço e a conta. A conversa mostra os prompts, a resposta do assistente e as ferramentas seguidas recolhidas numa linha, que abre ao toque. Enquanto a run está em andamento, a tela lê `GET /runs/{agentId}/{runId}` a cada 2 segundos e mostra `Ao vivo`. O prompt seguinte vai para `POST /runs/{agentId}`, na mesma conversa. `409` diz `Já existe uma run.` Sair volta para Espaço com a mesma lista, sem outro pedido.
+
+Conversa do Claude é só leitura: no lugar da caixa do prompt, a tela diz `Este espaço ainda não recebe mensagens pelo celular.`
 
 ### RF-015 — Comandos da pasta
 
@@ -39,7 +43,7 @@ Um prompt que começa com `/` mostra os comandos da pasta que combinam, lidos em
 
 ### RF-016 — Modelo da run local
 
-Diretório local tem um seletor de modelo lido em `GET /modelos`, com o padrão da conta em primeiro. Os parâmetros do modelo ficam no mesmo bloco. A escolha é gravada no processo com `POST /modelos`. Sem a chave gravada no processo, a tela pede para gravá-la no computador.
+Em conversa nova, um chip na caixa do prompt abre a folha Modelo, lida em `GET /modelos`, com `Auto` em primeiro. Os parâmetros do modelo ficam na mesma folha. A escolha é gravada no processo com `POST /modelos` e vale para as novas conversas deste celular. A conversa já aberta segue com o modelo dela e não mostra o chip. Sem a chave gravada no processo, a folha pede para gravá-la no computador.
 
 ### RF-017 — Parar
 
@@ -49,7 +53,7 @@ Com a run em andamento, o controle de enviar vira `Parar` e pede `POST /runs/{ag
 
 ### RNF-001 — Segredo da máquina no aparelho
 
-O endereço e o segredo ficam em `machine.bin`, cifrados com uma chave do Android Keystore, no espaço privado do app. O alias é `dev.remoteagent.api-key`. Backup de nuvem e transferência de aparelho não incluem esse arquivo. A antiga chave da nuvem foi retirada pelo [ADR-007](adr/ADR-007-so-workspace-agent.md).
+O segredo e os endereços ficam em `machine.bin`, cifrados com uma chave do Android Keystore, no espaço privado do app. O alias é `dev.remoteagent.api-key`. Backup de nuvem e transferência de aparelho não incluem esse arquivo. A antiga chave da nuvem foi retirada pelo [ADR-007](adr/ADR-007-so-workspace-agent.md).
 
 ### RNF-002 — Segredo fora do projeto
 
@@ -77,4 +81,4 @@ Licença Apache-2.0. O repositório é público. Não há chave nem segredo embu
 
 ### RNF-008 — Retirado
 
-Stream SSE e `Last-Event-ID` da run de nuvem. Retirado pelo [ADR-007](adr/ADR-007-so-workspace-agent.md). Hoje a conversa lê a run a cada 2 segundos e não há serviço em primeiro plano. Acompanhar ao vivo fica para uma change futura, com outro ADR.
+Stream SSE e `Last-Event-ID` da run de nuvem. Retirado pelo [ADR-007](adr/ADR-007-so-workspace-agent.md). Hoje a conversa lê a run a cada 2 segundos e não há serviço em primeiro plano. Trocar essa leitura por um stream fica para uma change futura, com outro ADR.

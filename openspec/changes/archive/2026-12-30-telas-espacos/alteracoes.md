@@ -22,3 +22,7 @@ O teste levou a quatro acertos:
 - **`Auto` uma vez só.** A lista do computador traz `default` e `auto-smart`, que também se chamam `Auto`. A folha mostra só o próprio `Auto`. Os modos do `auto-smart` não aparecem no celular.
 - **Campo de endereço e segredo.** O toque vale na caixa inteira.
 - **Barra da Conversa.** Cresce com a fonte grande do aparelho, em vez de cortar o título.
+
+### Ao arquivar
+
+- **Requisito Leitura mostra o texto.** Ainda pedia `Processando.` e uma linha por ferramenta. O delta de `conversa` passou a modificá-lo, para não contradizer Ferramentas recolhidas e Ao vivo.

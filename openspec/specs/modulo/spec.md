@@ -2,7 +2,7 @@
 
 ## Purpose
 
-O módulo Android abre em retrato, identifica o app e vai direto para a máquina, sem pedir a chave da plataforma.
+O módulo Android abre em retrato, identifica o app e vai para Conectar ou Espaços, sem pedir a chave da plataforma.
 
 ## Requirements
 
@@ -51,20 +51,6 @@ A tarefa de teste do módulo SHALL depender da verificação do formatador Kotli
 - **WHEN** a configuração do módulo é lida
 - **THEN** a tarefa `test` depende de `ktlintCheck`
 
-### Requirement: Abertura em Diretório local
-
-A primeira tela SHALL ser Diretório local. Sem endereço gravado, SHALL mostrar a escolha de `Cabo`, `Wi-Fi` e `Túnel` e SHALL NOT pedir `GET /pastas`. Com endereço gravado, SHALL pedir `GET /pastas` com esse segredo. Nenhum dos dois casos SHALL pedir a chave nem chamar `api.cursor.com`.
-
-#### Scenario: Primeira abertura
-
-- **WHEN** não há endereço gravado e o app abre
-- **THEN** a tela é Diretório local com `Cabo`, `Wi-Fi` e `Túnel`, e não há `GET /pastas` nem pedido a `api.cursor.com`
-
-#### Scenario: Abertura com máquina gravada
-
-- **WHEN** há endereço gravado e o app abre
-- **THEN** a tela é Diretório local e o pedido é `GET /pastas` com o segredo gravado
-
 ### Requirement: Abertura apaga a chave antiga
 
 Na abertura, o arquivo `credential.bin` SHALL ser apagado se existir. O arquivo `machine.bin` SHALL permanecer.
@@ -78,3 +64,17 @@ Na abertura, o arquivo `credential.bin` SHALL ser apagado se existir. O arquivo 
 
 - **WHEN** a pasta do app não tem `credential.bin` e a chave antiga é descartada
 - **THEN** nada falha e nenhum arquivo é criado
+
+### Requirement: Abertura em Espaços
+
+Sem máquina gravada, a primeira tela SHALL ser Conectar e SHALL NOT pedir `GET /pastas`. Com máquina gravada, a primeira tela SHALL ser Espaços e SHALL pedir `GET /pastas` pelo caminho em uso.
+
+#### Scenario: Primeira abertura
+
+- **WHEN** não há máquina gravada e o app abre
+- **THEN** a tela é Conectar e não há `GET /pastas`
+
+#### Scenario: Abertura com máquina gravada
+
+- **WHEN** há máquina gravada com `Cabo` em uso e o app abre
+- **THEN** a tela é Espaços e o pedido é `GET /pastas` no endereço do Cabo

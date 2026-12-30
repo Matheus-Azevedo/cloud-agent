@@ -4,7 +4,7 @@ Cliente Android, não oficial, do processo [`../workspace-agent`](../workspace-a
 
 O app fala só com o `workspace-agent`, por cabo, Wi-Fi ou túnel, com o endereço e o segredo da máquina. A chave da plataforma fica na janela do `workspace-agent` e não entra no app. O computador fica ligado e o processo rodando enquanto o celular dirige a pasta. A conversa já aberta no editor não entra nesse canal.
 
-A abertura vai direto para Diretório local. Sem endereço gravado, a pessoa escolhe `Cabo`, `Wi-Fi` ou `Túnel`. Com endereço gravado, a tela lista os diretórios e as conversas. Tocar num diretório abre a conversa. A seta de enviar fica dentro da caixa do prompt. A resposta aparece numa mensagem, com negrito, código e lista. Um prompt que começa com `/` mostra os comandos da pasta. Quando a run faz uma pergunta com opções, a tela que mostra as alternativas e devolve a escolha está em `openspec/changes/pergunta-na-conversa/`.
+Na primeira vez, a tela Conectar pede o caminho (`Cabo`, `Wi-Fi` ou `Túnel`), o endereço e o segredo. Depois, o app abre em Espaços, com um cartão por espaço do computador. Tocar num cartão mostra as conversas desse espaço e o botão `Nova conversa`. O chip na barra abre a folha Máquina, que troca de caminho sem pedir o segredo de novo. Na conversa, a seta de enviar fica dentro da caixa do prompt e vira `Parar` enquanto a run anda. A resposta aparece com negrito, código e lista, e as ferramentas ficam recolhidas numa linha. Um prompt que começa com `/` mostra os comandos da pasta. Conversa do Claude é só leitura. Quando a run faz uma pergunta com opções, a tela que mostra as alternativas e devolve a escolha está em `openspec/changes/pergunta-na-conversa/`.
 
 Até a change `remover-nuvem`, o app também falava com a Cloud Agents API. Essa parte saiu pelo [ADR-007](docs/adr/ADR-007-so-workspace-agent.md).
 
@@ -21,7 +21,7 @@ Unofficial Android client for the sibling `workspace-agent` process. From the ph
 | [Visão e escopo](docs/01-visao-e-escopo.md)              | O que o Remote-Agent é e o que fica fora do primeiro corte |
 | [Requisitos](docs/02-requisitos.md)                      | O que a primeira versão faz                                |
 | [Arquitetura e stack](docs/03-arquitetura-e-stack.md)    | Como as partes se ligam e com o quê são feitas             |
-| [Telas](docs/04-telas.md)                                | As duas telas e os estados de cada uma                     |
+| [Telas](docs/04-telas.md)                                | As quatro telas e os estados de cada uma                   |
 | [Workspace agent](docs/05-programa-local.md)             | Ponte para o projeto irmão `workspace-agent`               |
 | [Convenções](docs/CONVENCOES-APP.md)                     | Regras do código, dos testes e do review                   |
 | [ADR-001](docs/adr/ADR-001-cliente-cloud-agents.md)      | Cliente da nuvem. Substituído pelo ADR-007                 |

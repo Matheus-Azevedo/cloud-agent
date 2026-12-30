@@ -11,7 +11,7 @@ Como ver: abra [`index.html`](index.html) no navegador. Não precisa de servidor
 | Espaço   | [espaco.html](espaco.html)     | Conversas do espaço agrupadas por dia, `Nova conversa`, escolha do diretório e espaço vazio                   |
 | Conversa | [conversa.html](conversa.html) | Ao vivo, ferramentas recolhidas e abertas, folha do modelo, conversa nova e conversa do Claude só leitura     |
 
-Estas telas são a change [`telas-espacos`](../../openspec/changes/telas-espacos/proposal.md). Na implementação, o desenho a seguir é este.
+Estas telas foram construídas na change [`telas-espacos`](../../openspec/changes/archive/2026-12-30-telas-espacos/proposal.md). O desenho a seguir continua sendo este.
 
 As telas Chave, Agentes, Repositório remoto, Agente e Configurações saíram com o [ADR-007](../adr/ADR-007-so-workspace-agent.md).
 

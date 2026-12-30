@@ -1,6 +1,6 @@
 # Arquitetura e stack
 
-**Data:** 2026-12-01, revista em 2026-12-25  
+**Data:** 2026-12-01, revista em 2026-12-30  
 **Estado:** aceite para o primeiro corte  
 **Decisões:** [ADR-002](adr/ADR-002-kotlin-compose.md), [ADR-004](adr/ADR-004-camadas-testes-e-review.md), [ADR-006](adr/ADR-006-programa-local.md), [ADR-007](adr/ADR-007-so-workspace-agent.md)
 
@@ -10,13 +10,13 @@
 tela (Jetpack Compose)
         │
         ▼
-Session em MainActivity (Folders ou Conversation)
+Session em MainActivity (Connect, Spaces, Space ou Conversation)
         │
         ▼
-caso de uso (abrir pastas, abrir conversa)
+caso de uso (máquina, espaços, conversa)
         │
         ▼
-domínio (pasta, conversa, comando)
+domínio (máquina, pasta, conversa, comando)
         │
         ▼
 adaptadores
@@ -26,14 +26,14 @@ adaptadores
 
 A tela não conhece OkHttp. O domínio não conhece Android nem HTTP. O caso de uso não monta JSON e não abre o Keystore. Quem fala com o `workspace-agent` é o adaptador HTTP. Quem guarda o endereço e o segredo é o adaptador de credencial.
 
-O estado é uma máquina de estados, `Session`, com dois casos: `Folders` e `Conversation`. `MainActivity` monta os casos de uso à mão e troca a tela conforme o estado. Não há ViewModel, injeção de dependência nem Navigation Compose.
+O estado é uma máquina de estados, `Session`, com quatro casos: `Connect`, `Spaces`, `Space` e `Conversation`. A folha Máquina é um campo da `Session` e abre por cima de Espaços, Espaço e Conversa. `MainActivity` monta os casos de uso à mão e troca a tela conforme o estado. Não há ViewModel, injeção de dependência nem Navigation Compose.
 
 ## Camadas
 
 | Camada                  | Pacote                            | Responsabilidade                                                                        |
 | ----------------------- | --------------------------------- | --------------------------------------------------------------------------------------- |
-| Domínio                 | `dev.remoteagent.domain`          | Pasta, conversa, linha da conversa, comando. Sem Android, sem OkHttp                    |
-| Aplicação               | `dev.remoteagent.application`     | `OpenFolders` e `OpenConversation`, os formulários e `Session`                          |
+| Domínio                 | `dev.remoteagent.domain`          | Máquina e caminhos, pasta, conversa, grupos por dia, comando. Sem Android, sem OkHttp   |
+| Aplicação               | `dev.remoteagent.application`     | `OpenMachine`, `OpenSpaces` e `OpenConversation`, os formulários e `Session`            |
 | Adaptador HTTP          | `dev.remoteagent.data.api`        | OkHttp, Bearer com o segredo da máquina, JSON, linha de log sem segredo                 |
 | Adaptador de credencial | `dev.remoteagent.data.credencial` | Cifra `machine.bin` com o Android Keystore. Apaga o `credential.bin` antigo na abertura |
 | Tela                    | `dev.remoteagent.ui`              | Compose, Material 3. `MainActivity` guarda a `Session` e chama os casos de uso          |
@@ -76,11 +76,11 @@ O `compileSdk` 37.1 é o que o Compose BOM `2026.11.01` exige. O Kotlin 2.5.0 li
 
 ## Internet
 
-O app fala só com o endereço do `workspace-agent` que a pessoa gravou: `http://127.0.0.1:8765` no cabo, o endereço da rede local ou o do túnel. Não há servidor nosso no meio e não há pedido a outro host. O segredo vai no header e não volta em log.
+O app fala só com os endereços do `workspace-agent` que a pessoa gravou, um por caminho: `http://127.0.0.1:8765` no cabo, o da rede local e o do túnel. Os pedidos vão pelo caminho em uso. Quando ele cai, ou com a folha Máquina aberta, o app testa os outros com `GET /pastas`. Não há servidor nosso no meio e não há pedido a outro host. O segredo vai no header e não volta em log.
 
 ## Onde o código mora
 
-`app/src/main/kotlin/dev/remoteagent/`, nos pacotes da tabela acima. A change `fundacao` criou o módulo. A change `pastas` lista o destino desta máquina e abre a run nessa pasta. A change `conversa` abre a conversa dessa pasta e lista as que o processo devolve. A change `remover-nuvem` tirou a conexão direta com a nuvem e as telas que dependiam dela ([ADR-007](adr/ADR-007-so-workspace-agent.md)).
+`app/src/main/kotlin/dev/remoteagent/`, nos pacotes da tabela acima. A change `fundacao` criou o módulo. A change `pastas` lista o destino desta máquina e abre a run nessa pasta. A change `conversa` abre a conversa dessa pasta e lista as que o processo devolve. A change `telas-espacos` trocou a tela única das pastas por Máquina, Espaços, Espaço e Conversa. A change `remover-nuvem` tirou a conexão direta com a nuvem e as telas que dependiam dela ([ADR-007](adr/ADR-007-so-workspace-agent.md)).
 
 ## Projeto irmão
 
