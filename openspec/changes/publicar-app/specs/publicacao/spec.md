@@ -2,7 +2,7 @@
 
 ### Requirement: Versão publicada
 
-Cada versão publicada SHALL trazer o APK assinado com a chave definitiva e o SHA-256 dele. O nome do arquivo SHALL dizer a versão. A chave e a senha SHALL NOT entrar no repositório, no GitHub, na linha de comando nem em log.
+Cada versão publicada SHALL trazer o APK assinado com a chave definitiva e o SHA-256 dele. O arquivo SHALL chamar-se sempre `cloud-agent.apk`, para o endereço da última versão não mudar; a versão fica no título da publicação e dentro do app. A chave e a senha SHALL NOT entrar no repositório, no GitHub, na linha de comando nem em log.
 
 #### Scenario: Pacote conferido
 

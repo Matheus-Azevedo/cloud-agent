@@ -53,7 +53,8 @@ publish() {
   local version name found
   version="$(sed -n 's/^val appVersion = "\([0-9.]*\)"$/\1/p' "$ROOT/app/build.gradle.kts")"
   [ -n "$version" ] || die "Não achei a versão em app/build.gradle.kts."
-  name="cloud-agent-$version.apk"
+  # Sempre o mesmo nome: o QR code do Início aponta para o arquivo da última versão.
+  name="cloud-agent.apk"
   rm -rf -- "$OUT"
   (cd "$ROOT" && ./gradlew --quiet assembleRelease) || die "A compilação falhou. Veja a saída acima."
 
@@ -69,7 +70,7 @@ publish() {
   [ "$found" = "$ID $version" ] || die "O app gerado diz «$found», e não «$ID $version». O arquivo foi apagado."
   (cd "$OUT" && sha256sum "$name" > "$name.sha256")
   trap - EXIT
-  echo "Pronto, e nada foi enviado:"
+  echo "Pronto, a versão $version foi gerada e nada foi enviado:"
   echo "  $OUT/$name"
   echo "  $OUT/$name.sha256"
 }

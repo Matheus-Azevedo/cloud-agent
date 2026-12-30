@@ -38,4 +38,4 @@ Rastreio: tasks 2.1 a 2.4. Caminhos lidos em 30/12/2026 no commit `48b649c`.
 
 ## 6. TBD
 
-- O desenho do QR code (2.5)
+Nenhum.
