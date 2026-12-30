@@ -21,7 +21,7 @@ Sem máquina gravada, a primeira tela é Conectar e não há pedido. Com máquin
 
 Em Conectar, a pessoa escolhe `Cabo`, `Wi-Fi` ou `Túnel`, informa o endereço e o segredo e toca em `Conectar`. Em `Cabo`, o endereço já vem `http://127.0.0.1:8765`. `401` diz `Segredo recusado.` e não grava. O endereço pode vir sem o esquema. Fora do cabo, o app usa e grava `https`, e no Wi-Fi só manda o segredo depois de o computador provar que o conhece ([ADR-008](adr/ADR-008-wifi-cifrado.md)). Com um `workspace-agent` de outra versão, o aviso é `O app e o computador estão em versões diferentes. Atualize os dois e suba o guia de novo, em Celular.`
 
-A máquina tem um segredo e um endereço por caminho. A folha Máquina troca de caminho sem pedir o segredo, inclui ou edita um endereço e mostra qual caminho está `No ar`. Se o caminho em uso cai e outro responde, o app pergunta antes de trocar. `Esquecer esta máquina` pede confirmação e apaga o segredo e os endereços.
+A máquina tem um segredo e um endereço por caminho. A folha Máquina troca de caminho sem pedir o segredo, inclui ou edita um endereço e mostra qual caminho está `No ar`. Se o caminho em uso cai e outro responde, o app pergunta antes de trocar. `Trocar segredo` pede só o segredo, testa no caminho em uso e grava depois do `200`, sem mexer nos endereços. `Esquecer esta máquina` pede confirmação e apaga o segredo e os endereços.
 
 ### RF-012 — Espaços e conversas
 

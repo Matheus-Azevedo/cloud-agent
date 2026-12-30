@@ -17,13 +17,13 @@ As telas Chave, Agentes, Repositório remoto, Agente e Configurações saíram c
 
 ## Escolha da tela
 
-| Tela     | O que fica                                                                                                                  |
-| -------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Todas    | Um telefone de 390px de largura. Blocos empilhados. Sem layout de tablet no primeiro corte                                  |
-| Máquina  | Um segredo e um endereço por caminho. Trocar de caminho não pede o segredo de novo. Esquecer fica separado                  |
-| Espaços  | Tela raiz, sem `Voltar`. Um cartão por espaço                                                                               |
-| Espaço   | Conversas do espaço, agrupadas por dia. `Nova conversa` numa faixa própria no rodapé                                        |
-| Conversa | Título e espaço na barra. Ferramentas recolhidas. Modelo no chip do prompt só em conversa nova. `Parar` enquanto a run anda |
+| Tela     | O que fica                                                                                                                                     |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Todas    | Um telefone de 390px de largura. Blocos empilhados. Sem layout de tablet no primeiro corte                                                     |
+| Máquina  | Um segredo e um endereço por caminho. Trocar de caminho não pede o segredo de novo. Trocar segredo mantém os endereços. Esquecer fica separado |
+| Espaços  | Tela raiz, sem `Voltar`. Um cartão por espaço                                                                                                  |
+| Espaço   | Conversas do espaço, agrupadas por dia. `Nova conversa` numa faixa própria no rodapé                                                           |
+| Conversa | Título e espaço na barra. Ferramentas recolhidas. Modelo no chip do prompt só em conversa nova. `Parar` enquanto a run anda                    |
 
 ## Regras aplicadas
 

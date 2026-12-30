@@ -28,7 +28,7 @@ O app fala só com o endereço do `workspace-agent`. Não chama `https://api.cur
 ## Primeiro corte
 
 - Conectar na primeira vez, com `Cabo`, `Wi-Fi` ou `Túnel`, endereço e segredo. Depois, a abertura é em Espaços.
-- Folha Máquina: trocar de caminho sem repetir o segredo, incluir ou editar endereço e esquecer a máquina.
+- Folha Máquina: trocar de caminho sem repetir o segredo, incluir ou editar endereço, trocar o segredo e esquecer a máquina.
 - Espaços em cartões e, em cada Espaço, as conversas agrupadas por dia. Puxar a lista atualiza.
 - Conversa lida a cada 2 segundos enquanto está aberta.
 - Prompt seguinte, comandos da pasta e `Parar`.
