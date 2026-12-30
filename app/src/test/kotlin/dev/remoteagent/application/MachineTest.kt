@@ -188,6 +188,82 @@ class MachineTest {
         assertEquals(SpacesForm.Phase.Down, session.form.phase)
         assertEquals("O processo desta máquina não respondeu.", session.form.notice)
         assertFalse(session.form.link.up)
+        assertFalse(session.form.refused)
+    }
+
+    @Test
+    fun refusedSecretOffersToReplaceIt() {
+        val bench = Bench(both, secret = secret)
+        bench.catalog.accepts = "outro"
+        val session = bench.load() as Session.Spaces
+
+        assertTrue(session.form.refused)
+        assertEquals("O computador recusou o segredo gravado neste celular.", session.form.downCopy)
+    }
+
+    @Test
+    fun newSecretIsSavedAndTheAddressesStay() {
+        val bench = Bench(both, secret = secret)
+        bench.catalog.accepts = "novo"
+        val sheet =
+            bench.machines
+                .sheet()!!
+                .replaceSecret()
+
+        assertFalse(sheet.canSaveSecret)
+        assertNull(bench.machines.saveSecret(sheet.copy(secret = " novo ")))
+        assertEquals(Machine("novo", both, MachinePath.Wifi), bench.store.machine)
+        assertEquals("GET /pastas $WIFI", bench.catalog.calls.single())
+        assertEquals(SpacesForm.Phase.Ready, bench.loaded().phase)
+    }
+
+    @Test
+    fun secretThatIsNotAcceptedKeepsTheSavedOne() {
+        val bench = Bench(both, secret = secret)
+        bench.catalog.accepts = "novo"
+        val sheet =
+            bench.machines
+                .sheet()!!
+                .replaceSecret()
+                .copy(secret = "errado", saving = true)
+        val refused = bench.machines.saveSecret(sheet)!!
+
+        assertEquals(MachineSheet.Step.Secret, refused.step)
+        assertEquals("Segredo recusado.", refused.notice)
+        assertTrue(refused.canSaveSecret)
+
+        bench.catalog.accepts = null
+        bench.catalog.down(WIFI)
+        assertEquals(Notices.UNREACHABLE, bench.machines.saveSecret(sheet)!!.notice)
+        assertEquals(secret, bench.store.machine!!.secret)
+    }
+
+    @Test
+    fun savingTheSecretKeepsWhatChangedMeanwhile() {
+        val bench = Bench(both, secret = secret)
+        val sheet =
+            bench.machines
+                .sheet()!!
+                .replaceSecret()
+                .copy(secret = "novo")
+        bench.catalog.onList = { bench.machines.use(MachinePath.Cable) }
+
+        assertNull(bench.machines.saveSecret(sheet))
+        assertEquals(Machine("novo", both, MachinePath.Cable), bench.store.machine)
+
+        bench.catalog.onList = { bench.machines.forget() }
+        assertNull(bench.machines.saveSecret(sheet))
+        assertNull(bench.store.machine)
+    }
+
+    @Test
+    fun backFromTheSecretReturnsToWhereItWasOpened() {
+        val sheet = Bench(both, secret = secret).machines.sheet()!!
+
+        assertNull(sheet.replaceSecret(direct = true).back())
+        val back = sheet.replaceSecret().copy(secret = "novo").back()!!
+        assertEquals(MachineSheet.Step.Paths, back.step)
+        assertEquals("", back.secret)
     }
 
     @Test
@@ -197,5 +273,7 @@ class MachineTest {
 
         assertFalse(Session.Connect(form).toString().contains(secret))
         assertFalse(machine.toString().contains(secret))
+        val sheet = MachineSheet(MachineSheet.Step.Secret, MachinePath.Wifi, both, secret = secret)
+        assertFalse(Session.Spaces(SpacesForm(Link(MachinePath.Wifi)), sheet).toString().contains(secret))
     }
 }

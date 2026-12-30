@@ -20,6 +20,7 @@ data class SpacesForm(
 ) {
     val title: String = "Espaços"
     val emptyCopy: String = "Nenhum espaço ainda. Crie um no Início do workspace-agent, neste computador."
+    val refused: Boolean = notice == Notices.REFUSED
     val downCopy: String =
         when (notice) {
             Notices.REFUSED -> "O computador recusou o segredo gravado neste celular."

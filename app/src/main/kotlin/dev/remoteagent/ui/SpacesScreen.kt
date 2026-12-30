@@ -40,6 +40,7 @@ import dev.remoteagent.domain.Folder
 fun SpacesScreen(
     form: SpacesForm,
     onLink: () -> Unit,
+    onSecret: () -> Unit,
     onRefresh: () -> Unit,
     onOpen: (Folder) -> Unit,
 ) {
@@ -70,6 +71,9 @@ fun SpacesScreen(
 
                     SpacesForm.Phase.Down -> {
                         item { Phrase(form.downCopy) }
+                        if (form.refused) {
+                            item { Block(label = "Trocar segredo", kind = ButtonKind.Primary, onClick = onSecret) }
+                        }
                         item { Block(label = "Tentar de novo", onClick = onRefresh) }
                         item { Block(label = "Trocar de caminho", onClick = onLink) }
                     }

@@ -113,6 +113,34 @@ class OpenMachine(
         }
     }
 
+    /** O segredo novo é testado no caminho em uso e só então troca o gravado. `null` quando gravou. */
+    fun saveSecret(sheet: MachineSheet): MachineSheet? {
+        val secret = sheet.secret.trim()
+        val machine = store.load()
+        if (secret.isEmpty() || machine == null) {
+            return sheet.copy(saving = false)
+        }
+        return when (catalog.list(machine.address, secret)) {
+            is FolderRead.Ready, FolderRead.Empty -> {
+                // Lida de novo: durante o teste, a pessoa pode ter trocado de caminho ou esquecido a máquina.
+                store.load()?.let { current -> store.save(current.copy(secret = secret)) }
+                null
+            }
+
+            FolderRead.Refused -> {
+                sheet.copy(saving = false, notice = Notices.REFUSED)
+            }
+
+            FolderRead.Outdated -> {
+                sheet.copy(saving = false, notice = Notices.OUTDATED)
+            }
+
+            FolderRead.Unreachable -> {
+                sheet.copy(saving = false, notice = Notices.UNREACHABLE)
+            }
+        }
+    }
+
     /** Um endereço gravado antes com `http` aparece como é usado. */
     private fun Machine.shown(): Map<MachinePath, String> = addresses.mapValues { (_, address) -> machineAddress(address) }
 

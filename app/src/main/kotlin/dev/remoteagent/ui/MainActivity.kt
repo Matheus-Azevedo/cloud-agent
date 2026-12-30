@@ -104,6 +104,7 @@ class MainActivity : ComponentActivity() {
                 SpacesScreen(
                     form = current.form,
                     onLink = ::openSheet,
+                    onSecret = { session = session.withSheet(machines.sheet()?.replaceSecret(direct = true)) },
                     onRefresh = { loadSpaces(current.form) },
                     onOpen = { folder -> go(spaces.enter(current.form, folder)) },
                 )
@@ -153,6 +154,7 @@ class MainActivity : ComponentActivity() {
                 onSheet = { next -> session = session.withSheet(next) },
                 onUse = ::usePath,
                 onSaveAddress = { saveAddress(sheet) },
+                onSaveSecret = { saveSecret(sheet) },
                 onForget = { go(machines.forget()) },
             )
         }
@@ -268,6 +270,17 @@ class MainActivity : ComponentActivity() {
             if (problem == null) {
                 reloadThrough(sheet.editing)
             } else if (session.sheet?.step == MachineSheet.Step.Address) {
+                session = session.withSheet(problem)
+            }
+        }
+    }
+
+    private fun saveSecret(sheet: MachineSheet) {
+        session = session.withSheet(sheet.copy(saving = true, notice = null))
+        inBackground("save-secret", { machines.saveSecret(sheet) }) { problem ->
+            if (problem == null) {
+                reloadThrough(sheet.active)
+            } else if (session.sheet?.step == MachineSheet.Step.Secret) {
                 session = session.withSheet(problem)
             }
         }

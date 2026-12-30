@@ -24,6 +24,9 @@ data class MachineSheet(
     val answered: Set<MachinePath> = emptySet(),
     val editing: MachinePath = active,
     val draft: String = "",
+    val secret: String = "",
+    /** A folha do segredo aberta direto pela tela de recusa: `Voltar` fecha, em vez de mostrar os caminhos. */
+    val direct: Boolean = false,
     val saving: Boolean = false,
     val notice: String? = null,
     val alternative: MachinePath? = null,
@@ -50,6 +53,7 @@ data class MachineSheet(
         }
     val fallenTitle: String = "O ${active.label} não responde"
     val canSave: Boolean = draft.isNotBlank() && !saving
+    val canSaveSecret: Boolean = secret.isNotBlank() && !saving
 
     fun edit(path: MachinePath): MachineSheet =
         copy(
@@ -59,11 +63,19 @@ data class MachineSheet(
             notice = null,
         )
 
-    fun paths(): MachineSheet = copy(step = Step.Paths, notice = null, saving = false)
+    fun replaceSecret(direct: Boolean = false): MachineSheet = copy(step = Step.Secret, secret = "", direct = direct, notice = null)
+
+    fun paths(): MachineSheet = copy(step = Step.Paths, secret = "", notice = null, saving = false)
+
+    /** `null` fecha a folha. */
+    fun back(): MachineSheet? = if (direct) null else paths()
+
+    override fun toString(): String = "MachineSheet(step=$step, active=$active)"
 
     enum class Step {
         Paths,
         Address,
+        Secret,
         Forget,
         Fallen,
     }

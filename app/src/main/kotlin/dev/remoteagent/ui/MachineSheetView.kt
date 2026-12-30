@@ -12,6 +12,7 @@ fun MachineSheetView(
     onSheet: (MachineSheet?) -> Unit,
     onUse: (MachinePath) -> Unit,
     onSaveAddress: () -> Unit,
+    onSaveSecret: () -> Unit,
     onForget: () -> Unit,
 ) {
     when (sheet.step) {
@@ -28,6 +29,7 @@ fun MachineSheetView(
                     )
                 }
                 Block(label = "Editar endereço") { onSheet(sheet.edit(sheet.active)) }
+                Block(label = "Trocar segredo") { onSheet(sheet.replaceSecret()) }
                 Block(label = "Esquecer esta máquina", kind = ButtonKind.Danger) {
                     onSheet(sheet.copy(step = MachineSheet.Step.Forget))
                 }
@@ -52,6 +54,32 @@ fun MachineSheetView(
                     onClick = onSaveAddress,
                 )
                 Block(label = "Voltar") { onSheet(sheet.paths()) }
+            }
+        }
+
+        MachineSheet.Step.Secret -> {
+            Sheet(title = "Trocar segredo", onDismiss = { onSheet(null) }) {
+                Text(
+                    text = "Copie o segredo da página Celular. Ele vale para os três caminhos. Os endereços continuam os mesmos.",
+                    color = Muted,
+                    fontSize = 14.sp,
+                )
+                Field(
+                    label = "Segredo",
+                    value = sheet.secret,
+                    secret = true,
+                    enabled = !sheet.saving,
+                    onValue = { value -> onSheet(sheet.copy(secret = value)) },
+                )
+                sheet.notice?.let { notice -> Text(text = notice, color = Falha, fontSize = 14.sp) }
+                Block(
+                    label = "Salvar e usar",
+                    kind = ButtonKind.Primary,
+                    enabled = sheet.canSaveSecret,
+                    busy = sheet.saving,
+                    onClick = onSaveSecret,
+                )
+                Block(label = "Voltar") { onSheet(sheet.back()) }
             }
         }
 

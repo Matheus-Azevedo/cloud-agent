@@ -36,6 +36,10 @@ internal class FakeCatalog : FoldersCatalog {
     var question: QuestionRead = QuestionRead.None
     var answered: QuestionOutcome = QuestionOutcome.Accepted
     val answers: MutableMap<String, FolderRead> = mutableMapOf()
+
+    /** Quando preenchido, qualquer outro segredo é recusado. */
+    var accepts: String? = null
+    var onList: () -> Unit = {}
     val calls: MutableList<String> = Collections.synchronizedList(mutableListOf())
     val sendIds: MutableList<String> = mutableListOf()
     val secrets: MutableSet<String> = Collections.synchronizedSet(mutableSetOf())
@@ -51,7 +55,8 @@ internal class FakeCatalog : FoldersCatalog {
     ): FolderRead {
         calls += "GET /pastas $address"
         secrets += secret
-        return answer(address)
+        onList()
+        return if (accepts == null || accepts == secret) answer(address) else FolderRead.Refused
     }
 
     override fun probe(
