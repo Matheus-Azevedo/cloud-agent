@@ -30,6 +30,20 @@ class FoldersClient(
             .callTimeout(0, TimeUnit.MILLISECONDS)
             .build(),
 ) : FoldersCatalog {
+    private val probeHttp: OkHttpClient =
+        http
+            .newBuilder()
+            .callTimeout(3, TimeUnit.SECONDS)
+            .build()
+
+    override fun probe(
+        address: String,
+        secret: String,
+    ): Boolean {
+        val request = foldersRequest(secret, address) ?: return false
+        return read(request, probeHttp) { status, _ -> status == 200 }
+    }
+
     override fun list(
         address: String,
         secret: String,
@@ -51,8 +65,8 @@ class FoldersClient(
     override fun conversations(
         address: String,
         secret: String,
-    ): List<Conversation> {
-        val request = conversationsRequest(secret, address) ?: return emptyList()
+    ): List<Conversation>? {
+        val request = conversationsRequest(secret, address) ?: return null
         return read(request) { status, body -> conversationsFrom(status, body) }
     }
 

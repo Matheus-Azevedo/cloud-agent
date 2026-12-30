@@ -1,11 +1,14 @@
 package dev.remoteagent.data.api
 
 import dev.remoteagent.application.FolderRead
+import dev.remoteagent.application.LocalRunOutcome
 import dev.remoteagent.application.localSecret
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 
 class FoldersResponseTest {
     @Test
@@ -56,11 +59,11 @@ class FoldersResponseTest {
         val opened = localRunFrom(201, """{"agentId":"local-1","runId":"run-1","status":"running"}""")
         val missing = localRunFrom(201, """{}""")
 
-        assertTrue(opened is dev.remoteagent.application.LocalRunOutcome.Opened)
-        val created = opened as dev.remoteagent.application.LocalRunOutcome.Opened
+        assertTrue(opened is LocalRunOutcome.Opened)
+        val created = opened as LocalRunOutcome.Opened
         assertEquals("local-1", created.agentId)
         assertEquals("run-1", created.runId)
-        assertTrue(missing is dev.remoteagent.application.LocalRunOutcome.Unreachable)
+        assertTrue(missing is LocalRunOutcome.Unreachable)
     }
 
     @Test
@@ -86,5 +89,65 @@ class FoldersResponseTest {
         val buffer = okio.Buffer()
         continued.body!!.writeTo(buffer)
         assertEquals("""{"prompt":"o próximo"}""", buffer.readUtf8())
+    }
+
+    @Test
+    fun optionalSpaceFieldsAreRead() {
+        val body =
+            """{"folders":[
+            {"name":"Projetos","path":"/p","id":"s1","provider":"cursor","account":"pessoal",
+             "accountName":"Cursor Pessoal","color":"#2563eb","dirs":[{"name":"R","path":"/p/r"},{"name":"","path":""}]},
+            {"name":"Estudos","path":"/e","dirs":null}]}"""
+        val (full, bare) = (foldersFrom(200, body) as FolderRead.Ready).folders
+
+        assertEquals("s1", full.id)
+        assertEquals("cursor", full.provider)
+        assertEquals("Cursor Pessoal", full.accountLabel)
+        assertEquals("#2563eb", full.color)
+        assertEquals("R", full.dirs.single().name)
+        assertNull(bare.id)
+        assertNull(bare.provider)
+        assertTrue(bare.dirs.isEmpty())
+    }
+
+    @Test
+    fun optionalConversationFieldsAreRead() {
+        val body =
+            """{"conversations":[
+            {"agentId":"a","runId":"r","folder":"P","status":"running","space":"s1","title":"T",
+             "updatedAt":"2026-12-25T03:18:00-03:00","account":"pessoal"},
+            {"agentId":"b","runId":"r","folder":"P","status":"finished","updatedAt":"ontem"}]}"""
+        val (full, bare) = conversationsFrom(200, body)!!
+
+        assertEquals("s1", full.space)
+        assertEquals("T", full.title)
+        assertEquals(Instant.parse("2026-12-25T06:18:00Z"), full.updatedAt)
+        assertNull(bare.updatedAt)
+        assertNull(bare.title)
+        assertNull(conversationsFrom(502, ""))
+    }
+
+    @Test
+    fun refusedSecretIsNotTheSameAsNoAnswer() {
+        assertEquals(FolderRead.Refused, foldersFrom(401, ""))
+        assertEquals(FolderRead.Unreachable, foldersFrom(-1, ""))
+    }
+
+    @Test
+    fun conflictSeparatesReadOnlyFromTheOthers() {
+        val readOnly = "Este espaço é somente leitura no celular. Continue a conversa na extensão do Claude, no computador."
+
+        assertEquals(LocalRunOutcome.ReadOnly, localRunFrom(409, readOnly))
+        assertEquals(LocalRunOutcome.ReadOnly, continueFrom(409, readOnly))
+        assertEquals(LocalRunOutcome.NoPlatformKey, localRunFrom(409, "Sem chave gravada, uma run local não começa."))
+        assertEquals(LocalRunOutcome.Busy, continueFrom(409, "Enviando…"))
+    }
+
+    @Test
+    fun endOfTheRunBringsTheReason() {
+        val read = transcriptFrom(200, """{"kind":"status","state":"error","message":"Limite de uso."}""")
+
+        assertEquals("error", read.status)
+        assertEquals("Limite de uso.", read.lines.single().text)
     }
 }

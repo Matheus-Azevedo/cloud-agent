@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,6 +26,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -79,6 +82,9 @@ internal fun Chevron(open: Boolean) {
 internal fun ModelRow(
     label: String,
     selected: Boolean,
+    detail: String? = null,
+    mono: Boolean = true,
+    badge: String? = null,
     onPick: () -> Unit,
 ) {
     Row(
@@ -110,7 +116,25 @@ internal fun ModelRow(
                 )
             }
         }
-        Text(text = label, color = Fg, fontSize = 16.sp)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = label,
+                color = Fg,
+                fontSize = 16.sp,
+                fontWeight = if (detail == null) FontWeight.Normal else FontWeight.SemiBold,
+            )
+            if (detail != null) {
+                Text(
+                    text = detail,
+                    color = Muted,
+                    fontSize = 14.sp,
+                    fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default,
+                )
+            }
+        }
+        if (badge != null) {
+            Badge(badge, Ok, OkBg)
+        }
     }
 }
 

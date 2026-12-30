@@ -8,9 +8,9 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -51,36 +52,65 @@ fun Modifier.tap(
         )
 }
 
+/** Toque sem ondulação, para o fundo de uma folha. */
+@Composable
+fun Modifier.plainTap(onClick: () -> Unit): Modifier =
+    clickable(
+        interactionSource = remember { MutableInteractionSource() },
+        indication = null,
+        onClick = onClick,
+    )
+
 @Composable
 fun AppBar(
     title: String,
     onBack: (() -> Unit)? = null,
+    subtitle: String? = null,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     Column {
         Box(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .heightIn(min = 56.dp)
                     .background(Surface),
+            contentAlignment = Alignment.Center,
         ) {
             Row(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (onBack != null) {
                     BarIcon(description = "Voltar", onClick = onBack) { BackIcon() }
                 }
-                Text(
-                    text = title,
+                Column(
                     modifier =
                         Modifier
                             .weight(1f)
                             .padding(start = if (onBack == null) 12.dp else 0.dp),
-                    color = Fg,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
+                ) {
+                    Text(
+                        text = title,
+                        color = Fg,
+                        fontSize = if (subtitle == null) 20.sp else 17.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (subtitle != null) {
+                        Text(
+                            text = subtitle,
+                            color = Muted,
+                            fontSize = 14.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                if (trailing != null) {
+                    Box(modifier = Modifier.padding(start = 8.dp, end = 8.dp)) { trailing() }
+                }
             }
         }
         Box(

@@ -5,42 +5,57 @@ import android.os.Bundle
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import dev.remoteagent.application.ConversationRef
-import dev.remoteagent.application.FoldersForm
+import dev.remoteagent.application.ConnectForm
+import dev.remoteagent.application.ConversationForm
+import dev.remoteagent.application.Link
+import dev.remoteagent.application.MachineSheet
+import dev.remoteagent.application.ModelForm
 import dev.remoteagent.application.OpenConversation
-import dev.remoteagent.application.OpenFolders
+import dev.remoteagent.application.OpenMachine
+import dev.remoteagent.application.OpenSpaces
 import dev.remoteagent.application.Session
+import dev.remoteagent.application.SpaceForm
+import dev.remoteagent.application.SpacesForm
 import dev.remoteagent.data.api.FoldersClient
 import dev.remoteagent.data.credencial.AndroidKeystoreKeys
 import dev.remoteagent.data.credencial.FileMachineStore
 import dev.remoteagent.data.credencial.LegacyCredential
+import dev.remoteagent.domain.MachinePath
 import java.io.File
 import kotlin.concurrent.thread
 
 class MainActivity : ComponentActivity() {
-    private var session by mutableStateOf<Session>(Session.Folders(FoldersForm.asking()))
-    private lateinit var openFolders: OpenFolders
-    private lateinit var openConversation: OpenConversation
-    private var watchToken: Int = 0
+    private var session by mutableStateOf<Session>(Session.Connect(ConnectForm()))
+    private lateinit var machines: OpenMachine
+    private lateinit var spaces: OpenSpaces
+    private lateinit var conversations: OpenConversation
+
+    /** Muda a cada navegação ou leitura de tela. Resposta de uma visita anterior é descartada. */
+    private var visit: Int = 0
+    private var watch: Int = 0
+    private var visible: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         LegacyCredential(File(filesDir, "credential.bin")).discard()
-        val machineStore = FileMachineStore(File(filesDir, "machine.bin"), AndroidKeystoreKeys())
-        val foldersClient = FoldersClient()
-        openFolders = OpenFolders(machineStore, foldersClient)
-        openConversation = OpenConversation(machineStore, foldersClient)
-        session = openFolders.prepare()
+        val store = FileMachineStore(File(filesDir, "machine.bin"), AndroidKeystoreKeys())
+        val catalog = FoldersClient()
+        machines = OpenMachine(store, catalog)
+        spaces = OpenSpaces(store, catalog, machines)
+        conversations = OpenConversation(store, catalog, machines)
+        session = machines.start()
         setContent {
             RemoteAgentTheme {
                 Box(
@@ -51,56 +66,92 @@ class MainActivity : ComponentActivity() {
                             .statusBarsPadding()
                             .navigationBarsPadding(),
                 ) {
-                    when (val current = session) {
-                        is Session.Folders -> {
-                            FoldersScreen(
-                                form = current.form,
-                                onAddress = { value -> editFolders { form -> form.copy(addressDraft = value) } },
-                                onSecret = { value -> editFolders { form -> form.copy(secretDraft = value) } },
-                                onPath = { path -> editFolders { form -> form.choose(path) } },
-                                onSave = { saveMachine(current.form) },
-                                onRetry = { retryMachine(current.form) },
-                                onDisconnect = { session = openFolders.disconnect(current.form) },
-                                onSelect = { folder ->
-                                    session = openConversation.begin(current.form, folder.name)
-                                    loadCommands()
-                                },
-                                onOpenConversation = { conversation ->
-                                    openListed(current.form, conversation)
-                                },
-                                onToggleModels = { editFolders { form -> form.toggleModelMenu() } },
-                                onPickModel = { id -> saveLocalModel(current.form.withModel(id)) },
-                                onToggleParam = { id -> editFolders { form -> form.toggleParam(id) } },
-                                onPickParam = { id, value -> saveLocalModel(current.form.withParam(id, value)) },
-                                onRefreshModels = { refreshLocalModels(current.form) },
-                            )
-                        }
-
-                        is Session.Conversation -> {
-                            ConversationScreen(
-                                form = current.form,
-                                onPrompt = { value ->
-                                    session = openConversation.prompt(current.form, value)
-                                },
-                                onCommand = { name ->
-                                    session = openConversation.pick(current.form, name)
-                                },
-                                onSend = { sendConversation() },
-                                onBack = {
-                                    watchToken += 1
-                                    session = openConversation.close(current.form)
-                                },
-                            )
-                        }
-                    }
+                    Screen(session)
                 }
             }
         }
-        val opening = session as? Session.Folders
-        if (opening != null && !opening.form.showsAsk) {
-            loadFolders(opening.form)
-        }
+        (session as? Session.Spaces)?.let { opening -> loadSpaces(opening.form) }
         window.decorView.post { prepareWindow() }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        visible = true
+        (session as? Session.Conversation)?.form?.takeIf { form -> form.keepsReading }?.let(::readConversation)
+    }
+
+    override fun onStop() {
+        visible = false
+        watch += 1
+        super.onStop()
+    }
+
+    @Composable
+    private fun Screen(current: Session) {
+        BackHandler(enabled = current !is Session.Connect && canGoBack(current)) { goBack() }
+        when (current) {
+            is Session.Connect -> {
+                ConnectScreen(
+                    form = current.form,
+                    onForm = { form -> session = Session.Connect(form) },
+                    onConnect = { connect(current.form) },
+                )
+            }
+
+            is Session.Spaces -> {
+                SpacesScreen(
+                    form = current.form,
+                    onLink = ::openSheet,
+                    onRefresh = { loadSpaces(current.form) },
+                    onOpen = { folder -> go(spaces.enter(current.form, folder)) },
+                )
+            }
+
+            is Session.Space -> {
+                SpaceScreen(
+                    form = current.form,
+                    onLink = ::openSheet,
+                    onBack = ::goBack,
+                    onOpen = { conversation -> enter(spaces.open(current.form, conversation)) },
+                    onNew = { enter(spaces.create(current.form)) },
+                )
+                if (current.form.starting != null) {
+                    StartSheet(
+                        form = current.form,
+                        onChoose = { index -> session = Session.Space(current.form.copy(starting = index)) },
+                        onStart = { enter(spaces.startAt(current.form)) },
+                        onDismiss = ::goBack,
+                    )
+                }
+            }
+
+            is Session.Conversation -> {
+                ConversationScreen(
+                    form = current.form,
+                    onPrompt = { value -> editConversation { form -> form.withPrompt(value) } },
+                    onSend = ::sendOrStop,
+                    onLink = ::openSheet,
+                    onModel = { editConversation { form -> form.copy(model = form.model.copy(open = true)) } },
+                    onBack = ::goBack,
+                )
+                if (current.form.model.open) {
+                    ModelSheet(
+                        model = current.form.model,
+                        onModel = { model -> editConversation { form -> form.copy(model = model) } },
+                        onPick = ::saveModel,
+                    )
+                }
+            }
+        }
+        current.sheet?.let { sheet ->
+            MachineSheetView(
+                sheet = sheet,
+                onSheet = { next -> session = session.withSheet(next) },
+                onUse = ::usePath,
+                onSaveAddress = { saveAddress(sheet) },
+                onForget = { go(machines.forget()) },
+            )
+        }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -130,165 +181,233 @@ class MainActivity : ComponentActivity() {
         window.statusBarColor = 0xFFFAFAFA.toInt()
     }
 
-    private fun loadFolders(form: FoldersForm) {
-        thread(name = "open-folders") {
-            val loaded = openFolders.load(form)
-            runOnUiThread {
-                if (!isDestroyed && session is Session.Folders) {
-                    session = loaded
-                }
-            }
-        }
-    }
-
-    private fun editFolders(change: (FoldersForm) -> FoldersForm) {
-        val current = session as? Session.Folders ?: return
-        session = Session.Folders(change(current.form))
-    }
-
-    private fun saveMachine(form: FoldersForm) {
-        thread(name = "save-machine") {
-            val next = openFolders.save(form)
-            runOnUiThread {
-                if (!isDestroyed && session is Session.Folders) {
-                    session = next
-                }
-            }
-        }
-    }
-
-    private fun retryMachine(form: FoldersForm) {
-        thread(name = "retry-folders") {
-            val next = openFolders.retry(form)
-            runOnUiThread {
-                if (!isDestroyed && session is Session.Folders) {
-                    session = next
-                }
-            }
-        }
-    }
-
-    private fun saveLocalModel(form: FoldersForm) {
-        session = Session.Folders(form)
-        thread(name = "save-model") {
-            val next = openFolders.saveModel(form)
-            runOnUiThread {
-                if (!isDestroyed && session is Session.Folders) {
-                    session = next
-                }
-            }
-        }
-    }
-
-    private fun refreshLocalModels(form: FoldersForm) {
-        thread(name = "refresh-models") {
-            val next = openFolders.refreshModels(form)
-            runOnUiThread {
-                if (!isDestroyed && session is Session.Folders) {
-                    session = next
-                }
-            }
-        }
-    }
-
-    private fun openListed(
-        form: FoldersForm,
-        conversation: dev.remoteagent.domain.Conversation,
+    private fun <T> inBackground(
+        name: String,
+        work: () -> T,
+        done: (T) -> Unit,
     ) {
-        thread(name = "open-conversation") {
-            val next =
-                openConversation.open(
-                    form,
-                    ConversationRef(conversation.agentId, conversation.runId, conversation.folder, conversation.status),
-                )
+        thread(name = name) {
+            val result = work()
             runOnUiThread {
-                if (!isDestroyed && session is Session.Folders) {
-                    session = next
-                    watchConversation(next)
-                    loadCommands()
+                if (!isDestroyed) {
+                    done(result)
                 }
             }
         }
     }
 
-    private fun loadCommands() {
-        val current = (session as? Session.Conversation)?.form ?: return
-        thread(name = "conversation-commands") {
-            val commands = openConversation.commands(current)
-            runOnUiThread {
-                if (isDestroyed) {
-                    return@runOnUiThread
-                }
-                val shown = (session as? Session.Conversation)?.form ?: return@runOnUiThread
-                if (shown.folder != current.folder) {
-                    return@runOnUiThread
-                }
-                session = Session.Conversation(shown.copy(commands = commands, commandsReady = true))
+    // Navegação
+
+    private fun go(next: Session) {
+        visit += 1
+        watch += 1
+        session = next
+    }
+
+    private fun canGoBack(current: Session): Boolean = current.sheet != null || current !is Session.Spaces
+
+    private fun goBack() {
+        val current = session
+        when {
+            current.sheet != null -> {
+                session = current.withSheet(null)
+            }
+
+            current is Session.Space && current.form.starting != null -> {
+                go(Session.Space(current.form.copy(starting = null)))
+            }
+
+            current is Session.Space -> {
+                go(spaces.leave(current.form))
+            }
+
+            current is Session.Conversation && current.form.model.open -> {
+                editConversation { form -> form.copy(model = form.model.copy(open = false)) }
+            }
+
+            current is Session.Conversation -> {
+                go(conversations.close(current.form))
             }
         }
     }
 
-    private fun sendConversation() {
-        val current = (session as? Session.Conversation)?.form ?: return
-        if (current.canStop) {
-            thread(name = "stop-conversation") {
-                val next = openConversation.stop(current)
-                runOnUiThread {
-                    if (!isDestroyed && session is Session.Conversation) {
-                        session = next
-                    }
-                }
-            }
-            return
-        }
-        if (!current.sendEnabled) {
-            return
-        }
-        session = Session.Conversation(current.copy(sending = true))
-        thread(name = "send-conversation") {
-            val next = openConversation.send(current)
-            runOnUiThread {
-                if (!isDestroyed && session is Session.Conversation) {
-                    val arrived = next as? Session.Conversation
-                    session =
-                        if (arrived != null) {
-                            Session.Conversation(arrived.form.copy(sending = false))
-                        } else {
-                            next
-                        }
-                    watchConversation(session)
-                }
+    // Máquina
+
+    private fun connect(form: ConnectForm) {
+        val started = ++visit
+        session = Session.Connect(form.copy(connecting = true, notice = null))
+        inBackground("connect", { machines.connect(form) }) { next ->
+            if (started == visit) {
+                session = next
+                (next as? Session.Spaces)?.let { opened -> loadSpaces(opened.form) }
             }
         }
     }
 
-    private fun watchConversation(next: Session) {
+    private fun openSheet() {
+        val sheet = machines.sheet() ?: return
+        session = session.withSheet(sheet)
+        inBackground("probe-paths", { machines.answering() }) { answered ->
+            session.sheet?.let { shown -> session = session.withSheet(shown.copy(answered = answered)) }
+        }
+    }
+
+    private fun usePath(path: MachinePath) {
+        if (machines.use(path)) {
+            reloadThrough(path)
+        }
+    }
+
+    private fun saveAddress(sheet: MachineSheet) {
+        session = session.withSheet(sheet.copy(saving = true, notice = null))
+        inBackground("save-address", { machines.saveAddress(sheet) }) { problem ->
+            if (problem == null) {
+                reloadThrough(sheet.editing)
+            } else if (session.sheet?.step == MachineSheet.Step.Address) {
+                session = session.withSheet(problem)
+            }
+        }
+    }
+
+    private fun reloadThrough(path: MachinePath) {
+        session = session.withSheet(null)
+        when (val current = session) {
+            is Session.Connect -> {}
+
+            is Session.Spaces -> {
+                loadSpaces(current.form.copy(link = Link(path)))
+            }
+
+            is Session.Space -> {
+                reloadSpace(current.form.copy(spaces = current.form.spaces.copy(link = Link(path))))
+            }
+
+            is Session.Conversation -> {
+                val form = current.form.linked(Link(path))
+                session = Session.Conversation(form)
+                readConversation(form)
+            }
+        }
+    }
+
+    // Espaços
+
+    private fun loadSpaces(form: SpacesForm) {
+        val listed = form.phase == SpacesForm.Phase.Ready || form.phase == SpacesForm.Phase.Empty
+        val waiting =
+            form.copy(
+                phase = if (listed) form.phase else SpacesForm.Phase.Loading,
+                refreshing = listed,
+                notice = null,
+            )
+        go(Session.Spaces(waiting, session.sheet))
+        val started = visit
+        inBackground("load-spaces", { spaces.load(waiting) }) { next -> arrive(started, next) }
+    }
+
+    private fun reloadSpace(form: SpaceForm) {
+        go(Session.Space(form))
+        val started = visit
+        inBackground("reload-space", { spaces.reload(form) }) { next -> arrive(started, next) }
+    }
+
+    private fun arrive(
+        started: Int,
+        next: Session,
+    ) {
+        if (started == visit) {
+            session = next.withSheet(session.sheet ?: next.sheet)
+        }
+    }
+
+    // Conversa
+
+    private fun enter(next: Session) {
+        go(next)
         val form = (next as? Session.Conversation)?.form ?: return
-        if (!form.keepsReading) {
-            return
-        }
-        val token = ++watchToken
-        thread(name = "watch-conversation") {
-            Thread.sleep(2_000)
-            runOnUiThread {
-                if (isDestroyed || token != watchToken) {
-                    return@runOnUiThread
-                }
-                val current = session as? Session.Conversation ?: return@runOnUiThread
-                if (!current.form.keepsReading) {
-                    return@runOnUiThread
-                }
-                thread(name = "follow-conversation") {
-                    val followed = openConversation.follow(current.form)
-                    runOnUiThread {
-                        if (isDestroyed || token != watchToken || session !is Session.Conversation) {
-                            return@runOnUiThread
-                        }
-                        session = followed
-                        watchConversation(followed)
-                    }
-                }
+        val started = visit
+        if (!form.readOnly) {
+            inBackground("conversation-commands", { conversations.commands(form) }) { commands ->
+                editConversation(started) { shown -> shown.copy(commands = commands, commandsReady = true) }
             }
         }
+        if (form.isNew) {
+            inBackground("conversation-models", { conversations.models() }) { read ->
+                editConversation(started) { shown -> shown.copy(model = shown.model.received(read)) }
+            }
+        } else {
+            readConversation(form)
+        }
+    }
+
+    private fun editConversation(
+        started: Int = visit,
+        change: (ConversationForm) -> ConversationForm,
+    ) {
+        val current = session as? Session.Conversation ?: return
+        if (started == visit) {
+            session = current.copy(form = change(current.form))
+        }
+    }
+
+    private fun saveModel(model: ModelForm) {
+        val before = (session as? Session.Conversation)?.form?.model ?: return
+        if (before.saving) {
+            return
+        }
+        val started = visit
+        editConversation { form -> form.copy(model = model.copy(saving = true)) }
+        inBackground("save-model", { conversations.saveModel(model) }) { saved ->
+            editConversation(started) { form -> conversations.modelSaved(form, before, saved) }
+        }
+    }
+
+    private fun sendOrStop() {
+        val form = (session as? Session.Conversation)?.form ?: return
+        if (form.sending || !(form.canStop || form.sendEnabled)) {
+            return
+        }
+        // A leitura em andamento não pode desfazer o que esta ação mudar.
+        watch += 1
+        val started = visit
+        editConversation { shown -> shown.copy(sending = true, notice = null) }
+        val work = if (form.canStop) conversations::stop else conversations::send
+        inBackground("send-conversation", { work(form) }) { next ->
+            if (started == visit) {
+                session = next.withSheet(session.sheet)
+                (next as? Session.Conversation)?.form?.takeIf { shown -> shown.keepsReading }?.let(::watchConversation)
+            }
+        }
+    }
+
+    private fun readConversation(form: ConversationForm) {
+        val token = ++watch
+        inBackground("read-conversation", { conversations.read(form) }) { reading ->
+            val current = session as? Session.Conversation
+            if (token == watch && reading != null && current != null) {
+                val next = conversations.received(current.form, reading)
+                session = next.withSheet(current.sheet ?: next.sheet)
+                (next as? Session.Conversation)?.form?.takeIf { shown -> shown.keepsReading }?.let(::watchConversation)
+            }
+        }
+    }
+
+    private fun watchConversation(form: ConversationForm) {
+        if (!visible) {
+            return
+        }
+        val token = ++watch
+        window.decorView.postDelayed(
+            {
+                if (token == watch && !isDestroyed) {
+                    readConversation(form)
+                }
+            },
+            READ_EVERY_MS,
+        )
+    }
+
+    private companion object {
+        const val READ_EVERY_MS: Long = 2_000
     }
 }

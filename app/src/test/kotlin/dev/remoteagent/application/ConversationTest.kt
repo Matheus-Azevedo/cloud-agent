@@ -4,317 +4,327 @@ import dev.remoteagent.domain.Conversation
 import dev.remoteagent.domain.ConversationLine
 import dev.remoteagent.domain.Folder
 import dev.remoteagent.domain.FolderCommand
+import dev.remoteagent.domain.MachinePath
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ConversationTest {
-    @Test
-    fun twoConversationsShowFolderAndStatus() {
-        val catalog = catalog()
-        catalog.conversations =
-            listOf(
-                Conversation("a", "r1", "Acme Direct", "running"),
-                Conversation("a2", "r2", "Acme Direct", "finished"),
-            )
-        val form = folders(OpenFolders(saved(), catalog).load(FoldersForm.asking()))
+    private val listed = Conversation("agent-1", "run-1", "Projetos", "running", title = "Remover a nuvem")
 
-        assertEquals("Diretórios", form.foldersLabel)
-        assertEquals("Conversas", form.conversationsLabel)
-        assertEquals(2, form.conversations.size)
-        assertEquals("Em andamento", conversationStatusLabel(form.conversations[0].status))
-        assertEquals("Terminada", conversationStatusLabel(form.conversations[1].status))
-        assertTrue(catalog.cloud.isEmpty())
+    private fun Bench.opened(item: Conversation = listed): ConversationForm {
+        catalog.conversations = listOf(item)
+        return spaces.open(space(), item).conversation()
+    }
+
+    private fun Bench.read(form: ConversationForm): Session = conversations.received(form, conversations.read(form)!!)
+
+    private fun Bench.fresh(): ConversationForm = spaces.create(space()).conversation()
+
+    private fun user(text: String) = ConversationLine("user", text = text)
+
+    private fun tool(
+        name: String,
+        state: String,
+    ) = ConversationLine("tool", name = name, state = state)
+
+    @Test
+    fun openingReadsTheRunWithoutPost() {
+        val bench = Bench()
+        bench.catalog.transcript = Transcript(listOf(ConversationLine("assistant", text = "olha")), "finished", true)
+        val form = bench.read(bench.opened()).conversation()
+
+        assertEquals("GET /runs/agent-1/run-1", bench.catalog.calls.last())
+        assertFalse(bench.catalog.calls.any { call -> call.startsWith("POST") })
+        assertEquals(listOf(ConversationItem.Answer("olha")), form.items)
+        assertEquals("Terminada", form.endLabel)
     }
 
     @Test
-    fun emptyConversationsShowTheCopy() {
-        val form = folders(OpenFolders(saved(), catalog()).load(FoldersForm.asking()))
+    fun barShowsTitleSpaceAndAccount() {
+        val bench = Bench()
+        bench.catalog.folders = listOf(Folder("Projetos", "/p", accountName = "Cursor Pessoal"))
+        val form = bench.opened()
 
-        assertTrue(form.conversations.isEmpty())
-        assertEquals("Nenhuma conversa ainda.", form.emptyConversations)
+        assertEquals("Remover a nuvem", form.title)
+        assertEquals("Projetos · Cursor Pessoal", form.subtitle)
     }
 
     @Test
-    fun lineOpensTheRunWithoutPost() {
-        val catalog = catalog()
-        catalog.transcript = Transcript(listOf(ConversationLine("assistant", text = "olha")), "finished", true)
-        val listed = folders(OpenFolders(saved(), catalog).load(FoldersForm.asking()))
-        val session =
-            OpenConversation(saved(), catalog).open(
-                listed,
-                ConversationRef("agent-1", "run-1", "Acme Direct", "finished"),
-            )
-        val form = (session as Session.Conversation).form
+    fun withoutTitleTheFirstPromptIsUsedInOneLine() {
+        val form = Bench().opened(listed.copy(title = null))
 
-        assertEquals("GET", catalog.reads.single().method)
-        assertEquals("agent-1", catalog.reads.single().agentId)
-        assertTrue(catalog.opens.isEmpty())
-        assertEquals("olha", form.lines.single().text)
+        assertEquals("Projetos", form.title)
+        assertEquals("explica o teste", form.copy(lines = listOf(user("explica\no teste"))).title)
+        assertEquals("Projetos", form.subtitle)
     }
 
     @Test
-    fun readingShowsTextToolAndProcessing() {
-        val catalog = catalog()
-        catalog.transcript =
-            Transcript(
-                listOf(
-                    ConversationLine("assistant", text = "olha o teste"),
-                    ConversationLine("tool", name = "Shell", state = "done"),
-                    ConversationLine("status", state = "running"),
-                ),
-                "running",
-                true,
-            )
-        val form = conversation(catalog)
+    fun runningConversationIsLive() {
+        val bench = Bench()
+        bench.catalog.transcript = Transcript(emptyList(), "running", true)
+        val form = bench.read(bench.opened()).conversation()
 
-        assertEquals("olha o teste", form.lines[0].text)
-        assertEquals("Shell", form.lines[1].name)
-        assertEquals("done", form.lines[1].state)
-        assertTrue(form.showsProcessing)
         assertTrue(form.keepsReading)
-        assertFalse(form.sendEnabled)
+        assertEquals("Ao vivo", form.liveLabel)
+        assertTrue(form.canStop)
+        assertFalse(form.copy(prompt = "outro").sendEnabled)
+        assertEquals("Rodando", conversationStatusLabel("running"))
     }
 
     @Test
-    fun assistantPiecesBecomeOneMessage() {
-        val form =
-            conversation(catalog()).copy(
-                lines =
-                    listOf(
-                        ConversationLine("assistant", text = "Olá"),
-                        ConversationLine("assistant", text = " mundo"),
-                        ConversationLine("tool", name = "Shell", state = "done"),
-                    ),
-                status = "finished",
-                prompt = "continua",
+    fun readingKeepsWhatWasTyped() {
+        val bench = Bench()
+        val form = bench.opened()
+        val reading = bench.conversations.read(form)!!
+        val typed = form.withPrompt("rascunho")
+
+        assertEquals(
+            "rascunho",
+            bench.conversations
+                .received(typed, reading)
+                .conversation()
+                .prompt,
+        )
+    }
+
+    @Test
+    fun readingOfAnotherRunIsIgnored() {
+        val bench = Bench()
+        val form = bench.opened()
+        val reading = bench.conversations.read(form)!!
+        val moved = form.copy(runId = "run-2")
+
+        assertEquals(moved, bench.conversations.received(moved, reading).conversation())
+    }
+
+    @Test
+    fun failedReadingAsksBeforeSwitching() {
+        val bench = Bench(mapOf(MachinePath.Wifi to WIFI, MachinePath.Tunnel to TUNNEL))
+        val form = bench.opened()
+        bench.catalog.down(WIFI)
+        bench.catalog.transcript = Transcript(emptyList(), "", false)
+        val session = bench.read(form)
+
+        assertEquals(MachinePath.Tunnel, session.sheet!!.alternative)
+        assertFalse(session.conversation().link.up)
+        assertEquals(Notices.UNREACHABLE, session.conversation().notice)
+        bench.catalog.transcript = Transcript(emptyList(), "finished", true)
+        assertNull(bench.read(session.conversation()).conversation().notice)
+    }
+
+    @Test
+    fun toolsInARowBecomeOneLine() {
+        val items = conversationItems((1..12).map { number -> tool("shell $number", "completed") })
+
+        assertEquals("12 ferramentas", (items.single() as ConversationItem.Tools).summary)
+    }
+
+    @Test
+    fun startAndEndOfAToolCountOnce() {
+        val lines =
+            listOf(
+                tool("shell", "running"),
+                ConversationLine("thinking", text = "hum"),
+                tool("shell", "completed"),
+                tool("edit", "completed"),
+                tool("edit", "completed"),
             )
+        val tools = conversationItems(lines).single() as ConversationItem.Tools
 
-        assertEquals("Olá mundo", form.messages[0].text)
-        assertEquals("Shell", form.messages[1].name)
-        assertTrue(form.sendEnabled)
+        assertEquals(listOf("shell", "edit", "edit"), tools.uses.map { use -> use.name })
+        assertTrue(tools.uses.all { use -> use.state == "completed" })
     }
 
     @Test
-    fun sendingLocksTheButtonAndShowsProcessing() {
-        val form = conversation(catalog()).copy(status = "finished", prompt = "de novo", sending = true)
+    fun textSplitsTheToolGroups() {
+        val lines =
+            listOf(
+                user("comece"),
+                tool("glob", "completed"),
+                ConversationLine("assistant", text = "Olá"),
+                ConversationLine("assistant", text = " mundo"),
+                tool("shell", "error"),
+            )
+        val items = conversationItems(lines)
 
-        assertTrue(form.showsProcessing)
-        assertTrue(form.busy)
+        assertEquals(4, items.size)
+        assertEquals(ConversationItem.Answer("Olá mundo"), items[2])
+        assertEquals("1 ferramenta", (items[3] as ConversationItem.Tools).summary)
+    }
+
+    @Test
+    fun firstMessageOpensTheRunInTheSpace() {
+        val bench = Bench()
+        val form = bench.conversations.send(bench.fresh().withPrompt("explica o teste")).conversation()
+
+        assertEquals("POST /runs Projetos: explica o teste", bench.catalog.calls.last())
+        assertEquals("agent-9", form.agentId)
+        assertEquals("", form.prompt)
+        assertEquals("explica o teste", form.title)
+        assertTrue(form.keepsReading)
+        val back = bench.conversations.close(form) as Session.Space
+        assertEquals(
+            "explica o teste",
+            back.form.conversations
+                .first()
+                .title,
+        )
+        assertTrue(
+            back.form.conversations
+                .first()
+                .running,
+        )
+    }
+
+    @Test
+    fun nextMessageGoesToTheAgent() {
+        val bench = Bench()
+        bench.catalog.outcome = LocalRunOutcome.Opened("agent-1", "run-2")
+        val form = bench.opened(listed.copy(status = "finished")).withPrompt("continua")
+        val sent = bench.conversations.send(form).conversation()
+
+        assertEquals("POST /runs/agent-1: continua", bench.catalog.calls.last())
+        assertEquals("run-2", sent.runId)
+    }
+
+    @Test
+    fun refusalsKeepThePrompt() {
+        val expected =
+            mapOf(
+                LocalRunOutcome.Busy to "Já existe uma run.",
+                LocalRunOutcome.ReadOnly to "Este espaço ainda não recebe mensagens pelo celular.",
+                LocalRunOutcome.NeedPrompt to "Informe o prompt.",
+                LocalRunOutcome.MissingFolder to "Esse diretório não está na lista.",
+                LocalRunOutcome.NoPlatformKey to "Sem chave gravada, uma run local não começa.",
+                LocalRunOutcome.NotStarted to "A run não começou.",
+                LocalRunOutcome.Unreachable to "O processo desta máquina não respondeu.",
+            )
+        expected.forEach { (outcome, notice) ->
+            val bench = Bench()
+            bench.catalog.outcome = outcome
+            val form = bench.conversations.send(bench.fresh().withPrompt("revise o contrato")).conversation()
+
+            assertEquals(notice, form.notice)
+            assertEquals("revise o contrato", form.prompt)
+            assertFalse(form.sending)
+        }
+    }
+
+    @Test
+    fun blankPromptDoesNotPost() {
+        val bench = Bench()
+        bench.conversations.send(bench.fresh().withPrompt("  "))
+
+        assertFalse(bench.catalog.calls.any { call -> call.startsWith("POST") })
+    }
+
+    @Test
+    fun claudeConversationIsReadOnly() {
+        val bench = Bench()
+        val form = bench.opened(Conversation("ext-1", "1", "Projetos", "finished")).withPrompt("oi")
+        bench.conversations.send(form)
+
+        assertTrue(form.readOnly)
         assertFalse(form.sendEnabled)
+        assertFalse(bench.catalog.calls.any { call -> call.startsWith("POST") })
     }
 
     @Test
-    fun leavingClearsTheReadingFlagOnTheCaller() {
-        val form = conversation(catalog()).copy(status = "running")
-        val closed = OpenConversation(saved(), catalog()).close(form)
+    fun stopCancelsTheRunAndUpdatesTheList() {
+        val bench = Bench()
+        val stopped = bench.conversations.stop(bench.opened()).conversation()
 
-        assertTrue(closed is Session.Folders)
-        assertFalse((closed as Session.Folders).form.showsPrompt)
+        assertEquals("POST /runs/agent-1/run-1/cancel", bench.catalog.calls.last())
+        assertEquals("cancelled", stopped.status)
+        val before = bench.catalog.calls.size
+        val back = bench.conversations.close(stopped) as Session.Space
+        assertEquals(
+            "cancelled",
+            back.form.conversations
+                .single()
+                .status,
+        )
+        assertEquals(
+            "Remover a nuvem",
+            back.form.conversations
+                .single()
+                .title,
+        )
+        assertEquals(before, bench.catalog.calls.size)
     }
 
     @Test
-    fun followUpPostsToTheAgent() {
-        val catalog = catalog()
-        catalog.outcome = LocalRunOutcome.Opened("agent-1", "run-2")
-        val listed = folders(OpenFolders(saved(), catalog).load(FoldersForm.asking()))
-        val opened =
-            (
-                OpenConversation(saved(), catalog).open(
-                    listed,
-                    ConversationRef("agent-1", "run-1", "Acme Direct", "finished"),
-                ) as Session.Conversation
-            ).form
-        val session = OpenConversation(saved(), catalog).send(opened.copy(prompt = "explica o teste"))
-        val form = (session as Session.Conversation).form
+    fun modelChipOnlyInNewConversations() {
+        val bench = Bench()
 
-        assertEquals("agent-1", catalog.continuations.single().agentId)
-        assertEquals("explica o teste", catalog.continuations.single().prompt)
-        assertEquals("run-2", form.runId)
-        assertEquals("running", form.status)
-        assertEquals("explica o teste", form.messages.last { line -> line.kind == "user" }.text)
+        assertTrue(bench.fresh().showsModel)
+        assertEquals("Auto", bench.fresh().model.label)
+        assertFalse(bench.opened().showsModel)
+    }
+
+    @Test
+    fun pickingAModelSavesAndARefusalRestores() {
+        val bench = Bench()
+        val fast = ModelParameter("fast", "Fast", listOf(ModelParameterValue("true", "Sim")), "false")
+        bench.catalog.models =
+            LocalModels.Ready(listOf(ModelChoice("opus", "Opus", listOf(fast))), null, emptyList(), false)
+        val before = bench.fresh().model.received(bench.conversations.models())
+        val picked = before.pick("opus")
+        val form = bench.fresh().copy(model = picked.copy(saving = true), prompt = "oi")
+
+        assertTrue(bench.conversations.saveModel(picked))
+        assertEquals("POST /modelos opus", bench.catalog.calls.last())
+        assertFalse(form.sendEnabled)
+        val saved = bench.conversations.modelSaved(form, before, true)
+        assertEquals("Opus", saved.model.label)
+        assertTrue(saved.sendEnabled)
+        assertTrue(
+            picked
+                .pickParam("fast", "true")
+                .rows
+                .single()
+                .switchedOn,
+        )
+        val refused = bench.conversations.modelSaved(form, before, false)
+        assertEquals("Auto", refused.model.label)
+        assertEquals(Notices.UNKNOWN_MODEL, refused.notice)
     }
 
     @Test
     fun slashShowsTheFolderCommands() {
-        val commands =
-            listOf(
-                FolderCommand("/opsx-fluxo", "Fluxo da change"),
-                FolderCommand("/opsx-apply", "Implementar"),
-            )
-        val form =
-            conversation(catalog()).copy(
-                status = "finished",
-                commands = commands,
-                commandsReady = true,
-                prompt = "/ops",
-            )
+        val commands = listOf(FolderCommand("/opsx-fluxo", "Fluxo"), FolderCommand("/opsx-apply", "Implementar"))
+        val form = Bench().fresh().copy(commands = commands, commandsReady = true, prompt = "/ops")
 
-        assertTrue(form.showsCommandMenu)
         assertEquals(listOf("/opsx-fluxo", "/opsx-apply"), form.visibleCommands.map { command -> command.name })
-        val picked = (OpenConversation(saved(), catalog()).pick(form, "/opsx-fluxo") as Session.Conversation).form
-
-        assertEquals("/opsx-fluxo", picked.prompt)
-        assertFalse(picked.showsCommandMenu)
+        assertFalse(form.withPrompt("/opsx-fluxo").showsCommandMenu)
+        assertEquals("Nenhum comando nesta pasta.", form.copy(commands = emptyList(), prompt = "/").commandNotice)
     }
 
     @Test
-    fun slashWithoutCommandsSaysTheFolderHasNone() {
-        val form =
-            conversation(catalog()).copy(
-                status = "finished",
-                commands = emptyList(),
-                commandsReady = true,
-                prompt = "/",
+    fun failedRunShowsTheReason() {
+        val bench = Bench()
+        bench.catalog.transcript =
+            Transcript(listOf(ConversationLine("status", text = "Limite de uso.", state = "error")), "error", true)
+        val form = bench.read(bench.opened()).conversation()
+
+        assertEquals("Erro", form.endLabel)
+        assertEquals("Limite de uso.", form.endReason)
+        assertNull(form.copy(sending = true).endReason)
+    }
+
+    @Test
+    fun autoAppearsOnce() {
+        val listed =
+            LocalModels.Ready(
+                listOf(ModelChoice("default", "Auto"), ModelChoice("auto-smart", "Auto"), ModelChoice("opus", "Opus")),
+                null,
+                emptyList(),
+                false,
             )
 
-        assertEquals("Nenhum comando nesta pasta.", form.commandNotice)
+        assertEquals(listOf("opus"), ModelForm().received(listed).models.map { model -> model.id })
     }
-
-    @Test
-    fun runningControlStopsTheRun() {
-        val catalog = catalog()
-        val form = conversation(catalog).copy(status = "running", prompt = "")
-
-        assertTrue(form.canStop)
-        assertFalse(form.sendEnabled)
-        val stopped = OpenConversation(saved(), catalog).stop(form)
-
-        assertEquals("cancelled", (stopped as Session.Conversation).form.status)
-        assertEquals("agent-1", catalog.cancels.single().agentId)
-        assertEquals("run-1", catalog.cancels.single().runId)
-    }
-
-    @Test
-    fun busyRunShowsTheNotice() {
-        val catalog = catalog()
-        catalog.outcome = LocalRunOutcome.Busy
-        val listed = folders(OpenFolders(saved(), catalog).load(FoldersForm.asking()))
-        val opened =
-            (
-                OpenConversation(saved(), catalog).open(
-                    listed,
-                    ConversationRef("agent-1", "run-1", "Acme Direct", "running"),
-                ) as Session.Conversation
-            ).form
-        val session = OpenConversation(saved(), catalog).send(opened.copy(prompt = "de novo"))
-
-        assertEquals(ConversationForm.BUSY, (session as Session.Conversation).form.notice)
-    }
-
-    private fun conversation(catalog: ListingCatalog): ConversationForm {
-        val listed = folders(OpenFolders(saved(), catalog).load(FoldersForm.asking()))
-        val session =
-            OpenConversation(saved(), catalog).open(
-                listed,
-                ConversationRef("agent-1", "run-1", "Acme Direct", "running"),
-            )
-        return (session as Session.Conversation).form
-    }
-
-    private fun folders(session: Session): FoldersForm = (session as Session.Folders).form
-
-    private fun saved(): MemoryMachineStore {
-        val store = MemoryMachineStore()
-        store.save("http://192.168.0.8:8765", "segredo", MachinePath.Wifi)
-        return store
-    }
-
-    private fun catalog(): ListingCatalog = ListingCatalog()
 }
-
-private class ListingCatalog : FoldersCatalog {
-    var conversations: List<Conversation> = emptyList()
-    var transcript: Transcript = Transcript(emptyList(), "finished", true)
-    var outcome: LocalRunOutcome = LocalRunOutcome.Opened("agent-1", "run-1")
-    val reads: MutableList<ReadCall> = mutableListOf()
-    val opens: MutableList<String> = mutableListOf()
-    val continuations: MutableList<ContinueCall> = mutableListOf()
-    val cancels: MutableList<CancelCall> = mutableListOf()
-    val cloud: MutableList<String> = mutableListOf()
-
-    override fun list(
-        address: String,
-        secret: String,
-    ): FolderRead = FolderRead.Ready(listOf(Folder("Acme Direct", "/home/ana/dev/Acme/acme-direct")))
-
-    override fun open(
-        address: String,
-        secret: String,
-        folder: String,
-        prompt: String,
-    ): LocalRunOutcome {
-        opens += prompt
-        return outcome
-    }
-
-    override fun conversations(
-        address: String,
-        secret: String,
-    ): List<Conversation> = conversations
-
-    override fun read(
-        address: String,
-        secret: String,
-        agentId: String,
-        runId: String,
-    ): Transcript {
-        reads += ReadCall("GET", agentId, runId)
-        return transcript
-    }
-
-    override fun continueRun(
-        address: String,
-        secret: String,
-        agentId: String,
-        prompt: String,
-    ): LocalRunOutcome {
-        continuations += ContinueCall(agentId, prompt)
-        return outcome
-    }
-
-    override fun cancel(
-        address: String,
-        secret: String,
-        agentId: String,
-        runId: String,
-    ): LocalCancel {
-        cancels += CancelCall(agentId, runId)
-        return LocalCancel.Cancelled
-    }
-
-    override fun commands(
-        address: String,
-        secret: String,
-        folder: String,
-    ): List<FolderCommand> = emptyList()
-
-    override fun localModels(
-        address: String,
-        secret: String,
-    ): LocalModels = LocalModels.NoKey
-
-    override fun saveModel(
-        address: String,
-        secret: String,
-        modelId: String?,
-        params: List<ModelParamSelection>,
-    ): Boolean = true
-}
-
-private data class ReadCall(
-    val method: String,
-    val agentId: String,
-    val runId: String,
-)
-
-private data class ContinueCall(
-    val agentId: String,
-    val prompt: String,
-)
-
-private data class CancelCall(
-    val agentId: String,
-    val runId: String,
-)

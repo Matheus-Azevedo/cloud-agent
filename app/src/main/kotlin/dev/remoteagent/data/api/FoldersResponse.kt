@@ -11,6 +11,7 @@ import dev.remoteagent.application.ModelParameterValue
 import dev.remoteagent.application.Transcript
 import dev.remoteagent.domain.Conversation
 import dev.remoteagent.domain.ConversationLine
+import dev.remoteagent.domain.Directory
 import dev.remoteagent.domain.Folder
 import dev.remoteagent.domain.FolderCommand
 import kotlinx.serialization.Serializable
@@ -19,6 +20,9 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.format.DateTimeParseException
 
 private val foldersJson = Json { ignoreUnknownKeys = true }
 private val jsonType = "application/json".toMediaType()
@@ -30,6 +34,18 @@ private class FoldersBody(
 
 @Serializable
 private class FolderBody(
+    val name: String = "",
+    val path: String = "",
+    val id: String? = null,
+    val provider: String? = null,
+    val account: String? = null,
+    val accountName: String? = null,
+    val color: String? = null,
+    val dirs: List<DirectoryBody>? = null,
+)
+
+@Serializable
+private class DirectoryBody(
     val name: String = "",
     val path: String = "",
 )
@@ -62,12 +78,17 @@ private class ConversationBody(
     val runId: String = "",
     val folder: String = "",
     val status: String = "",
+    val space: String? = null,
+    val title: String? = null,
+    val updatedAt: String? = null,
+    val account: String? = null,
 )
 
 @Serializable
 private class TranscriptLineBody(
     val kind: String = "",
     val text: String = "",
+    val message: String = "",
     val name: String = "",
     val state: String = "",
 )
@@ -148,6 +169,9 @@ fun foldersFrom(
     status: Int,
     body: String,
 ): FolderRead {
+    if (status == 401) {
+        return FolderRead.Refused
+    }
     if (status != 200) {
         return FolderRead.Unreachable
     }
@@ -162,7 +186,20 @@ fun foldersFrom(
             if (item.name.isBlank() || item.path.isBlank()) {
                 null
             } else {
-                Folder(name = item.name, path = item.path)
+                Folder(
+                    name = item.name,
+                    path = item.path,
+                    id = item.id.present(),
+                    provider = item.provider.present(),
+                    account = item.account.present(),
+                    accountName = item.accountName.present(),
+                    color = item.color.present(),
+                    dirs =
+                        item.dirs
+                            .orEmpty()
+                            .filter { dir -> dir.name.isNotBlank() && dir.path.isNotBlank() }
+                            .map { dir -> Directory(dir.name, dir.path) },
+                )
             }
         }
     if (folders.isEmpty()) {
@@ -189,7 +226,7 @@ fun localRunFrom(
         }
 
         409 -> {
-            LocalRunOutcome.NoPlatformKey
+            if (isReadOnly(body)) LocalRunOutcome.ReadOnly else LocalRunOutcome.NoPlatformKey
         }
 
         502 -> {
@@ -199,6 +236,18 @@ fun localRunFrom(
         else -> {
             LocalRunOutcome.Unreachable
         }
+    }
+
+/** O corpo que o `workspace-agent` manda num espaço da extensão do Claude. */
+private fun isReadOnly(body: String): Boolean = body.contains("somente leitura", ignoreCase = true)
+
+private fun String?.present(): String? = this?.takeIf { value -> value.isNotBlank() }
+
+private fun String?.instant(): Instant? =
+    try {
+        present()?.let { value -> OffsetDateTime.parse(value).toInstant() }
+    } catch (error: DateTimeParseException) {
+        null
     }
 
 private fun openedFrom(body: String): LocalRunOutcome {
@@ -230,21 +279,30 @@ fun conversationsRequest(
 fun conversationsFrom(
     status: Int,
     body: String,
-): List<Conversation> {
+): List<Conversation>? {
     if (status != 200) {
-        return emptyList()
+        return null
     }
     val parsed =
         try {
             foldersJson.decodeFromString<ConversationsBody>(body)
         } catch (error: IllegalArgumentException) {
-            return emptyList()
+            return null
         }
     return parsed.conversations.mapNotNull { item ->
         if (item.agentId.isBlank() || item.runId.isBlank() || item.folder.isBlank()) {
             null
         } else {
-            Conversation(item.agentId, item.runId, item.folder, item.status)
+            Conversation(
+                agentId = item.agentId,
+                runId = item.runId,
+                folder = item.folder,
+                status = item.status,
+                space = item.space.present(),
+                title = item.title.present(),
+                updatedAt = item.updatedAt.instant(),
+                account = item.account.present(),
+            )
         }
     }
 }
@@ -282,7 +340,7 @@ fun transcriptFrom(
                     } catch (error: IllegalArgumentException) {
                         return@mapNotNull null
                     }
-                ConversationLine(parsed.kind, parsed.text, parsed.name, parsed.state)
+                ConversationLine(parsed.kind, parsed.text.ifBlank { parsed.message }, parsed.name, parsed.state)
             }.toList()
     val state = lines.lastOrNull { line -> line.kind == "status" }?.state.orEmpty()
     return Transcript(lines, state, true)
@@ -335,7 +393,7 @@ fun continueFrom(
         201 -> openedFrom(body)
         400 -> LocalRunOutcome.NeedPrompt
         404 -> LocalRunOutcome.MissingFolder
-        409 -> LocalRunOutcome.Busy
+        409 -> if (isReadOnly(body)) LocalRunOutcome.ReadOnly else LocalRunOutcome.Busy
         502 -> LocalRunOutcome.NotStarted
         else -> LocalRunOutcome.Unreachable
     }

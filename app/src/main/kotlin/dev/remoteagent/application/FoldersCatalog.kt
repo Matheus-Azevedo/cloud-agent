@@ -12,6 +12,8 @@ sealed class FolderRead {
 
     data object Empty : FolderRead()
 
+    data object Refused : FolderRead()
+
     data object Unreachable : FolderRead()
 }
 
@@ -30,6 +32,8 @@ sealed class LocalRunOutcome {
     data object NotStarted : LocalRunOutcome()
 
     data object Busy : LocalRunOutcome()
+
+    data object ReadOnly : LocalRunOutcome()
 
     data object Unreachable : LocalRunOutcome()
 }
@@ -50,6 +54,12 @@ interface FoldersCatalog {
         secret: String,
     ): FolderRead
 
+    /** `true` se o caminho responde `200` em pouco tempo. */
+    fun probe(
+        address: String,
+        secret: String,
+    ): Boolean
+
     fun open(
         address: String,
         secret: String,
@@ -60,7 +70,7 @@ interface FoldersCatalog {
     fun conversations(
         address: String,
         secret: String,
-    ): List<Conversation>
+    ): List<Conversation>?
 
     fun read(
         address: String,

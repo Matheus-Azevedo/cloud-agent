@@ -5,7 +5,8 @@ import dev.remoteagent.domain.ConversationLine
 import dev.remoteagent.domain.FolderCommand
 
 data class ConversationForm(
-    val folders: FoldersForm,
+    val space: SpaceForm,
+    /** O nome que vai em `POST /runs`: o do espaço ou o do diretório escolhido. */
     val folder: String,
     val agentId: String?,
     val runId: String?,
@@ -17,18 +18,42 @@ data class ConversationForm(
     val sending: Boolean = false,
     val commands: List<FolderCommand> = emptyList(),
     val commandsReady: Boolean = false,
+    val name: String? = null,
+    val model: ModelForm = ModelForm(),
 ) {
-    val title: String = folder
+    val isNew: Boolean = agentId == null
+    val readOnly: Boolean = agentId?.startsWith("ext-") == true
+    val title: String =
+        name?.takeIf { value -> value.isNotBlank() }
+            ?: lines
+                .firstOrNull { line -> line.kind == "user" && line.text.isNotBlank() }
+                ?.text
+                ?.trim()
+                ?.replace(BREAKS, " ")
+            ?: if (isNew) "Nova conversa" else folder
+    val subtitle: String = listOfNotNull(space.folder.name, space.folder.accountLabel).joinToString(" · ")
+    val link: Link = space.spaces.link
+    val phrase: String? =
+        "O que o agente deve fazer em $folder? Digite / para ver os comandos.".takeIf { isNew && lines.isEmpty() }
+    val showsModel: Boolean = isNew
+
+    /** O motivo que o computador mandou com o fim da run, como o limite de uso da conta. */
+    val endReason: String? =
+        lines
+            .lastOrNull { line -> line.kind == "status" }
+            ?.text
+            ?.takeIf { text -> text.isNotBlank() && !sending && status != "running" }
     val promptLabel: String = "Prompt"
     val sendLabel: String = "Enviar"
     val stopLabel: String = "Parar"
-    val processingLabel: String = "Processando."
+    val liveLabel: String = "Ao vivo"
     val busy: Boolean = sending || status == "running"
-    val showsProcessing: Boolean = busy
-    val sendEnabled: Boolean = prompt.isNotBlank() && !busy
+    val sendEnabled: Boolean = prompt.isNotBlank() && !busy && !model.saving && !readOnly
     val canStop: Boolean = busy && agentId != null && runId != null
     val keepsReading: Boolean = status == "running"
-    val messages: List<ConversationLine> = joined(lines)
+    val items: List<ConversationItem> = conversationItems(lines)
+    val endLabel: String? =
+        status?.takeIf { value -> value.isNotBlank() && !busy && !isNew }?.let(::conversationStatusLabel)
     val commandFilter: String? =
         if (
             busy ||
@@ -64,16 +89,29 @@ data class ConversationForm(
         error: Boolean,
     ): ConversationForm = copy(notice = text, noticeIsError = error)
 
+    fun linked(link: Link): ConversationForm = copy(space = space.copy(spaces = space.spaces.copy(link = link)))
+
+    /** O espaço de volta, com esta conversa atualizada na lista já lida. */
+    fun spaceAfter(): SpaceForm {
+        val agent = agentId ?: return space
+        val run = runId ?: return space
+        val known = space.conversations.firstOrNull { item -> item.agentId == agent }
+        val state = status ?: known?.status ?: return space
+        val updated =
+            known?.copy(runId = run, status = state)
+                ?: Conversation(agent, run, space.folder.name, state, space = space.folder.id, title = title)
+        return space.copy(spaces = space.spaces.with(updated))
+    }
+
     companion object {
-        const val BUSY: String = "Já existe uma run."
-        const val NOT_STOPPABLE: String = "Essa run já não pode ser cancelada."
+        private val BREAKS = Regex("\\s+")
 
         fun fresh(
-            folders: FoldersForm,
+            space: SpaceForm,
             folder: String,
         ): ConversationForm =
             ConversationForm(
-                folders = folders,
+                space = space,
                 folder = folder,
                 agentId = null,
                 runId = null,
@@ -85,17 +123,18 @@ data class ConversationForm(
             )
 
         fun opened(
-            folders: FoldersForm,
+            space: SpaceForm,
             conversation: Conversation,
         ): ConversationForm =
             ConversationForm(
-                folders = folders,
+                space = space,
                 folder = conversation.folder,
                 agentId = conversation.agentId,
                 runId = conversation.runId,
                 lines = emptyList(),
                 prompt = "",
                 status = conversation.status,
+                name = conversation.title,
                 notice = null,
                 noticeIsError = false,
             )
@@ -121,7 +160,7 @@ fun joined(lines: List<ConversationLine>): List<ConversationLine> {
 
 fun conversationStatusLabel(status: String): String =
     when (status) {
-        "running" -> "Em andamento"
+        "running" -> "Rodando"
         "finished" -> "Terminada"
         "cancelled" -> "Cancelada"
         "error", "failed" -> "Erro"

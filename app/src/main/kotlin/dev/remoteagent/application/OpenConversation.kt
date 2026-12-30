@@ -1,97 +1,106 @@
 package dev.remoteagent.application
 
+import dev.remoteagent.domain.ConversationLine
+import dev.remoteagent.domain.FolderCommand
+
+/** Uma leitura da run, aplicada depois ao que estiver na tela. */
+data class Reading(
+    val runId: String,
+    val transcript: Transcript,
+    val fallen: MachineSheet?,
+)
+
 class OpenConversation(
     private val store: MachineStore,
     private val catalog: FoldersCatalog,
+    private val machines: OpenMachine,
 ) {
-    fun begin(
-        form: FoldersForm,
-        folder: String,
-    ): Session = Session.Conversation(ConversationForm.fresh(form, folder))
-
-    fun open(
-        form: FoldersForm,
-        conversation: ConversationRef,
-    ): Session {
-        val started =
-            ConversationForm.opened(
-                form,
-                dev.remoteagent.domain.Conversation(
-                    agentId = conversation.agentId,
-                    runId = conversation.runId,
-                    folder = conversation.folder,
-                    status = conversation.status,
-                ),
-            )
-        return follow(started)
+    fun commands(form: ConversationForm): List<FolderCommand> {
+        val machine = store.load() ?: return emptyList()
+        return catalog.commands(machine.address, machine.secret, form.folder)
     }
 
-    fun prompt(
-        form: ConversationForm,
-        value: String,
-    ): Session = Session.Conversation(form.withPrompt(value))
-
-    fun commands(form: ConversationForm): List<dev.remoteagent.domain.FolderCommand> {
-        val target = store.load() ?: return emptyList()
-        return catalog.commands(target.address, target.secret, form.folder)
+    fun models(): LocalModels {
+        val machine = store.load() ?: return LocalModels.Unreachable
+        return catalog.localModels(machine.address, machine.secret)
     }
 
-    fun pick(
+    fun saveModel(model: ModelForm): Boolean {
+        val machine = store.load() ?: return false
+        return catalog.saveModel(machine.address, machine.secret, model.selectedId, model.params)
+    }
+
+    /** Se o computador recusou a escolha, o chip volta ao modelo de antes. */
+    fun modelSaved(
         form: ConversationForm,
-        name: String,
-    ): Session = Session.Conversation(form.withPrompt(name))
+        before: ModelForm,
+        saved: Boolean,
+    ): ConversationForm {
+        if (saved) {
+            return form.copy(model = form.model.copy(saving = false))
+        }
+        val restored = form.model.copy(selectedId = before.selectedId, params = before.params, saving = false)
+        return form.copy(model = restored).told(Notices.UNKNOWN_MODEL, error = true)
+    }
 
     fun send(form: ConversationForm): Session {
-        if (form.prompt.isBlank()) {
-            return Session.Conversation(form)
+        if (form.prompt.isBlank() || form.readOnly) {
+            return Session.Conversation(form.copy(sending = false))
         }
-        val target = store.load() ?: return Session.Folders(FoldersForm.asking())
+        val machine = store.load() ?: return Session.Connect(ConnectForm())
         val agentId = form.agentId
         val outcome =
             if (agentId == null) {
-                catalog.open(target.address, target.secret, form.folder, form.prompt)
+                catalog.open(machine.address, machine.secret, form.folder, form.prompt)
             } else {
-                catalog.continueRun(target.address, target.secret, agentId, form.prompt)
+                catalog.continueRun(machine.address, machine.secret, agentId, form.prompt)
             }
-        return when (outcome) {
-            is LocalRunOutcome.Opened -> {
-                Session.Conversation(
-                    form.copy(
-                        agentId = outcome.agentId,
-                        runId = outcome.runId,
-                        prompt = "",
-                        status = "running",
-                        lines = form.lines + dev.remoteagent.domain.ConversationLine("user", text = form.prompt),
-                        notice = null,
-                        noticeIsError = false,
-                    ),
-                )
-            }
+        val refusal =
+            when (outcome) {
+                is LocalRunOutcome.Opened -> {
+                    return Session.Conversation(
+                        form.copy(
+                            agentId = outcome.agentId,
+                            runId = outcome.runId,
+                            prompt = "",
+                            status = "running",
+                            lines = form.lines + ConversationLine("user", text = form.prompt),
+                            sending = false,
+                            notice = null,
+                            noticeIsError = false,
+                        ),
+                    )
+                }
 
-            LocalRunOutcome.Busy -> {
-                Session.Conversation(form.told(ConversationForm.BUSY, error = true))
-            }
+                LocalRunOutcome.Busy -> {
+                    Notices.BUSY
+                }
 
-            LocalRunOutcome.NeedPrompt -> {
-                Session.Conversation(form.told(FoldersForm.NEED_PROMPT, error = true))
-            }
+                LocalRunOutcome.ReadOnly -> {
+                    Notices.READ_ONLY
+                }
 
-            LocalRunOutcome.MissingFolder -> {
-                Session.Conversation(form.told(FoldersForm.MISSING, error = true))
-            }
+                LocalRunOutcome.NeedPrompt -> {
+                    Notices.NEED_PROMPT
+                }
 
-            LocalRunOutcome.NoPlatformKey -> {
-                Session.Conversation(form.told(FoldersForm.NO_KEY, error = true))
-            }
+                LocalRunOutcome.MissingFolder -> {
+                    Notices.MISSING
+                }
 
-            LocalRunOutcome.NotStarted -> {
-                Session.Conversation(form.told(FoldersForm.NOT_STARTED, error = true))
-            }
+                LocalRunOutcome.NoPlatformKey -> {
+                    Notices.NO_KEY
+                }
 
-            LocalRunOutcome.Unreachable -> {
-                Session.Conversation(form.told(FoldersForm.UNREACHABLE, error = true))
+                LocalRunOutcome.NotStarted -> {
+                    Notices.NOT_STARTED
+                }
+
+                LocalRunOutcome.Unreachable -> {
+                    Notices.UNREACHABLE
+                }
             }
-        }
+        return Session.Conversation(form.copy(sending = false).told(refusal, error = true))
     }
 
     fun stop(form: ConversationForm): Session {
@@ -100,55 +109,50 @@ class OpenConversation(
         if (agentId == null || runId == null) {
             return Session.Conversation(form)
         }
-        val target = store.load() ?: return Session.Folders(FoldersForm.asking())
-        return when (catalog.cancel(target.address, target.secret, agentId, runId)) {
-            LocalCancel.Cancelled -> {
-                Session.Conversation(
-                    form.copy(
-                        status = "cancelled",
-                        sending = false,
-                        notice = null,
-                        noticeIsError = false,
-                    ),
-                )
+        val machine = store.load() ?: return Session.Connect(ConnectForm())
+        val next =
+            when (catalog.cancel(machine.address, machine.secret, agentId, runId)) {
+                LocalCancel.Cancelled -> form.copy(status = "cancelled", notice = null, noticeIsError = false)
+                LocalCancel.NotRunning -> form.told(Notices.NOT_STOPPABLE, error = true)
+                LocalCancel.Missing -> form.told(Notices.MISSING, error = true)
+                LocalCancel.Unreachable -> form.told(Notices.UNREACHABLE, error = true)
             }
-
-            LocalCancel.NotRunning -> {
-                Session.Conversation(form.told(ConversationForm.NOT_STOPPABLE, error = true))
-            }
-
-            LocalCancel.Missing -> {
-                Session.Conversation(form.told(FoldersForm.MISSING, error = true))
-            }
-
-            LocalCancel.Unreachable -> {
-                Session.Conversation(form.told(FoldersForm.UNREACHABLE, error = true))
-            }
-        }
+        return Session.Conversation(next.copy(sending = false))
     }
 
-    fun follow(form: ConversationForm): Session {
-        val agentId = form.agentId
-        val runId = form.runId
-        if (agentId == null || runId == null) {
+    fun read(form: ConversationForm): Reading? {
+        val agentId = form.agentId ?: return null
+        val runId = form.runId ?: return null
+        val machine = store.load() ?: return null
+        val transcript = catalog.read(machine.address, machine.secret, agentId, runId)
+        return Reading(runId, transcript, if (transcript.reachable) null else machines.fallen())
+    }
+
+    /** Muda só o que a leitura traz: o prompt digitado enquanto ela andava continua no campo. */
+    fun received(
+        form: ConversationForm,
+        reading: Reading,
+    ): Session {
+        if (form.runId != reading.runId) {
             return Session.Conversation(form)
         }
-        val target = store.load() ?: return Session.Folders(FoldersForm.asking())
-        val transcript = catalog.read(target.address, target.secret, agentId, runId)
-        if (!transcript.reachable) {
-            return Session.Conversation(form.told(FoldersForm.UNREACHABLE, error = true).copy(status = null))
+        val linked = form.linked(form.link.copy(up = reading.transcript.reachable))
+        if (!reading.transcript.reachable) {
+            return Session.Conversation(
+                linked.told(Notices.UNREACHABLE, error = true).copy(status = null),
+                reading.fallen,
+            )
         }
+        val recovered = form.notice == Notices.UNREACHABLE
         return Session.Conversation(
-            form.copy(lines = transcript.lines, status = transcript.status, notice = null, noticeIsError = false),
+            linked.copy(
+                lines = reading.transcript.lines,
+                status = reading.transcript.status,
+                notice = form.notice.takeUnless { recovered },
+                noticeIsError = form.noticeIsError && !recovered,
+            ),
         )
     }
 
-    fun close(form: ConversationForm): Session = Session.Folders(form.folders)
+    fun close(form: ConversationForm): Session = Session.Space(form.spaceAfter())
 }
-
-data class ConversationRef(
-    val agentId: String,
-    val runId: String,
-    val folder: String,
-    val status: String,
-)
