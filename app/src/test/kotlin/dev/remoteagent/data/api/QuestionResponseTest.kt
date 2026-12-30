@@ -70,7 +70,7 @@ class QuestionResponseTest {
         val answer = answerRequest(secret, address, "agent-1", "pergunta-3", listOf("SQLite"))!!
         val lines = listOf(read, answer).map { request -> httpLogLine(request.method, request.url.encodedPath, 200) }
 
-        assertEquals(listOf("GET /runs/agent-1/pergunta 200", "POST /runs/agent-1/pergunta 200"), lines)
+        assertEquals(listOf("GET /v1/runs/agent-1/pergunta 200", "POST /v1/runs/agent-1/pergunta 200"), lines)
         assertEquals("Bearer $secret", answer.header("Authorization"))
         lines.forEach { line ->
             listOf(secret, "Qual banco?", "SQLite", "Authorization").forEach { text ->

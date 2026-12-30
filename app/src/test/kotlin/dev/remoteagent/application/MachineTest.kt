@@ -41,6 +41,40 @@ class MachineTest {
     }
 
     @Test
+    fun typedAddressIsSavedAsItIsUsed() {
+        listOf("192.168.0.8:8765", "http://192.168.0.8:8765/").forEach { typed ->
+            val store = MemoryMachineStore()
+            OpenMachine(store, FakeCatalog()).connect(ConnectForm(address = typed, secret = secret))
+
+            assertEquals(WIFI, store.machine!!.address)
+        }
+    }
+
+    @Test
+    fun machineSavedBeforeEncryptionShowsTheAddressInUse() {
+        val bench = Bench(mapOf(MachinePath.Wifi to "http://192.168.0.8:8765"), secret = secret)
+
+        assertEquals(WIFI, bench.machines.sheet()!!.addresses[MachinePath.Wifi])
+    }
+
+    @Test
+    fun differentVersionsSaySoAndSaveNothing() {
+        val store = MemoryMachineStore()
+        val catalog = FakeCatalog()
+        catalog.answers[WIFI] = FolderRead.Outdated
+        val session = OpenMachine(store, catalog).connect(ConnectForm(address = WIFI, secret = secret))
+
+        assertEquals(Notices.OUTDATED, (session as Session.Connect).form.notice)
+        assertNull(store.machine)
+
+        val bench = Bench(secret = secret)
+        bench.catalog.answers[WIFI] = FolderRead.Outdated
+        val opened = bench.load() as Session.Spaces
+        assertEquals("O app e o computador estão em versões diferentes.", opened.form.downCopy)
+        assertNull(opened.sheet)
+    }
+
+    @Test
     fun refusedSecretSavesNothing() {
         val store = MemoryMachineStore()
         val catalog = FakeCatalog()

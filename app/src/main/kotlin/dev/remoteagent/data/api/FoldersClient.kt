@@ -16,6 +16,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
 import java.util.concurrent.TimeUnit
+import javax.net.ssl.SSLHandshakeException
 
 class FoldersClient(
     private val http: OkHttpClient =
@@ -31,7 +32,15 @@ class FoldersClient(
             .readTimeout(0, TimeUnit.MILLISECONDS)
             .callTimeout(0, TimeUnit.MILLISECONDS)
             .build(),
+    private val identity: MachineIdentity = MachineIdentity(),
 ) : FoldersCatalog {
+    /** O computador pode abrir o espaço antes de responder a um envio: até 40 segundos. */
+    private val sendHttp: OkHttpClient =
+        http
+            .newBuilder()
+            .readTimeout(45, TimeUnit.SECONDS)
+            .callTimeout(50, TimeUnit.SECONDS)
+            .build()
     private val probeHttp: OkHttpClient =
         http
             .newBuilder()
@@ -59,9 +68,10 @@ class FoldersClient(
         secret: String,
         folder: String,
         prompt: String,
+        sendId: String,
     ): LocalRunOutcome {
-        val request = openRunRequest(secret, address, folder, prompt) ?: return LocalRunOutcome.Unreachable
-        return read(request) { status, body -> localRunFrom(status, body) }
+        val request = openRunRequest(secret, address, folder, prompt, sendId) ?: return LocalRunOutcome.Unreachable
+        return read(request, sendHttp) { status, body -> localRunFrom(status, body) }
     }
 
     override fun conversations(
@@ -87,9 +97,10 @@ class FoldersClient(
         secret: String,
         agentId: String,
         prompt: String,
+        sendId: String,
     ): LocalRunOutcome {
-        val request = continueRequest(secret, address, agentId, prompt) ?: return LocalRunOutcome.Unreachable
-        return read(request) { status, body -> continueFrom(status, body) }
+        val request = continueRequest(secret, address, agentId, prompt, sendId) ?: return LocalRunOutcome.Unreachable
+        return read(request, sendHttp) { status, body -> continueFrom(status, body) }
     }
 
     override fun question(
@@ -154,14 +165,54 @@ class FoldersClient(
         request: Request,
         client: OkHttpClient = http,
         parse: (Int, String) -> T,
-    ): T =
+    ): T {
+        if (!identity.applies(request.url)) {
+            return call(request, client, parse) ?: parse(-1, "")
+        }
+        val secret = request.header("Authorization").orEmpty().removePrefix("Bearer ")
+        // Certificado trocado no computador: o aperto de mão falha antes de o pedido sair, e a prova é pedida de novo.
+        repeat(2) {
+            when (val trust = identity.clientFor(request.url, secret, client)) {
+                is Trust.Proven -> {
+                    try {
+                        return call(request, trust.client, parse, rethrow = true) ?: parse(-1, "")
+                    } catch (error: SSLHandshakeException) {
+                        identity.forget(request.url, secret)
+                    }
+                }
+
+                Trust.Refused -> {
+                    return parse(401, "")
+                }
+
+                Trust.Outdated -> {
+                    return parse(OUTDATED, "")
+                }
+
+                Trust.Down -> {
+                    return parse(-1, "")
+                }
+            }
+        }
+        return parse(-1, "")
+    }
+
+    private fun <T> call(
+        request: Request,
+        client: OkHttpClient,
+        parse: (Int, String) -> T,
+        rethrow: Boolean = false,
+    ): T? =
         try {
             client.newCall(request).execute().use { response ->
                 log(request.method, request.url.encodedPath, response.code)
                 parse(response.code, response.body?.string().orEmpty())
             }
+        } catch (error: SSLHandshakeException) {
+            if (rethrow) throw error
+            null
         } catch (error: IOException) {
-            parse(-1, "")
+            null
         }
 
     private fun log(

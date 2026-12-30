@@ -2,6 +2,7 @@ package dev.remoteagent.application
 
 import dev.remoteagent.domain.Machine
 import dev.remoteagent.domain.MachinePath
+import dev.remoteagent.domain.machineAddress
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.concurrent.thread
 
@@ -16,7 +17,7 @@ class OpenMachine(
 
     /** Só grava depois do `200`. O segredo sai do campo quando a tela passa a Espaços. */
     fun connect(form: ConnectForm): Session {
-        val address = form.address.trim()
+        val address = machineAddress(form.address)
         val secret = form.secret.trim()
         if (address.isEmpty() || secret.isEmpty()) {
             return Session.Connect(form.copy(connecting = false))
@@ -31,6 +32,10 @@ class OpenMachine(
                 Session.Connect(form.copy(connecting = false, notice = Notices.REFUSED))
             }
 
+            FolderRead.Outdated -> {
+                Session.Connect(form.copy(connecting = false, notice = Notices.OUTDATED))
+            }
+
             FolderRead.Unreachable -> {
                 Session.Connect(form.copy(connecting = false, notice = Notices.UNREACHABLE))
             }
@@ -39,7 +44,7 @@ class OpenMachine(
 
     fun sheet(): MachineSheet? {
         val machine = store.load() ?: return null
-        return MachineSheet(MachineSheet.Step.Paths, machine.active, machine.addresses)
+        return MachineSheet(MachineSheet.Step.Paths, machine.active, machine.shown())
     }
 
     /** Os caminhos com endereço que respondem agora, testados em paralelo. */
@@ -66,7 +71,7 @@ class OpenMachine(
         return MachineSheet(
             step = MachineSheet.Step.Fallen,
             active = machine.active,
-            addresses = machine.addresses,
+            addresses = machine.shown(),
             answered = others,
             alternative = alternative,
         )
@@ -83,7 +88,7 @@ class OpenMachine(
 
     /** `null` quando gravou. Senão, a mesma folha com o motivo. */
     fun saveAddress(sheet: MachineSheet): MachineSheet? {
-        val address = sheet.draft.trim()
+        val address = machineAddress(sheet.draft)
         val machine = store.load()
         if (address.isEmpty() || machine == null) {
             return sheet.copy(saving = false)
@@ -98,11 +103,18 @@ class OpenMachine(
                 sheet.copy(saving = false, notice = Notices.REFUSED)
             }
 
+            FolderRead.Outdated -> {
+                sheet.copy(saving = false, notice = Notices.OUTDATED)
+            }
+
             FolderRead.Unreachable -> {
                 sheet.copy(saving = false, notice = Notices.UNREACHABLE)
             }
         }
     }
+
+    /** Um endereço gravado antes com `http` aparece como é usado. */
+    private fun Machine.shown(): Map<MachinePath, String> = addresses.mapValues { (_, address) -> machineAddress(address) }
 
     fun forget(): Session {
         store.clear()

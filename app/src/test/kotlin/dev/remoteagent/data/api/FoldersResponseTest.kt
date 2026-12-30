@@ -34,18 +34,19 @@ class FoldersResponseTest {
                 "http://192.168.0.8:8765",
                 "Acme Direct",
                 "acrescente um teste",
+                "envio-0001",
             )
         val line = httpLogLine(request!!.method, request.url.encodedPath, 201)
 
         assertTrue(line.contains("POST"))
-        assertTrue(line.contains("/runs"))
+        assertTrue(line.contains("/v1/runs"))
         assertTrue(line.contains("201"))
         assertFalse(line.contains(secret))
         assertFalse(line.contains("acrescente um teste"))
         assertFalse(line.contains("Authorization"))
         assertEquals("Bearer $secret", request.header("Authorization"))
         assertEquals(
-            """{"folder":"Acme Direct","prompt":"acrescente um teste"}""",
+            """{"folder":"Acme Direct","prompt":"acrescente um teste","sendId":"envio-0001"}""",
             request.body!!.let { body ->
                 val buffer = okio.Buffer()
                 body.writeTo(buffer)
@@ -71,7 +72,7 @@ class FoldersResponseTest {
         val secret = localSecret()
         val listed = conversationsRequest(secret, "http://192.168.0.8:8765")
         val follow = followRequest(secret, "http://192.168.0.8:8765", "local-1", "run-1")
-        val continued = continueRequest(secret, "http://192.168.0.8:8765", "local-1", "o próximo")
+        val continued = continueRequest(secret, "http://192.168.0.8:8765", "local-1", "o próximo", "envio-0002")
         val lines =
             listOf(listed, follow, continued).map { request ->
                 httpLogLine(request!!.method, request.url.encodedPath, 200)
@@ -88,7 +89,7 @@ class FoldersResponseTest {
         }
         val buffer = okio.Buffer()
         continued.body!!.writeTo(buffer)
-        assertEquals("""{"prompt":"o próximo"}""", buffer.readUtf8())
+        assertEquals("""{"prompt":"o próximo","sendId":"envio-0002"}""", buffer.readUtf8())
     }
 
     @Test
@@ -135,13 +136,36 @@ class FoldersResponseTest {
 
     @Test
     fun conflictSeparatesReadOnlyFromTheOthers() {
-        val readOnly = "Este espaço é somente leitura no celular. Continue a conversa na extensão do Claude, no computador."
-
-        assertEquals(LocalRunOutcome.ReadOnly, localRunFrom(409, readOnly))
-        assertEquals(LocalRunOutcome.ReadOnly, continueFrom(409, readOnly))
-        assertEquals(LocalRunOutcome.NoPlatformKey, localRunFrom(409, "Sem chave gravada, uma run local não começa."))
-        assertEquals(LocalRunOutcome.Busy, continueFrom(409, "Enviando…"))
+        listOf(::localRunFrom, ::continueFrom).forEach { read ->
+            assertEquals(LocalRunOutcome.ReadOnly, read(409, error("read_only")))
+            assertEquals(LocalRunOutcome.NoPlatformKey, read(409, error("no_key")))
+            assertEquals(LocalRunOutcome.Busy, read(409, error("busy")))
+        }
     }
+
+    @Test
+    fun refusalWithoutAnOwnPhraseShowsTheOneFromTheComputer() {
+        val limit = """{"error":{"code":"upstream_failed","message":"Limite de uso atingido."}}"""
+
+        listOf(::localRunFrom, ::continueFrom).forEach { read ->
+            assertEquals(LocalRunOutcome.Told("Limite de uso atingido."), read(502, limit))
+            assertEquals(LocalRunOutcome.NotStarted, read(502, error("run_not_started")))
+            assertEquals(LocalRunOutcome.NotStarted, read(502, "<html>"))
+            assertEquals(LocalRunOutcome.Told("Segredo recusado."), read(401, ""))
+            assertEquals(LocalRunOutcome.Unreachable, read(-1, ""))
+        }
+        assertNull(errorFrom("""{"folders":[]}"""))
+    }
+
+    @Test
+    fun computerFromAnotherVersionIsNotDown() {
+        listOf(204 to "", OUTDATED to "", 404 to error("route_not_found")).forEach { (status, body) ->
+            assertEquals(FolderRead.Outdated, foldersFrom(status, body))
+        }
+        assertEquals("página 404 do túnel", FolderRead.Unreachable, foldersFrom(404, "<html>"))
+    }
+
+    private fun error(code: String): String = """{"error":{"code":"$code","message":"Frase."}}"""
 
     @Test
     fun endOfTheRunBringsTheReason() {

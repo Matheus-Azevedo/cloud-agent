@@ -2,6 +2,7 @@ package dev.remoteagent.application
 
 import dev.remoteagent.domain.ConversationLine
 import dev.remoteagent.domain.FolderCommand
+import java.util.UUID
 
 /** Uma leitura da run, aplicada depois ao que estiver na tela. */
 data class Reading(
@@ -16,6 +17,7 @@ class OpenConversation(
     private val store: MachineStore,
     private val catalog: FoldersCatalog,
     private val machines: OpenMachine,
+    private val newSendId: () -> String = { UUID.randomUUID().toString() },
 ) {
     fun commands(form: ConversationForm): List<FolderCommand> {
         val machine = store.load() ?: return emptyList()
@@ -45,17 +47,19 @@ class OpenConversation(
         return form.copy(model = restored).told(Notices.UNKNOWN_MODEL, error = true)
     }
 
-    fun send(form: ConversationForm): Session {
-        if (form.prompt.isBlank() || form.readOnly) {
-            return Session.Conversation(form.copy(sending = false))
+    fun send(asked: ConversationForm): Session {
+        if (asked.prompt.isBlank() || asked.readOnly) {
+            return Session.Conversation(asked.copy(sending = false))
         }
+        val attempt = asked.attempt?.takeIf { last -> last.prompt == asked.prompt } ?: SendAttempt(newSendId(), asked.prompt)
+        val form = asked.copy(attempt = attempt)
         val machine = store.load() ?: return Session.Connect(ConnectForm())
         val agentId = form.agentId
         val outcome =
             if (agentId == null) {
-                catalog.open(machine.address, machine.secret, form.folder, form.prompt)
+                catalog.open(machine.address, machine.secret, form.folder, form.prompt, attempt.id)
             } else {
-                catalog.continueRun(machine.address, machine.secret, agentId, form.prompt)
+                catalog.continueRun(machine.address, machine.secret, agentId, form.prompt, attempt.id)
             }
         val refusal =
             when (outcome) {
@@ -65,6 +69,7 @@ class OpenConversation(
                             agentId = outcome.agentId,
                             runId = outcome.runId,
                             prompt = "",
+                            attempt = null,
                             status = "running",
                             lines = form.lines + ConversationLine("user", text = form.prompt),
                             sending = false,
@@ -72,6 +77,10 @@ class OpenConversation(
                             noticeIsError = false,
                         ),
                     )
+                }
+
+                is LocalRunOutcome.Told -> {
+                    outcome.message
                 }
 
                 LocalRunOutcome.Busy -> {

@@ -43,6 +43,25 @@ class ConversationTest {
     }
 
     @Test
+    fun repeatedSendKeepsTheIdUntilItOpens() {
+        val bench = Bench()
+        bench.catalog.outcome = LocalRunOutcome.Unreachable
+        val lost = bench.conversations.send(bench.fresh().withPrompt("oi")).conversation()
+        val again = bench.conversations.send(lost).conversation()
+        val changed = bench.conversations.send(again.withPrompt("outro")).conversation()
+        bench.catalog.outcome = LocalRunOutcome.Opened("agent-9", "run-9")
+        val opened = bench.conversations.send(changed).conversation()
+        bench.conversations.send(opened.copy(status = "finished").withPrompt("outro"))
+        val ids = bench.catalog.sendIds
+
+        assertEquals("oi", lost.prompt)
+        assertEquals(ids[0], ids[1])
+        assertEquals(ids[2], ids[3])
+        assertNull(opened.attempt)
+        assertEquals(3, ids.toSet().size)
+    }
+
+    @Test
     fun barShowsTitleSpaceAndAccount() {
         val bench = Bench()
         bench.catalog.folders = listOf(Folder("Projetos", "/p", accountName = "Cursor Pessoal"))

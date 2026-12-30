@@ -15,6 +15,9 @@ sealed class FolderRead {
 
     data object Refused : FolderRead()
 
+    /** O `workspace-agent` atende, mas não com a versão que este app usa. */
+    data object Outdated : FolderRead()
+
     data object Unreachable : FolderRead()
 }
 
@@ -35,6 +38,11 @@ sealed class LocalRunOutcome {
     data object Busy : LocalRunOutcome()
 
     data object ReadOnly : LocalRunOutcome()
+
+    /** Uma recusa sem frase própria no app: mostra a do computador. */
+    data class Told(
+        val message: String,
+    ) : LocalRunOutcome()
 
     data object Unreachable : LocalRunOutcome()
 }
@@ -64,6 +72,7 @@ sealed class QuestionRead {
 
 enum class QuestionOutcome { Accepted, Late, Incomplete, Unreachable }
 
+/** `sendId` é o mesmo ao repetir um envio que não teve resposta: o computador devolve a run que já abriu. */
 interface FoldersCatalog {
     fun list(
         address: String,
@@ -81,6 +90,7 @@ interface FoldersCatalog {
         secret: String,
         folder: String,
         prompt: String,
+        sendId: String,
     ): LocalRunOutcome
 
     fun conversations(
@@ -100,6 +110,7 @@ interface FoldersCatalog {
         secret: String,
         agentId: String,
         prompt: String,
+        sendId: String,
     ): LocalRunOutcome
 
     fun cancel(

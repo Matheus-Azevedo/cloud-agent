@@ -8,6 +8,7 @@ import dev.remoteagent.application.ModelChoice
 import dev.remoteagent.application.ModelParamSelection
 import dev.remoteagent.application.ModelParameter
 import dev.remoteagent.application.ModelParameterValue
+import dev.remoteagent.application.Notices
 import dev.remoteagent.application.QuestionOutcome
 import dev.remoteagent.application.QuestionRead
 import dev.remoteagent.application.Transcript
@@ -18,6 +19,7 @@ import dev.remoteagent.domain.Folder
 import dev.remoteagent.domain.FolderCommand
 import dev.remoteagent.domain.Question
 import dev.remoteagent.domain.QuestionItem
+import dev.remoteagent.domain.machineAddress
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -29,6 +31,11 @@ import java.time.OffsetDateTime
 import java.time.format.DateTimeParseException
 
 private val foldersJson = Json { ignoreUnknownKeys = true }
+
+/** O computador não oferece a conexão cifrada ou pede uma mais nova. */
+const val OUTDATED: Int = 426
+
+private const val MAX_MESSAGE = 200
 private val jsonType = "application/json".toMediaType()
 
 @Serializable
@@ -58,6 +65,7 @@ private class DirectoryBody(
 private class OpenRunBody(
     val folder: String,
     val prompt: String,
+    val sendId: String,
 )
 
 @Serializable
@@ -69,6 +77,7 @@ private class OpenedRunBody(
 @Serializable
 private class ContinueBody(
     val prompt: String,
+    val sendId: String,
 )
 
 @Serializable
@@ -158,9 +167,10 @@ fun openRunRequest(
     address: String,
     folder: String,
     prompt: String,
+    sendId: String,
 ): Request? {
     val url = endpoint(address, "runs") ?: return null
-    val body = foldersJson.encodeToString(OpenRunBody(folder = folder, prompt = prompt))
+    val body = foldersJson.encodeToString(OpenRunBody(folder = folder, prompt = prompt, sendId = sendId))
     return Request
         .Builder()
         .url(url)
@@ -175,6 +185,10 @@ fun foldersFrom(
 ): FolderRead {
     if (status == 401) {
         return FolderRead.Refused
+    }
+    // `204` é o `workspace-agent` anterior à versão 1. `404` com este código é um que já não tem a versão 1.
+    if (status == OUTDATED || status == 204 || errorFrom(body)?.code == "route_not_found") {
+        return FolderRead.Outdated
     }
     if (status != 200) {
         return FolderRead.Unreachable
@@ -225,25 +239,64 @@ fun localRunFrom(
             LocalRunOutcome.NeedPrompt
         }
 
+        401 -> {
+            LocalRunOutcome.Told(Notices.REFUSED)
+        }
+
         404 -> {
             LocalRunOutcome.MissingFolder
         }
 
         409 -> {
-            if (isReadOnly(body)) LocalRunOutcome.ReadOnly else LocalRunOutcome.NoPlatformKey
+            refusalFrom(body) ?: LocalRunOutcome.NoPlatformKey
         }
 
         502 -> {
-            LocalRunOutcome.NotStarted
+            refusalFrom(body) ?: LocalRunOutcome.NotStarted
         }
 
         else -> {
-            LocalRunOutcome.Unreachable
+            refusalFrom(body) ?: LocalRunOutcome.Unreachable
         }
     }
 
-/** O corpo que o `workspace-agent` manda num espaço da extensão do Claude. */
-private fun isReadOnly(body: String): Boolean = body.contains("somente leitura", ignoreCase = true)
+class ApiError(
+    val code: String,
+    val message: String,
+)
+
+@Serializable
+private class ErrorEnvelope(
+    val error: ErrorBody = ErrorBody(),
+)
+
+@Serializable
+private class ErrorBody(
+    val code: String = "",
+    val message: String = "",
+)
+
+/** O erro da versão 1. O app decide pelo código e mostra o texto do computador quando não tem frase própria. */
+fun errorFrom(body: String): ApiError? {
+    val error =
+        try {
+            foldersJson.decodeFromString<ErrorEnvelope>(body).error
+        } catch (error: IllegalArgumentException) {
+            return null
+        }
+    return ApiError(error.code, error.message.trim().take(MAX_MESSAGE)).takeIf { item -> item.code.isNotBlank() }
+}
+
+private fun refusalFrom(body: String): LocalRunOutcome? {
+    val error = errorFrom(body) ?: return null
+    return when (error.code) {
+        "read_only" -> LocalRunOutcome.ReadOnly
+        "no_key" -> LocalRunOutcome.NoPlatformKey
+        "busy" -> LocalRunOutcome.Busy
+        "run_not_started" -> LocalRunOutcome.NotStarted
+        else -> error.message.present()?.let(LocalRunOutcome::Told)
+    }
+}
 
 private fun String?.present(): String? = this?.takeIf { value -> value.isNotBlank() }
 
@@ -355,9 +408,10 @@ fun continueRequest(
     address: String,
     agentId: String,
     prompt: String,
+    sendId: String,
 ): Request? {
     val url = endpoint(address, "runs/$agentId") ?: return null
-    val body = foldersJson.encodeToString(ContinueBody(prompt))
+    val body = foldersJson.encodeToString(ContinueBody(prompt, sendId))
     return Request
         .Builder()
         .url(url)
@@ -396,10 +450,11 @@ fun continueFrom(
     when (status) {
         201 -> openedFrom(body)
         400 -> LocalRunOutcome.NeedPrompt
+        401 -> LocalRunOutcome.Told(Notices.REFUSED)
         404 -> LocalRunOutcome.MissingFolder
-        409 -> if (isReadOnly(body)) LocalRunOutcome.ReadOnly else LocalRunOutcome.Busy
-        502 -> LocalRunOutcome.NotStarted
-        else -> LocalRunOutcome.Unreachable
+        409 -> refusalFrom(body) ?: LocalRunOutcome.Busy
+        502 -> refusalFrom(body) ?: LocalRunOutcome.NotStarted
+        else -> refusalFrom(body) ?: LocalRunOutcome.Unreachable
     }
 
 @Serializable
@@ -629,7 +684,4 @@ fun localModelsFrom(
 private fun endpoint(
     address: String,
     path: String,
-): okhttp3.HttpUrl? {
-    val base = address.trim().trimEnd('/')
-    return "$base/$path".toHttpUrlOrNull()
-}
+): okhttp3.HttpUrl? = "${machineAddress(address)}/v1/$path".toHttpUrlOrNull()

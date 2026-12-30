@@ -21,10 +21,10 @@ data class SpacesForm(
     val title: String = "Espaços"
     val emptyCopy: String = "Nenhum espaço ainda. Crie um no Início do workspace-agent, neste computador."
     val downCopy: String =
-        if (notice == Notices.REFUSED) {
-            "O computador recusou o segredo gravado neste celular."
-        } else {
-            "O computador não respondeu pelo ${link.path.label}."
+        when (notice) {
+            Notices.REFUSED -> "O computador recusou o segredo gravado neste celular."
+            Notices.OUTDATED -> "O app e o computador estão em versões diferentes."
+            else -> "O computador não respondeu pelo ${link.path.label}."
         }
     val cards: List<SpaceCard> =
         folders.map { folder ->

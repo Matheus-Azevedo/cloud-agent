@@ -7,7 +7,7 @@ import dev.remoteagent.domain.Machine
 import dev.remoteagent.domain.MachinePath
 import java.util.Collections
 
-internal const val WIFI = "http://192.168.0.8:8765"
+internal const val WIFI = "https://192.168.0.8:8765"
 internal const val TUNNEL = "https://exemplo.trycloudflare.com"
 
 internal class MemoryMachineStore(
@@ -37,6 +37,7 @@ internal class FakeCatalog : FoldersCatalog {
     var answered: QuestionOutcome = QuestionOutcome.Accepted
     val answers: MutableMap<String, FolderRead> = mutableMapOf()
     val calls: MutableList<String> = Collections.synchronizedList(mutableListOf())
+    val sendIds: MutableList<String> = mutableListOf()
     val secrets: MutableSet<String> = Collections.synchronizedSet(mutableSetOf())
 
     fun down(vararg addresses: String) = addresses.forEach { address -> answers[address] = FolderRead.Unreachable }
@@ -66,7 +67,9 @@ internal class FakeCatalog : FoldersCatalog {
         secret: String,
         folder: String,
         prompt: String,
+        sendId: String,
     ): LocalRunOutcome {
+        sendIds += sendId
         calls += "POST /runs $folder: $prompt"
         return outcome
     }
@@ -94,7 +97,9 @@ internal class FakeCatalog : FoldersCatalog {
         secret: String,
         agentId: String,
         prompt: String,
+        sendId: String,
     ): LocalRunOutcome {
+        sendIds += sendId
         calls += "POST /runs/$agentId: $prompt"
         return outcome
     }

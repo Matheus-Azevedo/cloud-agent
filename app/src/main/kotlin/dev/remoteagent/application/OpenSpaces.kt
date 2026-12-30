@@ -24,6 +24,10 @@ class OpenSpaces(
                 Session.Spaces(current.down(Notices.REFUSED))
             }
 
+            FolderRead.Outdated -> {
+                Session.Spaces(current.down(Notices.OUTDATED))
+            }
+
             FolderRead.Unreachable -> {
                 Session.Spaces(current.down(Notices.UNREACHABLE), machines.fallen())
             }

@@ -4,6 +4,12 @@ import dev.remoteagent.domain.Conversation
 import dev.remoteagent.domain.ConversationLine
 import dev.remoteagent.domain.FolderCommand
 
+/** Um envio que ainda não teve sucesso. Repetir o mesmo texto usa o mesmo id. */
+data class SendAttempt(
+    val id: String,
+    val prompt: String,
+)
+
 data class ConversationForm(
     val space: SpaceForm,
     /** O nome que vai em `POST /runs`: o do espaço ou o do diretório escolhido. */
@@ -24,6 +30,7 @@ data class ConversationForm(
     /** Falso depois que o `workspace-agent` responde que não tem a rota da pergunta. */
     val asksQuestion: Boolean = true,
     val answered: List<AnsweredQuestion> = emptyList(),
+    val attempt: SendAttempt? = null,
 ) {
     val isNew: Boolean = agentId == null
     val readOnly: Boolean = agentId?.startsWith("ext-") == true

@@ -2,6 +2,8 @@ package dev.remoteagent.application
 
 object Notices {
     const val UNREACHABLE: String = "O processo desta máquina não respondeu."
+    const val OUTDATED: String =
+        "O app e o computador estão em versões diferentes. Atualize os dois e suba o guia de novo, em Celular."
     const val REFUSED: String = "Segredo recusado."
     const val NEED_PROMPT: String = "Informe o prompt."
     const val MISSING: String = "Esse diretório não está na lista."
