@@ -32,4 +32,4 @@ O próximo passo do produto é listar no celular as conversas do `workspace-agen
 - [01 — visão e escopo](../01-visao-e-escopo.md)
 - [04 — telas](../04-telas.md)
 - [05 — workspace agent](../05-programa-local.md)
-- Change `openspec/changes/remover-nuvem/`
+- Change `openspec/changes/archive/2026-12-30-remover-nuvem/`

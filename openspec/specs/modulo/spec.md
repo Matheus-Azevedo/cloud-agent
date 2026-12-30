@@ -2,7 +2,7 @@
 
 ## Purpose
 
-O módulo Android abre em retrato, identifica o app e, sem credencial, pede a chave.
+O módulo Android abre em retrato, identifica o app e vai direto para a máquina, sem pedir a chave da plataforma.
 
 ## Requirements
 
@@ -14,15 +14,6 @@ O módulo `app/` SHALL usar `minSdk` 26 e o pacote `dev.remoteagent`.
 
 - **WHEN** a configuração do módulo é lida
 - **THEN** o `minSdk` é 26 e o pacote é `dev.remoteagent`
-
-### Requirement: Abertura pede a chave
-
-Sem credencial gravada, a primeira tela SHALL pedir a chave e SHALL NOT listar agente.
-
-#### Scenario: Primeira tela
-
-- **WHEN** não há credencial gravada
-- **THEN** a tela pede a chave e não lista agente
 
 ### Requirement: Domínio sem Android
 
@@ -59,3 +50,31 @@ A tarefa de teste do módulo SHALL depender da verificação do formatador Kotli
 
 - **WHEN** a configuração do módulo é lida
 - **THEN** a tarefa `test` depende de `ktlintCheck`
+
+### Requirement: Abertura em Diretório local
+
+A primeira tela SHALL ser Diretório local. Sem endereço gravado, SHALL mostrar a escolha de `Cabo`, `Wi-Fi` e `Túnel` e SHALL NOT pedir `GET /pastas`. Com endereço gravado, SHALL pedir `GET /pastas` com esse segredo. Nenhum dos dois casos SHALL pedir a chave nem chamar `api.cursor.com`.
+
+#### Scenario: Primeira abertura
+
+- **WHEN** não há endereço gravado e o app abre
+- **THEN** a tela é Diretório local com `Cabo`, `Wi-Fi` e `Túnel`, e não há `GET /pastas` nem pedido a `api.cursor.com`
+
+#### Scenario: Abertura com máquina gravada
+
+- **WHEN** há endereço gravado e o app abre
+- **THEN** a tela é Diretório local e o pedido é `GET /pastas` com o segredo gravado
+
+### Requirement: Abertura apaga a chave antiga
+
+Na abertura, o arquivo `credential.bin` SHALL ser apagado se existir. O arquivo `machine.bin` SHALL permanecer.
+
+#### Scenario: Instalação anterior com chave
+
+- **WHEN** a pasta do app tem `credential.bin` e `machine.bin` e a chave antiga é descartada
+- **THEN** `credential.bin` não existe mais e `machine.bin` continua lá
+
+#### Scenario: Sem chave antiga
+
+- **WHEN** a pasta do app não tem `credential.bin` e a chave antiga é descartada
+- **THEN** nada falha e nenhum arquivo é criado

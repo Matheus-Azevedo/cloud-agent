@@ -122,15 +122,6 @@ Tocar numa pasta SHALL abrir a tela da conversa dessa pasta, com `Prompt` e a se
 - **WHEN** o `POST /runs` responde `502`
 - **THEN** o aviso é `A run não começou.`
 
-### Requirement: Voltar restaura a lista de agentes
-
-`Voltar` SHALL restaurar a mesma lista de agentes e SHALL NOT pedir `GET /v1/agents` de novo.
-
-#### Scenario: Volta da tela
-
-- **WHEN** a pessoa volta de Diretório local
-- **THEN** a lista restaurada é a mesma e não há outro pedido da lista
-
 ### Requirement: Log sem segredo
 
 O log de `GET /pastas` e de `POST /runs` SHALL trazer método, caminho e status, e SHALL NOT trazer o segredo, o prompt nem o header `Authorization`.
@@ -148,3 +139,17 @@ O código da pasta em `dev.remoteagent.domain` SHALL NOT importar Android, HTTP 
 
 - **WHEN** a fonte da pasta é lida
 - **THEN** ela não importa `android`, `okhttp3`, `java.net` nem `javax.crypto`
+
+### Requirement: Diretório local é a raiz
+
+Diretório local SHALL ser a tela raiz e SHALL NOT mostrar `Voltar` na barra. Sair da conversa SHALL voltar para Diretório local com a mesma lista, sem outro `GET /pastas`.
+
+#### Scenario: Barra da raiz
+
+- **WHEN** Diretório local está aberto
+- **THEN** a barra mostra o título `Diretório local` e não mostra `Voltar`
+
+#### Scenario: Volta da conversa
+
+- **WHEN** a pessoa sai da conversa de `Acme Direct`
+- **THEN** a tela é Diretório local com os mesmos diretórios e não há outro `GET /pastas`
