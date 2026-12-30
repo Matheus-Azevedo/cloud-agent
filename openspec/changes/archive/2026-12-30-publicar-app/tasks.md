@@ -16,5 +16,5 @@
 ## 3. Fechamento
 
 - [x] 3.1 `./gradlew test` e o script com uma chave de mentira.
-- [ ] 3.2 O dono cria a chave definitiva e guarda uma cópia fora do computador.
+- [x] 3.2 O dono cria a chave definitiva e guarda uma cópia fora do computador.
 - [x] 3.3 Com `testar`, no aparelho: o app de teste atualiza por cima e segue conectado.
