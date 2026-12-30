@@ -15,7 +15,8 @@ class DomainSourcesTest {
         assertTrue(sources.isNotEmpty())
         val folder = sources.single { file -> file.name == "Folder.kt" }
         val conversation = sources.single { file -> file.name == "Conversation.kt" }
-        listOf(folder, conversation).forEach { source ->
+        val question = sources.single { file -> file.name == "Question.kt" }
+        listOf(folder, conversation, question).forEach { source ->
             listOf("android", "okhttp3", "java.net", "javax.crypto").forEach { token ->
                 assertFalse(source.readText().contains("import $token"))
             }

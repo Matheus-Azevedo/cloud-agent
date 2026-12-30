@@ -20,6 +20,10 @@ data class ConversationForm(
     val commandsReady: Boolean = false,
     val name: String? = null,
     val model: ModelForm = ModelForm(),
+    val question: QuestionForm? = null,
+    /** Falso depois que o `workspace-agent` responde que não tem a rota da pergunta. */
+    val asksQuestion: Boolean = true,
+    val answered: List<AnsweredQuestion> = emptyList(),
 ) {
     val isNew: Boolean = agentId == null
     val readOnly: Boolean = agentId?.startsWith("ext-") == true
@@ -49,9 +53,9 @@ data class ConversationForm(
     val liveLabel: String = "Ao vivo"
     val busy: Boolean = sending || status == "running"
     val sendEnabled: Boolean = prompt.isNotBlank() && !busy && !model.saving && !readOnly
-    val canStop: Boolean = busy && agentId != null && runId != null
+    val canStop: Boolean = busy && agentId != null && runId != null && question?.sending == null
     val keepsReading: Boolean = status == "running"
-    val items: List<ConversationItem> = conversationItems(lines)
+    val items: List<ConversationItem> = conversationItems(lines, answered)
     val endLabel: String? =
         status?.takeIf { value -> value.isNotBlank() && !busy && !isNew }?.let(::conversationStatusLabel)
     val commandFilter: String? =
@@ -83,6 +87,11 @@ data class ConversationForm(
         }
 
     fun withPrompt(value: String): ConversationForm = copy(prompt = value)
+
+    fun pick(
+        item: Int,
+        option: Int,
+    ): ConversationForm = if (sending) this else copy(question = question?.pick(item, option))
 
     fun told(
         text: String,

@@ -57,6 +57,8 @@ fun ConversationScreen(
     onSend: () -> Unit,
     onLink: () -> Unit,
     onModel: () -> Unit,
+    onPick: (Int, Int) -> Unit,
+    onAnswer: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     Column(
@@ -88,9 +90,13 @@ fun ConversationScreen(
                     when (item) {
                         is ConversationItem.Prompt -> UserPrompt(item.text)
                         is ConversationItem.Answer -> AnswerCard(item.text)
+                        is ConversationItem.Asked -> AskedRows(item.rows)
                         is ConversationItem.Tools -> ToolSummary(item)
                     }
                 }
+            }
+            form.question?.let { card ->
+                QuestionCard(form = card, enabled = !form.sending, onPick = onPick, onAnswer = onAnswer)
             }
             if (form.keepsReading) {
                 Live(form.liveLabel)

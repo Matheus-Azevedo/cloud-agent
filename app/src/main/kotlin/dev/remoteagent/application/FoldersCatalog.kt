@@ -4,6 +4,7 @@ import dev.remoteagent.domain.Conversation
 import dev.remoteagent.domain.ConversationLine
 import dev.remoteagent.domain.Folder
 import dev.remoteagent.domain.FolderCommand
+import dev.remoteagent.domain.Question
 
 sealed class FolderRead {
     data class Ready(
@@ -47,6 +48,21 @@ sealed class LocalCancel {
 
     data object Unreachable : LocalCancel()
 }
+
+sealed class QuestionRead {
+    data class Pending(
+        val question: Question,
+    ) : QuestionRead()
+
+    data object None : QuestionRead()
+
+    /** O `workspace-agent` ainda não tem a rota da pergunta. */
+    data object Unsupported : QuestionRead()
+
+    data object Unreachable : QuestionRead()
+}
+
+enum class QuestionOutcome { Accepted, Late, Incomplete, Unreachable }
 
 interface FoldersCatalog {
     fun list(
@@ -92,6 +108,21 @@ interface FoldersCatalog {
         agentId: String,
         runId: String,
     ): LocalCancel
+
+    fun question(
+        address: String,
+        secret: String,
+        agentId: String,
+    ): QuestionRead
+
+    /** `answers` nulo pula a pergunta. */
+    fun answer(
+        address: String,
+        secret: String,
+        agentId: String,
+        questionId: String,
+        answers: List<String>?,
+    ): QuestionOutcome
 
     fun commands(
         address: String,

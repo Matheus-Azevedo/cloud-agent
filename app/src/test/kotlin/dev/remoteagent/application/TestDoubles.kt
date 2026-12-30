@@ -33,6 +33,8 @@ internal class FakeCatalog : FoldersCatalog {
     var cancel: LocalCancel = LocalCancel.Cancelled
     var models: LocalModels = LocalModels.NoKey
     var savesModel: Boolean = true
+    var question: QuestionRead = QuestionRead.None
+    var answered: QuestionOutcome = QuestionOutcome.Accepted
     val answers: MutableMap<String, FolderRead> = mutableMapOf()
     val calls: MutableList<String> = Collections.synchronizedList(mutableListOf())
     val secrets: MutableSet<String> = Collections.synchronizedSet(mutableSetOf())
@@ -105,6 +107,26 @@ internal class FakeCatalog : FoldersCatalog {
     ): LocalCancel {
         calls += "POST /runs/$agentId/$runId/cancel"
         return cancel
+    }
+
+    override fun question(
+        address: String,
+        secret: String,
+        agentId: String,
+    ): QuestionRead {
+        calls += "GET /runs/$agentId/pergunta"
+        return question
+    }
+
+    override fun answer(
+        address: String,
+        secret: String,
+        agentId: String,
+        questionId: String,
+        answers: List<String>?,
+    ): QuestionOutcome {
+        calls += "POST /runs/$agentId/pergunta $questionId ${answers ?: "skip"}"
+        return answered
     }
 
     override fun commands(

@@ -10,6 +10,8 @@ object Notices {
     const val BUSY: String = "Já existe uma run."
     const val NOT_STOPPABLE: String = "Essa run já não pode ser cancelada."
     const val READ_ONLY: String = "Este espaço ainda não recebe mensagens pelo celular."
+    const val QUESTION_DONE: String = "Essa pergunta já foi respondida."
+    const val QUESTION_INCOMPLETE: String = "Responda todas as perguntas."
     const val UNKNOWN_MODEL: String = "Esse modelo não está na lista."
     const val NO_CONVERSATIONS_READ: String = "As conversas não vieram. Puxe a lista para tentar de novo."
 }

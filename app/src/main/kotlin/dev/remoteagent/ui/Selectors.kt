@@ -26,6 +26,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -85,6 +89,9 @@ internal fun ModelRow(
     detail: String? = null,
     mono: Boolean = true,
     badge: String? = null,
+    /** Caixa quadrada, para lista que aceita várias opções. */
+    square: Boolean = false,
+    enabled: Boolean = true,
     onPick: () -> Unit,
 ) {
     Row(
@@ -94,8 +101,11 @@ internal fun ModelRow(
                 .clip(RoundedCornerShape(10.dp))
                 .background(Surface)
                 .border(1.dp, if (selected) Fg else Line, RoundedCornerShape(10.dp))
-                .tap(onClick = onPick)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .tap(enabled = enabled, onClick = onPick)
+                .semantics {
+                    this.selected = selected
+                    role = if (square) Role.Checkbox else Role.RadioButton
+                }.padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -103,7 +113,7 @@ internal fun ModelRow(
             modifier =
                 Modifier
                     .size(18.dp)
-                    .border(2.dp, if (selected) Fg else Line, CircleShape),
+                    .border(2.dp, if (selected) Fg else Line, if (square) RoundedCornerShape(4.dp) else CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             if (selected) {
@@ -111,7 +121,7 @@ internal fun ModelRow(
                     modifier =
                         Modifier
                             .size(8.dp)
-                            .clip(CircleShape)
+                            .clip(if (square) RoundedCornerShape(2.dp) else CircleShape)
                             .background(Fg),
                 )
             }

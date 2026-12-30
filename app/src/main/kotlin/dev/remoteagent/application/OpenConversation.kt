@@ -8,6 +8,8 @@ data class Reading(
     val runId: String,
     val transcript: Transcript,
     val fallen: MachineSheet?,
+    /** `null` quando esta leitura não pediu a pergunta. */
+    val question: QuestionRead? = null,
 )
 
 class OpenConversation(
@@ -112,10 +114,21 @@ class OpenConversation(
         val machine = store.load() ?: return Session.Connect(ConnectForm())
         val next =
             when (catalog.cancel(machine.address, machine.secret, agentId, runId)) {
-                LocalCancel.Cancelled -> form.copy(status = "cancelled", notice = null, noticeIsError = false)
-                LocalCancel.NotRunning -> form.told(Notices.NOT_STOPPABLE, error = true)
-                LocalCancel.Missing -> form.told(Notices.MISSING, error = true)
-                LocalCancel.Unreachable -> form.told(Notices.UNREACHABLE, error = true)
+                LocalCancel.Cancelled -> {
+                    form.copy(status = "cancelled", question = null, notice = null, noticeIsError = false)
+                }
+
+                LocalCancel.NotRunning -> {
+                    form.told(Notices.NOT_STOPPABLE, error = true)
+                }
+
+                LocalCancel.Missing -> {
+                    form.told(Notices.MISSING, error = true)
+                }
+
+                LocalCancel.Unreachable -> {
+                    form.told(Notices.UNREACHABLE, error = true)
+                }
             }
         return Session.Conversation(next.copy(sending = false))
     }
@@ -125,7 +138,39 @@ class OpenConversation(
         val runId = form.runId ?: return null
         val machine = store.load() ?: return null
         val transcript = catalog.read(machine.address, machine.secret, agentId, runId)
-        return Reading(runId, transcript, if (transcript.reachable) null else machines.fallen())
+        if (!transcript.reachable) {
+            return Reading(runId, transcript, machines.fallen())
+        }
+        val asks = transcript.status == "running" && form.asksQuestion && !form.readOnly
+        val question = if (asks) catalog.question(machine.address, machine.secret, agentId) else null
+        return Reading(runId, transcript, null, question)
+    }
+
+    /** Envia a resposta do cartão ou, com `skip`, pula a pergunta. */
+    fun answer(
+        form: ConversationForm,
+        skip: Boolean,
+    ): QuestionOutcome {
+        val agentId = form.agentId ?: return QuestionOutcome.Unreachable
+        val card = form.question ?: return QuestionOutcome.Late
+        val machine = store.load() ?: return QuestionOutcome.Unreachable
+        val answers = if (skip) null else card.answers
+        return catalog.answer(machine.address, machine.secret, agentId, card.question.id, answers)
+    }
+
+    fun answered(
+        form: ConversationForm,
+        skip: Boolean,
+        outcome: QuestionOutcome,
+    ): ConversationForm {
+        val card = form.question ?: return form
+        val open = form.copy(question = card.copy(sending = null))
+        return when (outcome) {
+            QuestionOutcome.Accepted -> form.copy(question = null, answered = form.answered + card.answered(skip))
+            QuestionOutcome.Late -> form.copy(question = null).told(Notices.QUESTION_DONE, error = true)
+            QuestionOutcome.Incomplete -> open.told(Notices.QUESTION_INCOMPLETE, error = true)
+            QuestionOutcome.Unreachable -> open.told(Notices.UNREACHABLE, error = true)
+        }
     }
 
     /** Muda só o que a leitura traz: o prompt digitado enquanto ela andava continua no campo. */
@@ -148,6 +193,8 @@ class OpenConversation(
             linked.copy(
                 lines = reading.transcript.lines,
                 status = reading.transcript.status,
+                question = form.questionAfter(reading),
+                asksQuestion = form.asksQuestion && reading.question != QuestionRead.Unsupported,
                 notice = form.notice.takeUnless { recovered },
                 noticeIsError = form.noticeIsError && !recovered,
             ),
@@ -155,4 +202,20 @@ class OpenConversation(
     }
 
     fun close(form: ConversationForm): Session = Session.Space(form.spaceAfter())
+
+    /** A mesma pergunta relida mantém o que a pessoa marcou. */
+    private fun ConversationForm.questionAfter(reading: Reading): QuestionForm? =
+        when (val read = reading.question) {
+            is QuestionRead.Pending -> {
+                question?.takeIf { card -> card.question.id == read.question.id } ?: QuestionForm(read.question)
+            }
+
+            QuestionRead.Unreachable -> {
+                question
+            }
+
+            QuestionRead.None, QuestionRead.Unsupported, null -> {
+                null
+            }
+        }
 }

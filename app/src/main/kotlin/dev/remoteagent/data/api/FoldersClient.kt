@@ -7,6 +7,8 @@ import dev.remoteagent.application.LocalCancel
 import dev.remoteagent.application.LocalModels
 import dev.remoteagent.application.LocalRunOutcome
 import dev.remoteagent.application.ModelParamSelection
+import dev.remoteagent.application.QuestionOutcome
+import dev.remoteagent.application.QuestionRead
 import dev.remoteagent.application.Transcript
 import dev.remoteagent.domain.Conversation
 import dev.remoteagent.domain.FolderCommand
@@ -88,6 +90,27 @@ class FoldersClient(
     ): LocalRunOutcome {
         val request = continueRequest(secret, address, agentId, prompt) ?: return LocalRunOutcome.Unreachable
         return read(request) { status, body -> continueFrom(status, body) }
+    }
+
+    override fun question(
+        address: String,
+        secret: String,
+        agentId: String,
+    ): QuestionRead {
+        val request = questionRequest(secret, address, agentId) ?: return QuestionRead.Unreachable
+        return read(request) { status, body -> questionFrom(status, body) }
+    }
+
+    override fun answer(
+        address: String,
+        secret: String,
+        agentId: String,
+        questionId: String,
+        answers: List<String>?,
+    ): QuestionOutcome {
+        val request =
+            answerRequest(secret, address, agentId, questionId, answers) ?: return QuestionOutcome.Unreachable
+        return read(request) { status, _ -> answerFrom(status) }
     }
 
     override fun localModels(

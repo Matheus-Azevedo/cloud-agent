@@ -16,6 +16,11 @@ sealed class ConversationItem {
         val text: String,
     ) : ConversationItem()
 
+    /** Uma pergunta que a run já passou. */
+    data class Asked(
+        val rows: List<AnswerRow>,
+    ) : ConversationItem()
+
     data class Tools(
         val uses: List<ToolUse>,
     ) : ConversationItem() {
@@ -24,7 +29,11 @@ sealed class ConversationItem {
 }
 
 /** O que a tela mostra. Linhas sem desenho, como `thinking`, não separam um grupo de ferramentas. */
-fun conversationItems(lines: List<ConversationLine>): List<ConversationItem> {
+fun conversationItems(
+    lines: List<ConversationLine>,
+    answered: List<AnsweredQuestion> = emptyList(),
+): List<ConversationItem> {
+    val given = answersByLine(lines, answered)
     val items = mutableListOf<ConversationItem>()
     var tools = mutableListOf<ToolUse>()
 
@@ -40,6 +49,12 @@ fun conversationItems(lines: List<ConversationLine>): List<ConversationItem> {
                 tools.receive(line)
             }
 
+            line.kind == "question" && line.text.isNotBlank() -> {
+                flush()
+                val rows = given.removeFirst()?.rows
+                items += ConversationItem.Asked(rows ?: listOf(AnswerRow(line.text, null)))
+            }
+
             line.kind == "user" && line.text.isNotBlank() -> {
                 flush()
                 items += ConversationItem.Prompt(line.text)
@@ -52,7 +67,27 @@ fun conversationItems(lines: List<ConversationLine>): List<ConversationItem> {
         }
     }
     flush()
+    // A resposta aparece na hora. A linha do computador chega na leitura seguinte.
+    given.filterNotNull().forEach { late -> items += ConversationItem.Asked(late.rows) }
     return items
+}
+
+/**
+ * A resposta de cada linha `question`, na ordem, e depois as que ainda não têm linha. O computador não manda a
+ * resposta nem o `id` na linha, então o par é pelo texto, do fim para o começo: a resposta dada aqui é a mais nova.
+ */
+private fun answersByLine(
+    lines: List<ConversationLine>,
+    answered: List<AnsweredQuestion>,
+): ArrayDeque<AnsweredQuestion?> {
+    val left = answered.toMutableList()
+    val given = ArrayDeque<AnsweredQuestion?>()
+    lines.filter { line -> line.kind == "question" && line.text.isNotBlank() }.asReversed().forEach { line ->
+        val match = left.indexOfLast { item -> item.heading == line.text }
+        given.addFirst(if (match < 0) null else left.removeAt(match))
+    }
+    given.addAll(left)
+    return given
 }
 
 private fun MutableList<ToolUse>.receive(line: ConversationLine) {

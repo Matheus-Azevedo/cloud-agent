@@ -8,12 +8,16 @@ import dev.remoteagent.application.ModelChoice
 import dev.remoteagent.application.ModelParamSelection
 import dev.remoteagent.application.ModelParameter
 import dev.remoteagent.application.ModelParameterValue
+import dev.remoteagent.application.QuestionOutcome
+import dev.remoteagent.application.QuestionRead
 import dev.remoteagent.application.Transcript
 import dev.remoteagent.domain.Conversation
 import dev.remoteagent.domain.ConversationLine
 import dev.remoteagent.domain.Directory
 import dev.remoteagent.domain.Folder
 import dev.remoteagent.domain.FolderCommand
+import dev.remoteagent.domain.Question
+import dev.remoteagent.domain.QuestionItem
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -396,6 +400,107 @@ fun continueFrom(
         409 -> if (isReadOnly(body)) LocalRunOutcome.ReadOnly else LocalRunOutcome.Busy
         502 -> LocalRunOutcome.NotStarted
         else -> LocalRunOutcome.Unreachable
+    }
+
+@Serializable
+private class QuestionBody(
+    val id: String = "",
+    val title: String = "",
+    val questions: List<QuestionItemBody> = emptyList(),
+)
+
+@Serializable
+private class QuestionItemBody(
+    val prompt: String = "",
+    val options: List<String> = emptyList(),
+    val multiple: Boolean = false,
+)
+
+@Serializable
+private class AnswerBody(
+    val id: String,
+    val answers: List<String>,
+)
+
+@Serializable
+private class SkipBody(
+    val id: String,
+    val skip: Boolean,
+)
+
+fun questionRequest(
+    secret: String,
+    address: String,
+    agentId: String,
+): Request? {
+    val url = endpoint(address, "runs/$agentId/pergunta") ?: return null
+    return Request
+        .Builder()
+        .url(url)
+        .header("Authorization", "Bearer $secret")
+        .get()
+        .build()
+}
+
+fun questionFrom(
+    status: Int,
+    body: String,
+): QuestionRead {
+    if (status == 204) {
+        return QuestionRead.None
+    }
+    if (status == 404) {
+        return QuestionRead.Unsupported
+    }
+    if (status != 200) {
+        return QuestionRead.Unreachable
+    }
+    val parsed =
+        try {
+            foldersJson.decodeFromString<QuestionBody>(body)
+        } catch (error: IllegalArgumentException) {
+            return QuestionRead.Unreachable
+        }
+    if (parsed.id.isBlank() || parsed.questions.isEmpty()) {
+        return QuestionRead.None
+    }
+    return QuestionRead.Pending(
+        Question(
+            id = parsed.id,
+            title = parsed.title,
+            items = parsed.questions.map { item -> QuestionItem(item.prompt, item.options, item.multiple) },
+        ),
+    )
+}
+
+fun answerRequest(
+    secret: String,
+    address: String,
+    agentId: String,
+    questionId: String,
+    answers: List<String>?,
+): Request? {
+    val url = endpoint(address, "runs/$agentId/pergunta") ?: return null
+    val body =
+        if (answers == null) {
+            foldersJson.encodeToString(SkipBody(questionId, skip = true))
+        } else {
+            foldersJson.encodeToString(AnswerBody(questionId, answers))
+        }
+    return Request
+        .Builder()
+        .url(url)
+        .header("Authorization", "Bearer $secret")
+        .post(body.toRequestBody(jsonType))
+        .build()
+}
+
+fun answerFrom(status: Int): QuestionOutcome =
+    when (status) {
+        200 -> QuestionOutcome.Accepted
+        400 -> QuestionOutcome.Incomplete
+        409 -> QuestionOutcome.Late
+        else -> QuestionOutcome.Unreachable
     }
 
 @Serializable

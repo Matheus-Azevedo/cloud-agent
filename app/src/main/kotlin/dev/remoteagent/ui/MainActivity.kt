@@ -25,6 +25,8 @@ import dev.remoteagent.application.ModelForm
 import dev.remoteagent.application.OpenConversation
 import dev.remoteagent.application.OpenMachine
 import dev.remoteagent.application.OpenSpaces
+import dev.remoteagent.application.QuestionForm
+import dev.remoteagent.application.QuestionOutcome
 import dev.remoteagent.application.Session
 import dev.remoteagent.application.SpaceForm
 import dev.remoteagent.application.SpacesForm
@@ -132,6 +134,8 @@ class MainActivity : ComponentActivity() {
                     onSend = ::sendOrStop,
                     onLink = ::openSheet,
                     onModel = { editConversation { form -> form.copy(model = form.model.copy(open = true)) } },
+                    onPick = { item, option -> editConversation { form -> form.pick(item, option) } },
+                    onAnswer = ::answerQuestion,
                     onBack = ::goBack,
                 )
                 if (current.form.model.open) {
@@ -376,6 +380,26 @@ class MainActivity : ComponentActivity() {
             if (started == visit) {
                 session = next.withSheet(session.sheet)
                 (next as? Session.Conversation)?.form?.takeIf { shown -> shown.keepsReading }?.let(::watchConversation)
+            }
+        }
+    }
+
+    private fun answerQuestion(skip: Boolean) {
+        val form = (session as? Session.Conversation)?.form ?: return
+        val card = form.question ?: return
+        if (form.sending || card.sending != null || !(skip || card.canAnswer)) {
+            return
+        }
+        // Uma leitura feita antes do envio traria o cartão de volta.
+        watch += 1
+        val started = visit
+        val sending = if (skip) QuestionForm.Sending.Skip else QuestionForm.Sending.Answer
+        editConversation { shown -> shown.copy(question = card.copy(sending = sending), notice = null) }
+        inBackground("answer-question", { conversations.answer(form, skip) }) { outcome ->
+            editConversation(started) { shown -> conversations.answered(shown, skip, outcome) }
+            val shown = (session as? Session.Conversation)?.form
+            if (started == visit && shown != null) {
+                if (outcome == QuestionOutcome.Unreachable) watchConversation(shown) else readConversation(shown)
             }
         }
     }
