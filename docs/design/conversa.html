@@ -18,8 +18,9 @@
       <h1>Conversa</h1>
       <p class="lead">
         O título da conversa na barra e o espaço embaixo dele. As ferramentas de cada resposta ficam
-        recolhidas numa linha. O modelo é um chip dentro da caixa do prompt. Enquanto a run anda, a
-        tela se atualiza sozinha e o botão de enviar vira Parar.
+        recolhidas numa linha. O modelo é um chip na caixa do prompt de uma conversa nova. O ponto
+        da barra é o caminho em uso e abre a folha Máquina. Enquanto a run anda, a tela se atualiza
+        sozinha e o botão de enviar vira Parar.
       </p>
 
       <section class="variant">
@@ -34,10 +35,11 @@
               <a class="iconbtn" href="espaco.html" aria-label="Voltar"
                 ><i class="ic i-back"></i
               ></a>
-              <div style="min-width: 0">
+              <div style="min-width: 0; flex: 1">
                 <h1 style="font-size: 17px">Remover a Cloud Agents API do app</h1>
                 <div class="sub">Projetos · Cursor Pessoal</div>
               </div>
+              <span class="conn dot-only" role="button" aria-label="Caminho em uso: Cabo"></span>
             </div>
             <div class="body">
               <p class="phrase">Comece pela remoção do Cloud Agents API do app.</p>
@@ -51,7 +53,7 @@
               <div class="composer">
                 <textarea class="area" rows="2" aria-label="Prompt"></textarea>
                 <div class="bar">
-                  <span class="chip">Auto ▾</span>
+                  <span class="spacer"></span>
                   <button class="stop" type="button" aria-label="Parar"></button>
                 </div>
               </div>
@@ -73,10 +75,11 @@
               <a class="iconbtn" href="espaco.html" aria-label="Voltar"
                 ><i class="ic i-back"></i
               ></a>
-              <div style="min-width: 0">
+              <div style="min-width: 0; flex: 1">
                 <h1 style="font-size: 17px">Instalar o postgres no docker</h1>
                 <div class="sub">Estudos · Cursor Pessoal</div>
               </div>
+              <span class="conn dot-only" role="button" aria-label="Caminho em uso: Cabo"></span>
             </div>
             <div class="body">
               <p class="phrase">Instale o postgres 19 no docker, com as credenciais num .env.</p>
@@ -91,7 +94,7 @@
               <div class="composer">
                 <textarea class="area" rows="2" aria-label="Prompt"></textarea>
                 <div class="bar">
-                  <span class="chip">Auto ▾</span>
+                  <span class="spacer"></span>
                   <button class="send" type="button" aria-label="Enviar"></button>
                 </div>
               </div>
@@ -105,8 +108,8 @@
         <header class="vhead">
           <h2>Escolher o modelo</h2>
           <p>
-            O chip abre a lista da conta do espaço. A escolha vale para a próxima mensagem desta
-            conversa.
+            O chip só aparece em Nova conversa. A escolha vale para as novas conversas deste
+            celular. A conversa já aberta segue com o modelo dela.
           </p>
         </header>
         <div class="bezel">
@@ -116,10 +119,11 @@
               <a class="iconbtn" href="espaco.html" aria-label="Voltar"
                 ><i class="ic i-back"></i
               ></a>
-              <div style="min-width: 0">
+              <div style="min-width: 0; flex: 1">
                 <h1 style="font-size: 17px">Nova conversa</h1>
                 <div class="sub">Acme · Cursor Acme</div>
               </div>
+              <span class="conn dot-only" role="button" aria-label="Caminho em uso: Cabo"></span>
             </div>
             <div class="body">
               <div class="skel"></div>
@@ -127,6 +131,7 @@
             <div class="scrim">
               <div class="sheet-dialog">
                 <h2>Modelo</h2>
+                <p class="sub">Vale para as novas conversas deste celular.</p>
                 <div class="choice on">
                   <span class="dot"><i></i></span><span>Auto</span>
                 </div>
@@ -158,10 +163,11 @@
               <a class="iconbtn" href="espaco.html" aria-label="Voltar"
                 ><i class="ic i-back"></i
               ></a>
-              <div style="min-width: 0">
+              <div style="min-width: 0; flex: 1">
                 <h1 style="font-size: 17px">Nova conversa</h1>
                 <div class="sub">Acme · Cursor Acme</div>
               </div>
+              <span class="conn dot-only" role="button" aria-label="Caminho em uso: Cabo"></span>
             </div>
             <div class="body">
               <p class="phrase">
@@ -176,6 +182,77 @@
                 </div>
               </div>
             </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Conversa do Claude</h2>
+          <p>Só leitura por enquanto. No lugar da caixa do prompt, a frase diz por quê.</p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <a class="iconbtn" href="espaco.html" aria-label="Voltar"
+                ><i class="ic i-back"></i
+              ></a>
+              <div style="min-width: 0; flex: 1">
+                <h1 style="font-size: 17px">Revisar o contrato da farmácia</h1>
+                <div class="sub">Orion · Claude Orion</div>
+              </div>
+              <span class="conn dot-only" role="button" aria-label="Caminho em uso: Cabo"></span>
+            </div>
+            <div class="body">
+              <p class="phrase">Revise o contrato da API da farmácia.</p>
+              <p class="toolsum">▸ 5 ferramentas</p>
+              <div class="bubble">O contrato está coerente. Falta só o erro de estoque.</div>
+              <span class="badge b-ok" style="align-self: flex-start">Terminada</span>
+              <span class="spacer"></span>
+              <p class="sub">Este espaço ainda não recebe mensagens pelo celular.</p>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant">
+        <header class="vhead">
+          <h2>Envio recusado</h2>
+          <p>
+            Quando o app só descobre no envio que o espaço é só leitura, avisa e mantém o texto.
+          </p>
+        </header>
+        <div class="bezel">
+          <div class="phone">
+            <div class="status"><span>9:41</span><span>5G</span></div>
+            <div class="appbar">
+              <a class="iconbtn" href="espaco.html" aria-label="Voltar"
+                ><i class="ic i-back"></i
+              ></a>
+              <div style="min-width: 0; flex: 1">
+                <h1 style="font-size: 17px">Nova conversa</h1>
+                <div class="sub">Orion · Claude Orion</div>
+              </div>
+              <span class="conn dot-only" role="button" aria-label="Caminho em uso: Cabo"></span>
+            </div>
+            <div class="body">
+              <p class="phrase">
+                O que o agente deve fazer em Orion? Digite / para ver os comandos.
+              </p>
+              <span class="spacer"></span>
+              <div class="composer">
+                <textarea class="area" rows="2" aria-label="Prompt">
+Revise o contrato da API.</textarea>
+                <div class="bar">
+                  <span class="chip">Auto ▾</span>
+                  <button class="send" type="button" aria-label="Enviar"></button>
+                </div>
+              </div>
+            </div>
+            <div class="notice err">Este espaço ainda não recebe mensagens pelo celular.</div>
             <div class="gesture"></div>
           </div>
         </div>

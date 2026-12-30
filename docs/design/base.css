@@ -693,18 +693,10 @@ select {
   color: #fff;
   border-color: var(--fg);
 }
-.fab {
-  position: absolute;
-  right: 16px;
-  bottom: 40px;
-  height: 52px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: 16px;
-  background: var(--primary);
-  color: var(--primary-fg);
-  font-weight: 600;
-  font-size: 16px;
+.foot {
+  padding: 12px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
 }
 .path {
   display: flex;
@@ -780,4 +772,13 @@ select {
   .g2 {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+/* Caminho em uso na Conversa: só o ponto, para sobrar espaço para o título. */
+.conn.dot-only {
+  flex: none;
+  justify-content: center;
+  width: 32px;
+  padding: 0;
+  margin-left: auto;
 }

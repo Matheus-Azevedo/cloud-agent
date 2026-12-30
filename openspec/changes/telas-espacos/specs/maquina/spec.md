@@ -21,7 +21,7 @@ Sem máquina gravada, a tela SHALL ser Conectar, com as escolhas `Cabo`, `Wi-Fi`
 
 ### Requirement: Chip do caminho
 
-Espaços, Espaço e Conversa SHALL mostrar na barra um chip com o nome do caminho em uso. O chip SHALL ter o ponto verde quando a última leitura respondeu e vermelho quando falhou. Tocar no chip SHALL abrir a folha Máquina.
+Espaços e Espaço SHALL mostrar na barra um chip com o nome do caminho em uso. Conversa SHALL mostrar só o ponto, com o nome do caminho na descrição de acessibilidade. O ponto SHALL ser verde quando a última leitura respondeu e vermelho quando falhou. Tocar no chip ou no ponto SHALL abrir a folha Máquina.
 
 #### Scenario: Leitura com sucesso
 

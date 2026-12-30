@@ -11,7 +11,12 @@ A barra da Conversa SHALL mostrar o título da conversa e, embaixo, o espaço e 
 
 ### Requirement: Ferramentas recolhidas
 
-As linhas `tool` seguidas SHALL virar uma linha `▸ N ferramentas`. Tocar nela SHALL mostrar cada ferramenta com o nome e o estado em português. Tocar de novo SHALL recolher.
+As linhas `tool` seguidas SHALL virar uma linha `▸ N ferramentas`. Tocar nela SHALL mostrar cada ferramenta com o nome e o estado em português. Tocar de novo SHALL recolher. A linha de fim de uma ferramenta SHALL fechar a linha `running` aberta com o mesmo nome, e as duas SHALL contar como uma. Linhas que a tela não mostra, como `thinking`, SHALL NOT separar o grupo.
+
+#### Scenario: Início e fim da mesma ferramenta
+
+- **WHEN** chegam `shell` `running`, `thinking`, `shell` `completed` e `edit` `completed`
+- **THEN** a tela mostra `▸ 2 ferramentas`
 
 #### Scenario: Doze ferramentas
 
@@ -20,12 +25,31 @@ As linhas `tool` seguidas SHALL virar uma linha `▸ N ferramentas`. Tocar nela 
 
 ### Requirement: Modelo no prompt
 
-A caixa do prompt SHALL ter um chip com o modelo escolhido. Tocar no chip SHALL abrir a folha Modelo com a lista de `GET /modelos`. Escolher SHALL pedir `POST /modelos` e SHALL mudar o chip. Sem `GET /modelos`, o chip SHALL mostrar `Auto`.
+A caixa do prompt de uma conversa nova SHALL ter um chip com o modelo escolhido. Conversa com `agentId` SHALL NOT mostrar o chip. Tocar no chip SHALL abrir a folha Modelo com a lista de `GET /modelos` e a frase `Vale para as novas conversas deste celular.` Escolher SHALL pedir `POST /modelos` e SHALL mudar o chip. Sem `GET /modelos`, o chip SHALL mostrar `Auto`.
 
 #### Scenario: Trocar o modelo
 
-- **WHEN** a pessoa toca no chip `Auto` e escolhe `Opus`
+- **WHEN** a conversa é nova e a pessoa toca no chip `Auto` e escolhe `Opus`
 - **THEN** o pedido é `POST /modelos` com `Opus` e o chip mostra `Opus`
+
+#### Scenario: Conversa já aberta
+
+- **WHEN** a conversa `agent-1` abre
+- **THEN** a caixa do prompt não mostra o chip do modelo
+
+### Requirement: Conversa só leitura
+
+Conversa cujo `agentId` começa com `ext-` SHALL mostrar `Este espaço ainda não recebe mensagens pelo celular.` no lugar da caixa do prompt e SHALL NOT pedir `POST`. Envio que recebe `409` de só leitura SHALL mostrar o mesmo texto no aviso e SHALL manter o prompt no campo.
+
+#### Scenario: Conversa do Claude
+
+- **WHEN** a conversa `ext-1` abre
+- **THEN** a tela mostra a resposta e `Este espaço ainda não recebe mensagens pelo celular.`, sem a caixa do prompt
+
+#### Scenario: Envio recusado
+
+- **WHEN** a pessoa envia `revise o contrato` numa conversa nova e o `POST /runs` responde `409` de só leitura
+- **THEN** o aviso mostra `Este espaço ainda não recebe mensagens pelo celular.` e o campo continua com `revise o contrato`
 
 ### Requirement: Ao vivo
 

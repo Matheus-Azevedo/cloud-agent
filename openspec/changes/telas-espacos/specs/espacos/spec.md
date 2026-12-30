@@ -44,7 +44,7 @@ Tocar num cartão SHALL abrir Espaço, com o nome do espaço na barra, `Voltar`,
 
 ### Requirement: Nova conversa
 
-Espaço SHALL mostrar o botão `Nova conversa`. Com um diretório só, o toque SHALL abrir a Conversa vazia desse espaço, com o prompt pronto, e SHALL NOT enviar `POST /runs`. Com mais de um diretório em `dirs`, o toque SHALL abrir a folha `Onde começar` com o espaço inteiro e cada diretório. O primeiro `Enviar` SHALL pedir `POST /runs` com `folder` igual ao nome do espaço ou do diretório escolhido e `prompt` com o texto.
+Espaço SHALL mostrar o botão `Nova conversa` numa faixa própria no rodapé, sem cobrir a lista. Com um diretório só, o toque SHALL abrir a Conversa vazia desse espaço, com o prompt pronto, e SHALL NOT enviar `POST /runs`. Com mais de um diretório em `dirs`, o toque SHALL abrir a folha `Onde começar` com o espaço inteiro, cada diretório e `Abrir conversa`. O primeiro `Enviar` SHALL pedir `POST /runs` com `folder` igual ao nome do espaço ou do diretório escolhido e `prompt` com o texto.
 
 #### Scenario: Espaço com um diretório
 
@@ -55,6 +55,15 @@ Espaço SHALL mostrar o botão `Nova conversa`. Com um diretório só, o toque S
 
 - **WHEN** `Projetos` traz `dirs` com `Remote-Agent` e `workspace-agent` e a pessoa toca em `Nova conversa`
 - **THEN** a folha `Onde começar` mostra `Projetos inteiro`, `Remote-Agent` e `workspace-agent`
+
+### Requirement: Espaço só leitura
+
+Um espaço com `provider` `claude-extension`, ou com uma conversa cujo `agentId` começa com `ext-`, SHALL NOT mostrar `Nova conversa`.
+
+#### Scenario: Espaço do Claude sem provedor na resposta
+
+- **WHEN** `GET /pastas` traz `Orion` só com `name` e `path`, e `GET /conversas` traz `ext-1` em `Orion`
+- **THEN** Espaço lista a conversa e não mostra `Nova conversa`
 
 ### Requirement: Log sem segredo
 

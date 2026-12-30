@@ -4,7 +4,7 @@
 
 - [x] 1.1 Mockups `docs/design/maquina.html`, `espacos.html`, `espaco.html` e `conversa.html`, com as classes novas em `base.css` e os links no índice.
 - [x] 1.2 Tirar o desenho antigo: apagar `docs/design/pastas.html` e deixar o índice, o `docs/design/README.md` e o `docs/04-telas.md` só com Máquina, Espaços, Espaço e Conversa.
-- [ ] 1.3 Aprovação dos mockups pela pessoa antes do código.
+- [x] 1.3 Aprovação dos mockups pela pessoa antes do código. Aprovados em 30/12/2026, com os ajustes já gravados nos mockups e nas specs.
 
 ## 2. Máquina
 
@@ -23,10 +23,11 @@
 
 ## 4. Conversa
 
-- [ ] 4.1 Barra com título e espaço; `Nova conversa` para conversa vazia.
+- [ ] 4.1 Barra com título, espaço e ponto do caminho; `Nova conversa` para conversa vazia.
 - [ ] 4.2 Ferramentas seguidas recolhidas em `▸ N ferramentas`.
-- [ ] 4.3 Chip do modelo na caixa do prompt e folha Modelo com `GET /modelos` e `POST /modelos`.
+- [ ] 4.3 Chip do modelo na caixa do prompt, só em conversa nova, e folha Modelo com `GET /modelos` e `POST /modelos`.
 - [ ] 4.4 `Ao vivo` enquanto a run anda; `Parar` no lugar de enviar.
+- [ ] 4.5 Só leitura: conversa `ext-` sem caixa do prompt, espaço do Claude sem `Nova conversa` e `409` de só leitura com aviso, mantendo o texto. Testes com e sem `provider`.
 
 ## 5. Fechamento
 

@@ -9,7 +9,7 @@ As telas de app são Máquina, Espaços, Espaço e Conversa. Onde há mais de um
 
 Sem máquina gravada, a tela é Conectar e ocupa a tela inteira. Mostra a frase do desenho, as escolhas `Cabo`, `Wi-Fi` e `Túnel`, os campos `Endereço` e `Segredo` e o botão `Conectar`. Em `Cabo`, o endereço é `http://127.0.0.1:8765`. `Wi-Fi` e `Túnel` explicam de qual página do computador copiar o endereço. `401` mostra `Segredo recusado.` e não grava.
 
-Com máquina gravada, Espaços, Espaço e Conversa mostram na barra um chip com o caminho em uso. O ponto é verde quando a última leitura respondeu e vermelho quando falhou. Tocar no chip abre a folha Máquina, com `Cabo`, `Wi-Fi` e `Túnel`, cada um com o endereço ou `Sem endereço. Toque para incluir.` O caminho que responde mostra `No ar`. O caminho em uso mostra `Em uso`. Tocar noutro caminho com endereço troca na hora, guarda o segredo e recarrega a tela. Tocar num caminho sem endereço pede só o endereço, com `Salvar e usar`. `Editar endereço` abre o mesmo campo para o caminho em uso. `Esquecer esta máquina` pede confirmação, apaga o segredo e os três endereços e volta a Conectar.
+Com máquina gravada, Espaços e Espaço mostram na barra um chip com o caminho em uso. Conversa mostra só o ponto, para sobrar espaço para o título. O ponto é verde quando a última leitura respondeu e vermelho quando falhou. Tocar no chip ou no ponto abre a folha Máquina, com `Cabo`, `Wi-Fi` e `Túnel`, cada um com o endereço ou `Sem endereço. Toque para incluir.` O caminho que responde mostra `No ar`. O caminho em uso mostra `Em uso`. Tocar noutro caminho com endereço troca na hora, guarda o segredo e recarrega a tela. Tocar num caminho sem endereço pede só o endereço, com `Salvar e usar`. `Editar endereço` abre o mesmo campo para o caminho em uso. `Esquecer esta máquina` pede confirmação, apaga o segredo e os três endereços e volta a Conectar.
 
 Se o caminho em uso cai e outro responde, a folha pergunta `O <caminho> não responde`, com `Usar <outro>` e `Continuar no <caminho>`. Se nenhum responde, a tela mostra `O processo desta máquina não respondeu.`, `Tentar de novo` e `Trocar de caminho`. O app não troca de caminho sozinho.
 
@@ -23,7 +23,7 @@ Sem `id`, provedor, conta ou cor na resposta, o cartão usa o nome do espaço e 
 
 A barra mostra o nome do espaço, `Voltar` e o chip do caminho. Embaixo, o provedor, a conta e a raiz. As conversas desse espaço vêm com as que estão rodando primeiro e depois da mais recente para a mais antiga, agrupadas em `Hoje`, `Ontem`, `Esta semana` e `Antes`. Cada linha mostra o título, a hora (ou a data, fora de hoje e ontem) e o estado. Sem título, a linha usa o nome do diretório. Sem data, a lista fica na ordem recebida, sem grupos. Tocar numa linha abre a Conversa. `Voltar` devolve Espaços com a mesma lista.
 
-O botão `Nova conversa` fica embaixo. Com um diretório só, abre a Conversa vazia desse espaço. Com mais de um, a folha `Onde começar` mostra o espaço inteiro e cada diretório. Espaço sem conversa mostra `Nenhuma conversa neste espaço.` e o mesmo botão.
+O botão `Nova conversa` fica numa faixa própria no rodapé e não cobre a lista. Com um diretório só, abre a Conversa vazia desse espaço. Com mais de um, a folha `Onde começar` mostra o espaço inteiro e cada diretório, com `Abrir conversa`. Espaço sem conversa mostra `Nenhuma conversa neste espaço.` e o mesmo botão.
 
 ## Conversa
 
@@ -31,7 +31,9 @@ A barra mostra o título e, embaixo, o espaço e a conta. Sem título, usa o pri
 
 Os prompts e a resposta aparecem como no desenho, com negrito, código e lista. As ferramentas seguidas ficam numa linha `▸ N ferramentas`, que abre e recolhe ao toque. Enquanto a run anda, a tela mostra `Ao vivo` e lê a run a cada 2 segundos.
 
-O campo do prompt fica numa caixa presa ao fim da tela. Dentro dela, o chip do modelo abre a folha Modelo. A seta de enviar fica no canto. Enquanto a run anda, essa seta vira `Parar`. Um prompt que começa com `/` abre a lista de comandos da pasta.
+O campo do prompt fica numa caixa presa ao fim da tela. Em conversa nova, o chip do modelo dentro dela abre a folha Modelo. A escolha vale para as novas conversas deste celular. A conversa já aberta segue com o modelo dela e não mostra o chip. A seta de enviar fica no canto. Enquanto a run anda, essa seta vira `Parar`. Um prompt que começa com `/` abre a lista de comandos da pasta.
+
+Conversa do Claude é só leitura: no lugar da caixa, a tela mostra `Este espaço ainda não recebe mensagens pelo celular.` Se o espaço recusa o envio, o mesmo texto aparece no aviso e o prompt fica no campo.
 
 Estados: nova, sem run ainda; rodando; terminada; cancelada; com erro; run já em andamento (`Já existe uma run.`); processo sem resposta.
 
