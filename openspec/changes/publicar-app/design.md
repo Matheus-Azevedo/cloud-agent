@@ -13,13 +13,11 @@ O app só existe como compilação de teste, assinada com a chave de depuração
 1. **APK nas versões do GitHub.** Sem custo e ao lado do código. A Play Store pede conta paga e revisão, e pode vir depois.
 2. **Assinar neste computador, não no GitHub.** A chave fica num arquivo fora do repositório, com senha que só o dono sabe. Quem invadir a conta do GitHub consegue trocar o arquivo publicado, mas não consegue atualizar um app já instalado. O custo é publicar só daqui.
 3. **O script não recebe a senha por argumento nem a grava.** `scripts/publicar-app` pede a senha na hora, assina, confere a assinatura e deixa o APK e o resumo numa pasta. Enviar ao GitHub é outro passo, com confirmação.
-4. **O app de teste ganha o final `.teste` no identificador e no nome.** Quem desenvolve mantém os dois no celular, e um não apaga o outro.
+4. **O app de teste continua como está.** Ele fica com `dev.remoteagent` e o nome `Remote-Agent`, e quem já o tem não reinstala nem conecta de novo. O publicado é outro app para o Android: `io.github.matheus_azevedo.cloudagent`, a forma usual de quem publica pelo GitHub, com o nome `cloud-agent`. Depois da primeira versão esse identificador não muda mais.
 5. **O número interno da versão sai do nome dela.** `0.1.0` vira `100` e `1.2.3` vira `10203`. Assim ninguém esquece de aumentar os dois.
-6. **Sem encolher o código no começo.** O R8 pode tirar algo que só falha no aparelho. O ganho de tamanho não vale isso na primeira versão.
-
-## A decidir antes do código
-
-- **Identificador definitivo.** Hoje é `dev.remoteagent`, do nome antigo do projeto e de um domínio que não é nosso. Depois de publicado ele não muda mais: outro identificador é outro app. Proposta: `io.github.matheus_azevedo.cloudagent`, a forma usual de quem publica pelo GitHub.
+6. **Sem encolher o código no começo.** O R8 pode tirar algo que só falha no aparelho. O APK fica com cerca de 10 MB, e o ganho não vale isso na primeira versão.
+7. **QR code na página Celular do Início.** Ele abre o APK da última versão no navegador do celular. Só aparece quando há versão publicada.
+8. **Instalar e atualizar são testados num celular simulado, no GitHub.** O dono usa só o app de teste, e o código dos dois é o mesmo.
 
 ## A regra de verificação do Google
 
@@ -30,5 +28,4 @@ A regra se estende a outros países em 2027, e o efeito sobre o download direto 
 ## Risks / Trade-offs
 
 - [Chave ou senha perdida] → ninguém mais atualiza por cima; todos teriam de desinstalar. O dono guarda uma cópia da chave fora deste computador e a senha num gerenciador, antes da primeira publicação.
-- [O celular do dono tem o app de teste de hoje] → uma desinstalação e uma conexão nova, uma vez só.
 - [O Android avisa ao instalar fora da loja] → o README explica o aviso e como conferir o arquivo.

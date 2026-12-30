@@ -52,7 +52,7 @@ Fora deste corte: o `workspace-agent` enviar o provedor, a conta, a cor e os dir
 - Editor, terminal e navegador de arquivos.
 - Diff, merge e artefatos.
 - Cadastrar ou retirar diretório pelo celular. Isso fica na página do processo, no computador.
-- Publicação na Play Store. O repositório entrega o código e o jeito de gerar o APK.
+- Publicação na Play Store. O app pronto sai nas versões do GitHub.
 
 ## Glossário
 

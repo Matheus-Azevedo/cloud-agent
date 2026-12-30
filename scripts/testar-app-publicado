@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Num celular simulado: instala o app assinado, abre, e instala a versão seguinte por cima.
+#
+#   scripts/testar-app-publicado ATUAL.apk SEGUINTE.apk TESTE.apk
+#
+# TESTE.apk é o app de teste, que tem de poder ficar ao lado. Precisa de um emulador sem Google Play, por causa do
+# adb root: recusa aparelho de verdade.
+
+set -euo pipefail
+
+ID="io.github.matheus_azevedo.cloudagent"
+TEST_ID="dev.remoteagent"
+MARK="/data/data/$ID/files/marca"
+die() { echo "FALHOU: $1" >&2; exit 1; }
+[ $# = 3 ] || { sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1 ] || die "isto não é um emulador."
+
+code() { adb shell dumpsys package "$ID" | sed -n 's/.*versionCode=\([0-9]*\).*/\1/p' | head -1; }
+opens() {
+  adb logcat -c
+  adb shell am force-stop "$1"
+  adb shell am start -W -n "$1/dev.remoteagent.ui.MainActivity" | grep -q 'Status: ok' || die "$1 não abriu."
+  sleep 5
+  adb shell pidof "$1" >/dev/null || { adb logcat -d -s AndroidRuntime | tail -20; die "$1 fechou sozinho."; }
+}
+
+adb root >/dev/null
+adb wait-for-device
+adb install "$1"
+opens "$ID"
+adb shell "mkdir -p /data/data/$ID/files && echo guardado > $MARK"
+before="$(code)"
+
+adb install -r "$2"
+after="$(code)"
+[ "$after" -gt "$before" ] || die "o número interno não cresceu: $before e $after."
+[ "$(adb shell cat "$MARK" | tr -d '\r')" = guardado ] || die "a atualização perdeu os dados do app."
+opens "$ID"
+
+adb install "$3"
+opens "$TEST_ID"
+adb shell pm list packages | tr -d '\r' | grep -qx "package:$ID" || die "o app de teste tirou o publicado."
+echo "Tudo certo: instalou, abriu, foi de $before para $after sem perder os dados e convive com o app de teste."

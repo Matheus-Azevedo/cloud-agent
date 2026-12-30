@@ -1,0 +1,53 @@
+# Assina o app com uma chave de mentira e o instala e atualiza num celular simulado.
+# Só roda quando alguém aciona. Não publica nada nem usa a chave definitiva.
+name: Testar app publicado
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testar-publicado-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  emulador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUD_AGENT_CHAVE: ${{ github.workspace }}/../mentira.p12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Duas versões assinadas com uma chave de mentira
+        run: |
+          git config user.name teste && git config user.email teste@localhost
+          apks="$RUNNER_TEMP/apks" && mkdir -p "$apks"
+          rm -f app/assinatura.sha256
+          printf 'senha-de-mentira\nsenha-de-mentira\n' | scripts/publicar-app --criar-chave
+          git add app/assinatura.sha256 && git commit --quiet --message mentira
+          echo senha-de-mentira | scripts/publicar-app
+          cp app/build/publicar/*.apk "$apks/atual.apk"
+          sed -i -E 's/^(val appVersion = "[0-9]+)\.([0-9]+)\.[0-9]+"$/\1.\2.99"/' app/build.gradle.kts
+          git commit --quiet --all --message seguinte
+          echo senha-de-mentira | scripts/publicar-app
+          cp app/build/publicar/*.apk "$apks/seguinte.apk"
+          ./gradlew --quiet assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$apks/teste.apk"
+      - name: Liberar o KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          script: scripts/testar-app-publicado "$RUNNER_TEMP/apks/atual.apk" "$RUNNER_TEMP/apks/seguinte.apk" "$RUNNER_TEMP/apks/teste.apk"

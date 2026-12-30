@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Gera o app assinado de uma versão, neste computador. Não envia nada ao GitHub.
+#
+#   scripts/publicar-app --criar-chave   cria a chave definitiva, uma vez só
+#   scripts/publicar-app                 compila, assina, confere e deixa o APK e o resumo em app/build/publicar
+#
+# A chave fica fora do repositório, em ~/.config/cloud-agent/publicacao.p12 (ou em CLOUD_AGENT_CHAVE).
+# A impressão digital dela fica em app/assinatura.sha256: o script só entrega um APK assinado por essa chave.
+# A senha é pedida na hora. Não entra em argumento, arquivo nem log.
+
+set -euo pipefail
+
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+KEY="${CLOUD_AGENT_CHAVE:-${XDG_CONFIG_HOME:-$HOME/.config}/cloud-agent/publicacao.p12}"
+PRINT="$ROOT/app/assinatura.sha256"
+OUT="$ROOT/app/build/publicar"
+UNSIGNED="$ROOT/app/build/outputs/apk/release/app-release-unsigned.apk"
+ID="io.github.matheus_azevedo.cloudagent"
+die() { echo "$1" >&2; exit 1; }
+
+create_key() {
+  command -v keytool >/dev/null || die "Falta o keytool, que vem com o JDK 17."
+  [ ! -e "$KEY" ] || die "Já existe uma chave em $KEY. Ela não foi tocada."
+  [ ! -e "$PRINT" ] || die "O app já tem uma chave definitiva (app/assinatura.sha256). Traga a sua cópia dela para $KEY."
+  local again
+  read -rsp "Senha da chave (12 caracteres ou mais): " SENHA; echo
+  [ "${#SENHA}" -ge 12 ] || die "A senha é curta. Nada foi criado."
+  read -rsp "Repita a senha: " again; echo
+  [ "$SENHA" = "$again" ] || die "As senhas não são iguais. Nada foi criado."
+  export SENHA
+  umask 077
+  mkdir -p "$(dirname -- "$KEY")"
+  keytool -genkeypair -keystore "$KEY" -storetype PKCS12 -storepass:env SENHA -alias publicacao \
+    -keyalg RSA -keysize 4096 -validity 11000 -dname "CN=cloud-agent" 2>/dev/null || die "A chave não foi criada."
+  # O resumo do certificado, na forma que o apksigner mostra.
+  keytool -exportcert -keystore "$KEY" -storepass:env SENHA -alias publicacao 2>/dev/null | sha256sum | cut -d' ' -f1 > "$PRINT"
+  chmod 644 "$PRINT"
+  echo "Chave criada em $KEY."
+  echo "Guarde agora uma cópia dela fora deste computador e a senha num gerenciador. Sem as duas, ninguém mais atualiza o app."
+}
+
+find_tools() {
+  local sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
+  TOOLS="$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort -V | tail -1)"
+  [ -n "$TOOLS" ] && [ -x "$TOOLS/apksigner" ] && [ -x "$TOOLS/aapt2" ] || die "Faltam as ferramentas do Android em $sdk/build-tools."
+}
+
+publish() {
+  find_tools
+  [ -f "$KEY" ] || die "Falta a chave em $KEY. Traga a sua cópia, ou crie a primeira com scripts/publicar-app --criar-chave."
+  [ -f "$PRINT" ] || die "Falta app/assinatura.sha256, que diz qual é a chave definitiva."
+  [ -z "$(git -C "$ROOT" status --porcelain)" ] || die "Há mudança sem commit. O app publicado tem de sair de um commit."
+  local version name found
+  version="$(sed -n 's/^val appVersion = "\([0-9.]*\)"$/\1/p' "$ROOT/app/build.gradle.kts")"
+  [ -n "$version" ] || die "Não achei a versão em app/build.gradle.kts."
+  name="cloud-agent-$version.apk"
+  rm -rf -- "$OUT"
+  (cd "$ROOT" && ./gradlew --quiet assembleRelease) || die "A compilação falhou. Veja a saída acima."
+
+  mkdir -p "$OUT"
+  # Só fica na pasta o que passou por tudo.
+  trap 'rm -rf -- "$OUT"' EXIT
+  # Sem --ks-pass: o próprio apksigner pergunta a senha.
+  "$TOOLS/apksigner" sign --ks "$KEY" --ks-key-alias publicacao --v4-signing-enabled false --out "$OUT/$name" "$UNSIGNED" \
+    || die "O app não foi assinado. Confira a senha."
+  found="$("$TOOLS/apksigner" verify --print-certs "$OUT/$name" | sed -n 's/^.*certificate SHA-256 digest: //p')"
+  [ "$found" = "$(cat "$PRINT")" ] || die "A assinatura não é a definitiva. O arquivo foi apagado."
+  found="$("$TOOLS/aapt2" dump badging "$OUT/$name" | sed -n "1s/^package: name='\([^']*\)' versionCode='[0-9]*' versionName='\([^']*\)'.*/\1 \2/p")"
+  [ "$found" = "$ID $version" ] || die "O app gerado diz «$found», e não «$ID $version». O arquivo foi apagado."
+  (cd "$OUT" && sha256sum "$name" > "$name.sha256")
+  trap - EXIT
+  echo "Pronto, e nada foi enviado:"
+  echo "  $OUT/$name"
+  echo "  $OUT/$name.sha256"
+}
+
+case "${1:-}" in
+  "") publish ;;
+  --criar-chave) create_key ;;
+  *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
+esac

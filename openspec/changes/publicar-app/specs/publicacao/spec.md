@@ -31,3 +31,12 @@ O app compilado para teste SHALL ter identificador e nome próprios, e SHALL pod
 
 - **WHEN** quem desenvolve instala o app de teste com o publicado no celular
 - **THEN** os dois aparecem, com nomes diferentes, e nenhum perde os dados
+
+### Requirement: Baixar pelo Início
+
+Com uma versão do app publicada, a página Celular do Início SHALL mostrar um QR code que abre o APK dela. Sem versão publicada, SHALL NOT mostrar o QR code.
+
+#### Scenario: QR code
+
+- **WHEN** a pessoa aponta a câmera do celular para o QR code
+- **THEN** o navegador baixa o APK da última versão publicada
