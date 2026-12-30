@@ -7,6 +7,8 @@
 
 O primeiro corte é um app Android. A interface é curta. Desde o [ADR-007](ADR-007-so-workspace-agent.md), são duas telas: Diretório local e a conversa da pasta.
 
+> **Nota de 30/12/2026:** a change [`telas-espacos`](../../openspec/changes/archive/2026-12-30-telas-espacos/proposal.md) trocou essas duas telas por Máquina, Espaços, Espaço e Conversa. A decisão de stack não muda.
+
 ## Decisão
 
 1. Um app nativo em Kotlin e Jetpack Compose, Material 3. A troca de tela é uma máquina de estados (`Session`) montada em `MainActivity`, sem Navigation Compose.
