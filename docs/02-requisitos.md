@@ -19,7 +19,7 @@ Sem máquina gravada, a primeira tela é Conectar e não há pedido. Com máquin
 
 ### RF-011 — Máquina e caminhos
 
-Em Conectar, a pessoa escolhe `Cabo`, `Wi-Fi` ou `Túnel`, informa o endereço e o segredo e toca em `Conectar`. Em `Cabo`, o endereço já vem `http://127.0.0.1:8765`. `401` diz `Segredo recusado.` e não grava.
+Em Conectar, a pessoa escolhe `Cabo`, `Wi-Fi` ou `Túnel`, informa o endereço e o segredo e toca em `Conectar`. Em `Cabo`, o endereço já vem `http://127.0.0.1:8765`. `401` diz `Segredo recusado.` e não grava. O endereço pode vir sem o esquema. Fora do cabo, o app usa e grava `https`, e no Wi-Fi só manda o segredo depois de o computador provar que o conhece ([ADR-008](adr/ADR-008-wifi-cifrado.md)). Com um `workspace-agent` de outra versão, o aviso é `O app e o computador estão em versões diferentes. Atualize os dois e suba o guia de novo, em Celular.`
 
 A máquina tem um segredo e um endereço por caminho. A folha Máquina troca de caminho sem pedir o segredo, inclui ou edita um endereço e mostra qual caminho está `No ar`. Se o caminho em uso cai e outro responde, o app pergunta antes de trocar. `Esquecer esta máquina` pede confirmação e apaga o segredo e os endereços.
 
@@ -29,7 +29,7 @@ A máquina tem um segredo e um endereço por caminho. A folha Máquina troca de 
 
 ### RF-013 — Nova conversa
 
-`Nova conversa`, em Espaço, abre a conversa vazia. Com mais de um diretório no espaço, a folha `Onde começar` pergunta antes. Enviar pede `POST /runs` com o nome do espaço ou do diretório e o prompt. Diretório fora da lista, prompt vazio, falta da chave no processo e run que não começou têm cada um a sua frase.
+`Nova conversa`, em Espaço, abre a conversa vazia. Com mais de um diretório no espaço, a folha `Onde começar` pergunta antes. Enviar pede `POST /runs` com o nome do espaço ou do diretório e o prompt. Diretório fora da lista, prompt vazio, falta da chave no processo e run que não começou têm cada um a sua frase. Outra recusa mostra o texto do computador, como o limite de uso da conta. Enviar de novo o mesmo texto depois de uma falha usa o mesmo id, e o computador não abre outra run.
 
 ### RF-014 — Conversa
 

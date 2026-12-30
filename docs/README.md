@@ -12,10 +12,11 @@ Ordem de leitura:
 6. [Convenções da app](CONVENCOES-APP.md) — inclui o formato da spec, testes e review
 7. [Modelo da spec de código](TEMPLATE-CODE-SPEC.md)
 8. [ADR-007 — só o workspace-agent](adr/ADR-007-so-workspace-agent.md)
-9. [ADR-002 — Kotlin e Compose](adr/ADR-002-kotlin-compose.md)
-10. [ADR-004 — camadas, testes e review](adr/ADR-004-camadas-testes-e-review.md)
-11. [ADR-006 — workspace-agent](adr/ADR-006-programa-local.md)
-12. [Telas](design/README.md)
+9. [ADR-008 — Wi-Fi cifrado, com prova do computador](adr/ADR-008-wifi-cifrado.md)
+10. [ADR-002 — Kotlin e Compose](adr/ADR-002-kotlin-compose.md)
+11. [ADR-004 — camadas, testes e review](adr/ADR-004-camadas-testes-e-review.md)
+12. [ADR-006 — workspace-agent](adr/ADR-006-programa-local.md)
+13. [Telas](design/README.md)
 
 Histórico, substituído pelo ADR-007:
 

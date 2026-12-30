@@ -31,3 +31,4 @@ Unofficial Android client for the sibling `workspace-agent` process. From the ph
 | [ADR-005](docs/adr/ADR-005-stream-com-leitura-da-run.md) | SSE da run de nuvem. Substituído pelo ADR-007              |
 | [ADR-006](docs/adr/ADR-006-programa-local.md)            | O processo na máquina é o repositório `workspace-agent`    |
 | [ADR-007](docs/adr/ADR-007-so-workspace-agent.md)        | Por enquanto o app fala só com o `workspace-agent`         |
+| [ADR-008](docs/adr/ADR-008-wifi-cifrado.md)              | Wi-Fi cifrado, com prova do computador                     |
