@@ -19,4 +19,12 @@ class ActivityWindowTest {
         assertFalse(source.contains("Type.statusBars()"))
         assertTrue(source.contains("peekDecorView()"))
     }
+
+    /** Sem isto, até o Android 14 o teclado cobre o botão de enviar. */
+    @Test
+    fun keyboardPushesTheComposerUp() {
+        val manifest = repositoryFile("app/src/main/AndroidManifest.xml").readText()
+
+        assertTrue(manifest.contains("android:windowSoftInputMode=\"adjustResize\""))
+    }
 }
