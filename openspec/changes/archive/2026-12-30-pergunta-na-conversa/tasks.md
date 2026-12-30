@@ -19,5 +19,5 @@
 ## 4. Tela e fechamento
 
 - [x] 4.1 Cartão na Conversa conforme o mockup aprovado, com `Parar` disponível. A conferência contra o desenho no aparelho fica na 4.2.
-- [ ] 4.2 `./gradlew test` e, com `testar`, teste no aparelho: responder, pular e responder pelo editor com o cartão aberto no celular.
+- [ ] 4.2 `./gradlew test` e, com `testar`, teste no aparelho: responder, pular e responder pelo editor com o cartão aberto no celular. Feito em 30/12/2026 pelo cabo, com um computador simulado (o código do `workspace-agent` com um agente falso). Falta uma pergunta de run real, porque a conta do Cursor está no limite de uso.
 - [x] 4.3 Atualizar `README.md` e `docs/02-requisitos.md` com a pergunta na Conversa.
