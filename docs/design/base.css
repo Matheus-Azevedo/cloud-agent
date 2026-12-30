@@ -827,3 +827,61 @@ select {
 .dot.sq i {
   border-radius: 2px;
 }
+
+/* Resposta com formatação: título, tabela em blocos, lista, código e link. */
+.md {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.md p,
+.md h3,
+.md ol,
+.md ul {
+  margin: 0;
+}
+.md h3 {
+  padding-top: 4px;
+  font-size: 19px;
+  font-weight: 700;
+}
+.md ol,
+.md ul {
+  padding-left: 22px;
+}
+.md a {
+  color: #2563eb;
+}
+.md pre {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--soft);
+  font: 13px/1.45 var(--mono);
+}
+.md .rows {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.md .rows dl {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 4px 10px;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 15px;
+}
+.md .rows dl + dl {
+  border-top: 1px solid var(--line);
+  background: #fafafa;
+}
+.md .rows dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+.md .rows dd {
+  margin: 0;
+}

@@ -33,7 +33,7 @@ O botão `Nova conversa` fica numa faixa própria no rodapé e não cobre a list
 
 A barra mostra o título e, embaixo, o espaço e a conta. Sem título, usa o primeiro prompt numa linha. Conversa nova mostra `Nova conversa`. `Voltar` devolve Espaço com a mesma lista.
 
-Os prompts e a resposta aparecem como no desenho, com negrito, código e lista. As ferramentas seguidas ficam numa linha `▸ N ferramentas`, que abre e recolhe ao toque. Enquanto a run anda, a tela mostra `Ao vivo` e lê a run a cada 2 segundos.
+Os prompts e a resposta aparecem como no desenho. A resposta mostra título, negrito, itálico, lista com recuo e número, citação e bloco de código, que rola para o lado. Cada linha de uma tabela vira um bloco com o nome da coluna e o valor. O toque num link da web abre o navegador. Caminho de arquivo do computador mostra só o nome. As ferramentas seguidas ficam numa linha `▸ N ferramentas`, que abre e recolhe ao toque. Enquanto a run anda, a tela mostra `Ao vivo` e lê a run a cada 2 segundos.
 
 O campo do prompt fica numa caixa presa ao fim da tela. Em conversa nova, o chip do modelo dentro dela abre a folha Modelo. A escolha vale para as novas conversas deste celular. A conversa já aberta segue com o modelo dela e não mostra o chip. A seta de enviar fica no canto. Enquanto a run anda, essa seta vira `Parar`. Um prompt que começa com `/` abre a lista de comandos da pasta.
 
