@@ -7,6 +7,6 @@
 
 O processo que executa na pasta desta máquina é outro repositório, `workspace-agent`, irmão deste. Os dois andam juntos. Este app não contém o código dele.
 
-O app fala só com esse processo. No cabo, em `http://127.0.0.1:8765`. Em casa, no endereço da rede local, por HTTPS ([ADR-008](adr/ADR-008-wifi-cifrado.md)). Fora de casa, no endereço do túnel que o processo ligou. O segredo é o da página Celular. A chave da plataforma fica lá. A conversa já aberta no editor continua no Grok Build daqui.
+O app fala só com esse processo. No cabo, em `http://127.0.0.1:8765`. Em casa, no endereço da rede local, por HTTPS ([ADR-008](adr/ADR-008-wifi-cifrado.md)). Fora de casa, no endereço do túnel que o processo ligou. O segredo é o da página Celular. A chave da plataforma fica lá. A conversa já aberta no editor continua no Cursor daqui.
 
 O app usa `GET /pastas`, `GET /conversas`, `POST /runs`, `GET /runs/{agentId}/{runId}`, `POST /runs/{agentId}`, `POST /runs/{agentId}/{runId}/cancel`, `GET /comandos`, `GET /modelos` e `POST /modelos`, todas com o prefixo `/v1`. O erro vem em JSON, com `code` e `message`. O caderno do processo, o fluxo e os requisitos estão em `workspace-agent/docs/`.

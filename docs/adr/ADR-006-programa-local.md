@@ -17,7 +17,7 @@ O SDK oficial tem runtime local: `Agent.create` com `local` e `cwd` lê e edita 
 2. O app fala só com o programa local. A decisão de dois destinos, nuvem e pasta local, saiu com o [ADR-007](ADR-007-so-workspace-agent.md).
 3. A pessoa grava a chave da plataforma na janela do programa local. O app não a recebe e não a guarda.
 4. A bridge do SDK continua em `127.0.0.1`. Em casa, o app usa o endereço e o segredo da página Celular. Fora de casa, o programa local liga um túnel de saída e o app usa o endereço da página Túnel, com o mesmo segredo.
-5. Cada pedido pelo celular abre uma run nova no `cwd` escolhido. O programa enxerga o arquivo modificado e ainda não commitado. A conversa já aberta no editor do Grok Build não entra nesse canal.
+5. Cada pedido pelo celular abre uma run nova no `cwd` escolhido. O programa enxerga o arquivo modificado e ainda não commitado. A conversa já aberta no editor do Cursor não entra nesse canal.
 6. O pareamento do Remote Control, do app de iOS e do `/remote` continua fora. Não há análise desse protocolo.
 7. O código mora no repositório irmão `workspace-agent`. Este repositório não cria essa pasta. A fundação de cada um não espera a outra.
 

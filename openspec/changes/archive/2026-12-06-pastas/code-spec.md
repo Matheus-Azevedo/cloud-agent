@@ -57,26 +57,26 @@ Rastreio: issue `06 — pastas` / tasks `1.1`–`4.1`, incluindo `3.3`. Desenho:
 
 ## 4. Testes
 
-| Task | Setup                           | Ação                  | Esperado                                               |
-| ---- | ------------------------------- | --------------------- | ------------------------------------------------------ |
-| 1.1  | fonte `Folder.kt`               | ler imports           | sem `android`, `okhttp3`, `java.net`, `javax.crypto`   |
-| 1.2  | loja vazia                      | abrir                 | campos e nenhum `GET`                                  |
-| 1.2  | endereço e segredo              | gravar                | `GET /pastas` com Bearer, campo vazio, log sem segredo |
-| 1.3  | `200` com duas pastas           | listar                | nomes e caminhos                                       |
-| 1.3  | `200` vazio                     | listar                | `Nenhuma pasta ainda.` e sem `Tentar de novo`          |
-| 1.3  | transporte                      | listar                | aviso e `Tentar de novo`                               |
-| 1.3  | falha já mostrada               | tocar de novo         | outro `GET`                                            |
+| Task | Setup                           | Ação                | Esperado                                               |
+| ---- | ------------------------------- | ------------------- | ------------------------------------------------------ |
+| 1.1  | fonte `Folder.kt`               | ler imports         | sem `android`, `okhttp3`, `java.net`, `javax.crypto`   |
+| 1.2  | loja vazia                      | abrir               | campos e nenhum `GET`                                  |
+| 1.2  | endereço e segredo              | gravar              | `GET /pastas` com Bearer, campo vazio, log sem segredo |
+| 1.3  | `200` com duas pastas           | listar              | nomes e caminhos                                       |
+| 1.3  | `200` vazio                     | listar              | `Nenhuma pasta ainda.` e sem `Tentar de novo`          |
+| 1.3  | transporte                      | listar              | aviso e `Tentar de novo`                               |
+| 1.3  | falha já mostrada               | tocar de novo       | outro `GET`                                            |
 | 1.4  | lista pronta                    | tocar `Acme Direct` | prompt, sem `POST`                                     |
-| 1.4  | prompt em branco                | `Abrir run`           | sem `POST`                                             |
-| 1.4  | `201`                           | `Abrir run`           | aviso, continua em Pastas, sem `api.cursor.com`        |
-| 1.5  | `409`, `404`, `502`, transporte | `Abrir run`           | aviso de cada um                                       |
-| 1.5  | lista guardada                  | voltar                | a mesma lista, sem outro `GET /v1/agents`              |
-| 1.6  | lista pronta                    | `Esta máquina`        | sessão Pastas, sem pedido de nuvem                     |
-| 3.3  | primeira visita                 | abrir                 | `Cabo`, `Wi-Fi` e `Túnel`; cabo preenche `127.0.0.1`   |
-| 3.3  | lista pronta                    | `Atualizar`           | outro `GET /pastas`                                    |
-| 3.3  | lista por Wi-Fi sem resposta    | pedido seguinte       | caminho permanece, `Tentar de novo`, sem voltar só     |
-| 3.3  | caminho gravado                 | `Desconectar`         | volta à escolha, sem outro `GET`                       |
-| 2.2  | pedido `POST /runs`             | linha de log          | método, caminho, status, sem segredo nem prompt        |
+| 1.4  | prompt em branco                | `Abrir run`         | sem `POST`                                             |
+| 1.4  | `201`                           | `Abrir run`         | aviso, continua em Pastas, sem `api.cursor.com`        |
+| 1.5  | `409`, `404`, `502`, transporte | `Abrir run`         | aviso de cada um                                       |
+| 1.5  | lista guardada                  | voltar              | a mesma lista, sem outro `GET /v1/agents`              |
+| 1.6  | lista pronta                    | `Esta máquina`      | sessão Pastas, sem pedido de nuvem                     |
+| 3.3  | primeira visita                 | abrir               | `Cabo`, `Wi-Fi` e `Túnel`; cabo preenche `127.0.0.1`   |
+| 3.3  | lista pronta                    | `Atualizar`         | outro `GET /pastas`                                    |
+| 3.3  | lista por Wi-Fi sem resposta    | pedido seguinte     | caminho permanece, `Tentar de novo`, sem voltar só     |
+| 3.3  | caminho gravado                 | `Desconectar`       | volta à escolha, sem outro `GET`                       |
+| 2.2  | pedido `POST /runs`             | linha de log        | método, caminho, status, sem segredo nem prompt        |
 
 ## 5. Riscos
 
