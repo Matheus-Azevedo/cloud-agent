@@ -1,6 +1,6 @@
 # Code spec — `telas-espacos`
 
-Rastreio: tasks 2.1 a 5.3. Caminhos relativos a `app/src/main/kotlin/dev/remoteagent/`, lidos em 30/12/2026 no commit `0fb9965`.
+Rastreio: tasks 2.1 a 5.3. Caminhos relativos a `app/src/main/kotlin/dev/remoteagent/`, lidos em 30/12/2026 no commit `fd5a240`.
 
 ## 1. Código atual (lido)
 

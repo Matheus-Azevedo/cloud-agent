@@ -1,6 +1,6 @@
 # Code spec — `publicar-app`
 
-Rastreio: tasks 2.1 a 2.4. Caminhos lidos em 30/12/2026 no commit `48b649c`.
+Rastreio: tasks 2.1 a 2.4. Caminhos lidos em 30/12/2026 no commit `f4e001c`.
 
 ## 1. Código atual (lido)
 

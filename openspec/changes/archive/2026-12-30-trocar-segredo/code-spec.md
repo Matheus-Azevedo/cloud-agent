@@ -1,6 +1,6 @@
 # Code spec — `trocar-segredo`
 
-Rastreio: RF-011, RNF-001, RNF-002 / tasks 2.1 e 2.2. Caminhos relativos a `app/src/main/kotlin/dev/remoteagent/`, lidos em 30/12/2026 no commit `5ddb953`.
+Rastreio: RF-011, RNF-001, RNF-002 / tasks 2.1 e 2.2. Caminhos relativos a `app/src/main/kotlin/dev/remoteagent/`, lidos em 30/12/2026 no commit `2445dce`.
 
 ## 1. Código atual (lido)
 

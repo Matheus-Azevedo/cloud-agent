@@ -1,6 +1,6 @@
 # Code spec — `pergunta-na-conversa`
 
-Rastreio: tasks 2.1 a 4.1. Caminhos relativos a `app/src/main/kotlin/dev/remoteagent/`, lidos em 30/12/2026 no commit `6cdc229`. As rotas foram lidas no código do `../workspace-agent` (`runs.py`, `http.py`, `guide.py`).
+Rastreio: tasks 2.1 a 4.1. Caminhos relativos a `app/src/main/kotlin/dev/remoteagent/`, lidos em 30/12/2026 no commit `4ba0979`. As rotas foram lidas no código do `../workspace-agent` (`runs.py`, `http.py`, `guide.py`).
 
 ## 1. Código atual (lido)
 

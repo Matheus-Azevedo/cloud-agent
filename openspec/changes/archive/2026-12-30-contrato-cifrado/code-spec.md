@@ -1,6 +1,6 @@
 # Code spec — `contrato-cifrado`
 
-Rastreio: RF-011, RF-013, RNF-001 / tasks 2.1 a 3.2. Caminhos relativos a `app/src/main/kotlin/dev/remoteagent/`, lidos em 30/12/2026 no commit `6c6de92`.
+Rastreio: RF-011, RF-013, RNF-001 / tasks 2.1 a 3.2. Caminhos relativos a `app/src/main/kotlin/dev/remoteagent/`, lidos em 30/12/2026 no commit `6b0100f`.
 
 ## 1. Código atual (lido)
 
