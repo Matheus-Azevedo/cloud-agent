@@ -15,4 +15,4 @@
 ## 3. Fechamento
 
 - [x] 3.1 Um teste por cenário, documentação e README
-- [ ] 3.2 Teste no aparelho, com a conversa aberta e fechada no computador. Feito em 30/12/2026 num celular simulado (Android 14), com o Claude e a extensão de verdade. Falta o aparelho da pessoa.
+- [x] 3.2 Teste no aparelho, com a conversa aberta e fechada no computador. Feito em 30/12/2026 num celular simulado (Android 14), com o Claude e a extensão de verdade. No mesmo dia, no aparelho da pessoa: conversa fechada pelo Wi-Fi e envio com a conversa aberta pelo túnel.
