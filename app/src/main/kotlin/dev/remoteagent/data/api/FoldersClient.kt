@@ -19,9 +19,11 @@ import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLHandshakeException
 
 class FoldersClient(
+    version: String,
     private val http: OkHttpClient =
         OkHttpClient
             .Builder()
+            .addInterceptor { chain -> chain.proceed(chain.request().withVersion(version)) }
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
             .callTimeout(20, TimeUnit.SECONDS)
@@ -227,3 +229,6 @@ class FoldersClient(
         const val LOG_TAG: String = "cloud-agent"
     }
 }
+
+/** O computador mostra esta versão na página Atualizações do Início. */
+internal fun Request.withVersion(version: String): Request = newBuilder().header("User-Agent", "cloud-agent/$version").build()

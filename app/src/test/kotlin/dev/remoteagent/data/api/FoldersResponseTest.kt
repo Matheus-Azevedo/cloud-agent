@@ -174,4 +174,13 @@ class FoldersResponseTest {
         assertEquals("error", read.status)
         assertEquals("Limite de uso.", read.lines.single().text)
     }
+
+    @Test
+    fun everyRequestTellsTheAppVersion() {
+        val request = foldersRequest("wsa_exemplo", "http://192.168.0.8:8765")!!.withVersion("0.1.0")
+
+        // O computador lê esta forma em `network/api_contract.py`, no workspace-agent.
+        assertEquals("cloud-agent/0.1.0", request.header("User-Agent"))
+        assertEquals("Bearer wsa_exemplo", request.header("Authorization"))
+    }
 }

@@ -53,7 +53,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         LegacyCredential(File(filesDir, "credential.bin")).discard()
         val store = FileMachineStore(File(filesDir, "machine.bin"), AndroidKeystoreKeys())
-        val catalog = FoldersClient()
+        val catalog = FoldersClient(packageManager.getPackageInfo(packageName, 0).versionName.orEmpty())
         machines = OpenMachine(store, catalog)
         spaces = OpenSpaces(store, catalog, machines)
         conversations = OpenConversation(store, catalog, machines)
