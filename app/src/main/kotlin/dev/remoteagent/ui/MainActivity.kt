@@ -40,6 +40,7 @@ import kotlin.concurrent.thread
 
 class MainActivity : ComponentActivity() {
     private var session by mutableStateOf<Session>(Session.Connect(ConnectForm()))
+    private val version: String by lazy { packageManager.getPackageInfo(packageName, 0).versionName.orEmpty() }
     private lateinit var machines: OpenMachine
     private lateinit var spaces: OpenSpaces
     private lateinit var conversations: OpenConversation
@@ -53,7 +54,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         LegacyCredential(File(filesDir, "credential.bin")).discard()
         val store = FileMachineStore(File(filesDir, "machine.bin"), AndroidKeystoreKeys())
-        val catalog = FoldersClient(packageManager.getPackageInfo(packageName, 0).versionName.orEmpty())
+        val catalog = FoldersClient(version)
         machines = OpenMachine(store, catalog)
         spaces = OpenSpaces(store, catalog, machines)
         conversations = OpenConversation(store, catalog, machines)
@@ -151,6 +152,7 @@ class MainActivity : ComponentActivity() {
         current.sheet?.let { sheet ->
             MachineSheetView(
                 sheet = sheet,
+                version = version,
                 onSheet = { next -> session = session.withSheet(next) },
                 onUse = ::usePath,
                 onSaveAddress = { saveAddress(sheet) },

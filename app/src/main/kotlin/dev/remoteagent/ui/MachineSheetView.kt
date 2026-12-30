@@ -1,7 +1,10 @@
 package dev.remoteagent.ui
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import dev.remoteagent.application.MachineSheet
 import dev.remoteagent.domain.MachinePath
@@ -9,6 +12,7 @@ import dev.remoteagent.domain.MachinePath
 @Composable
 fun MachineSheetView(
     sheet: MachineSheet,
+    version: String,
     onSheet: (MachineSheet?) -> Unit,
     onUse: (MachinePath) -> Unit,
     onSaveAddress: () -> Unit,
@@ -33,6 +37,13 @@ fun MachineSheetView(
                 Block(label = "Esquecer esta máquina", kind = ButtonKind.Danger) {
                     onSheet(sheet.copy(step = MachineSheet.Step.Forget))
                 }
+                Text(
+                    text = "Versão do app: $version",
+                    color = Muted,
+                    fontSize = 13.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
 
