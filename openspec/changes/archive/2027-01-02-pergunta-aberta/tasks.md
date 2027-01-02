@@ -15,5 +15,5 @@
 
 ## 3. Fechamento
 
-- [ ] 3.1 Instalar por cima do app de teste e conferir no aparelho, com o teclado aberto
-- [ ] 3.2 Review
+- [x] 3.1 Instalar por cima do app de teste e conferir no aparelho, com o teclado aberto
+- [x] 3.2 Review
