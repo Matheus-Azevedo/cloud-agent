@@ -37,7 +37,7 @@ A barra mostra o título, o espaço e a conta. A conversa mostra os prompts, a r
 
 Conversa do Claude recebe mensagens quando o espaço chega com `canSend` verdadeiro em `GET /pastas`. Nela, a tela lê também `GET /runs/{agentId}/permissao` e mostra um cartão com `Negar` e `Permitir`, que respondem em `POST /runs/{agentId}/permissao` com `id` e `allow`. Sem `canSend`, ela é só leitura: no lugar da caixa do prompt, a tela diz `Só leitura. Para enviar daqui, ligue “Claude pelo celular” na página Celular do Início.`
 
-Quando a run faz uma pergunta, a tela lê `GET /runs/{agentId}/pergunta` junto com a run e mostra um cartão com as opções, `Pular` e `Continuar`. A resposta vai para `POST /runs/{agentId}/pergunta`. Vale a primeira resposta, do celular ou do editor. Se o editor respondeu antes, o aviso diz `Essa pergunta já foi respondida.`
+Quando a run faz uma pergunta, a tela lê `GET /runs/{agentId}/pergunta` junto com a run e mostra um cartão com as opções, ou um campo de texto quando não há opções, `Pular` e `Continuar`. A resposta vai para `POST /runs/{agentId}/pergunta`. Vale a primeira resposta, do celular ou do editor. Se o editor respondeu antes, o aviso diz `Essa pergunta já foi respondida.`
 
 ### RF-015 — Comandos da pasta
 

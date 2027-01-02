@@ -806,6 +806,28 @@ select {
   font-size: 16px;
   font-weight: 600;
 }
+.ask-text {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 16px;
+  resize: none;
+}
+.ask-note {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+.ask-tag {
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 12px;
+}
 .ask-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;

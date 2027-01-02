@@ -13,7 +13,7 @@ Ele é o par do [`workspace-agent`](https://github.com/Matheus-Azevedo/workspace
 
 - Mostra os espaços do computador e as conversas de cada um.
 - Abre uma conversa nova, manda o pedido, mostra a resposta e as ferramentas que o agente usou.
-- Responde às perguntas com opções que o agente faz no meio do trabalho.
+- Responde às perguntas que o agente faz no meio do trabalho, com opções ou com texto.
 - Para a run.
 - Conecta por cabo USB, Wi-Fi cifrado ou túnel, e troca de caminho sem pedir o segredo de novo.
 
