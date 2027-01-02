@@ -14,4 +14,14 @@ data class QuestionItem(
     val prompt: String,
     val options: List<String>,
     val multiple: Boolean,
+    /** Uma entrada por opção, na mesma ordem, ou nenhuma. */
+    val details: List<OptionDetail> = emptyList(),
+) {
+    /** Sem opções, a resposta é um texto livre. */
+    val open: Boolean = options.isEmpty()
+}
+
+data class OptionDetail(
+    val description: String = "",
+    val recommended: Boolean = false,
 )

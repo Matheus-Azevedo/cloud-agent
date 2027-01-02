@@ -58,6 +58,7 @@ fun ConversationScreen(
     onLink: () -> Unit,
     onModel: () -> Unit,
     onPick: (Int, Int) -> Unit,
+    onWrite: (Int, String) -> Unit,
     onAnswer: (Boolean) -> Unit,
     onAllow: (Boolean) -> Unit,
     onBack: () -> Unit,
@@ -98,7 +99,13 @@ fun ConversationScreen(
                 }
             }
             form.question?.let { card ->
-                QuestionCard(form = card, enabled = !form.sending, onPick = onPick, onAnswer = onAnswer)
+                QuestionCard(
+                    form = card,
+                    enabled = !form.sending,
+                    onPick = onPick,
+                    onWrite = onWrite,
+                    onAnswer = onAnswer,
+                )
             }
             form.permission?.let { card ->
                 PermissionCard(form = card, enabled = !form.sending, onReply = onAllow)

@@ -137,6 +137,7 @@ class MainActivity : ComponentActivity() {
                     onLink = ::openSheet,
                     onModel = { editConversation { form -> form.copy(model = form.model.copy(open = true)) } },
                     onPick = { item, option -> editConversation { form -> form.pick(item, option) } },
+                    onWrite = { item, text -> editConversation { form -> form.write(item, text) } },
                     onAnswer = ::answerQuestion,
                     onAllow = ::allowAction,
                     onBack = ::goBack,

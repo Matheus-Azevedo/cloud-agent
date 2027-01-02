@@ -89,6 +89,10 @@ internal fun ModelRow(
     detail: String? = null,
     mono: Boolean = true,
     badge: String? = null,
+    /** Marca discreta ao lado do nome. */
+    tag: String? = null,
+    /** Explicação da opção, abaixo do nome. */
+    note: String? = null,
     /** Caixa quadrada, para lista que aceita várias opções. */
     square: Boolean = false,
     enabled: Boolean = true,
@@ -127,12 +131,32 @@ internal fun ModelRow(
             }
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = label,
-                color = Fg,
-                fontSize = 16.sp,
-                fontWeight = if (detail == null) FontWeight.Normal else FontWeight.SemiBold,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = label,
+                    color = Fg,
+                    fontSize = 16.sp,
+                    fontWeight = if (detail == null) FontWeight.Normal else FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (tag != null) {
+                    Text(
+                        text = tag,
+                        color = Muted,
+                        fontSize = 12.sp,
+                        modifier =
+                            Modifier
+                                .border(1.dp, Line, RoundedCornerShape(9.dp))
+                                .padding(horizontal = 7.dp, vertical = 1.dp),
+                    )
+                }
+            }
+            if (note != null) {
+                Text(text = note, color = Muted, fontSize = 14.sp)
+            }
             if (detail != null) {
                 Text(
                     text = detail,

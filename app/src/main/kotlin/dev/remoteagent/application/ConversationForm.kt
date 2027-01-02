@@ -107,6 +107,11 @@ data class ConversationForm(
         option: Int,
     ): ConversationForm = if (sending) this else copy(question = question?.pick(item, option))
 
+    fun write(
+        item: Int,
+        text: String,
+    ): ConversationForm = if (sending) this else copy(question = question?.write(item, text))
+
     fun told(
         text: String,
         error: Boolean,

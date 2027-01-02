@@ -2,6 +2,7 @@ package dev.remoteagent.application
 
 import dev.remoteagent.domain.Conversation
 import dev.remoteagent.domain.ConversationLine
+import dev.remoteagent.domain.OptionDetail
 import dev.remoteagent.domain.Question
 import dev.remoteagent.domain.QuestionItem
 import org.junit.Assert.assertEquals
@@ -13,6 +14,9 @@ import org.junit.Test
 class QuestionTest {
     private val bank = QuestionItem("Qual banco?", listOf("Postgres", "SQLite"), multiple = false)
     private val end = QuestionItem("O que rodar no fim?", listOf("Testes", "Lint"), multiple = true)
+    private val users = QuestionItem("Quem vai usar o cadastro?", emptyList(), multiple = false)
+    private val free = Question("pergunta-4", "", listOf(users))
+    private val mixed = free.copy(title = "Antes de seguir", items = listOf(bank, users))
     private val one = Question("pergunta-3", "Antes de seguir", listOf(bank))
     private val two = one.copy(items = listOf(bank, end))
     private val bench = Bench()
@@ -157,6 +161,66 @@ class QuestionTest {
                 .question!!
                 .answers
         assertEquals(listOf("SQLite", "Testes, Lint"), answers)
+    }
+
+    @Test
+    fun writtenAnswerIsSentAndStaysOnScreen() {
+        val written = asked(free).write(0, "  A recepção \n")
+        assertFalse(bench.catalog.calls.any { call -> call.startsWith("POST") })
+        val form = written.reply()
+
+        assertEquals("POST /runs/agent-1/pergunta pergunta-4 [A recepção]", bench.catalog.calls.last())
+        assertNull(form.question)
+        assertEquals(
+            listOf(ConversationItem.Asked(listOf(AnswerRow("Quem vai usar o cadastro?", "A recepção")))),
+            form.items,
+        )
+    }
+
+    @Test
+    fun blankTextDoesNotAnswer() {
+        assertFalse(asked(free).question!!.canAnswer)
+        assertFalse(asked(free).write(0, "  \n ").question!!.canAnswer)
+        assertTrue(asked(free).write(0, "A").question!!.canAnswer)
+    }
+
+    @Test
+    fun optionAndTextAreBothRequired() {
+        val picked = asked(mixed).pick(0, 1)
+
+        assertFalse(picked.question!!.canAnswer)
+        val both = picked.write(1, "A recepção")
+        assertTrue(both.question!!.canAnswer)
+        assertEquals(listOf("SQLite", "A recepção"), both.question.answers)
+    }
+
+    @Test
+    fun readingTheSameQuestionKeepsTheText() {
+        val written = asked(free).write(0, "A rec")
+
+        assertEquals(mapOf(0 to "A rec"), written.read().question!!.written)
+        bench.catalog.question = QuestionRead.Pending(free.copy(id = "pergunta-5"))
+        assertEquals(emptyMap<Int, String>(), written.read().question!!.written)
+    }
+
+    @Test
+    fun lostAnswerKeepsTheTextAndSendingLocksIt() {
+        bench.catalog.answered = QuestionOutcome.Unreachable
+        val written = asked(free).write(0, "A recepção")
+
+        assertEquals(written.question, written.reply().question)
+        val sending = written.copy(question = written.question!!.copy(sending = QuestionForm.Sending.Answer))
+        assertEquals(sending, sending.write(0, "Outra"))
+    }
+
+    @Test
+    fun recommendedOptionStartsUnmarkedAndSendsOnlyItsName() {
+        val details = listOf(OptionDetail(), OptionDetail("Sem servidor", recommended = true))
+        val form = asked(one.copy(items = listOf(bank.copy(details = details))))
+
+        assertTrue(form.question!!.picked.isEmpty())
+        assertFalse(form.question.canAnswer)
+        assertEquals(listOf("SQLite"), form.pick(0, 1).question!!.answers)
     }
 
     @Test

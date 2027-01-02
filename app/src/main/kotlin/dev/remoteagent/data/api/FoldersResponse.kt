@@ -18,6 +18,7 @@ import dev.remoteagent.domain.ConversationLine
 import dev.remoteagent.domain.Directory
 import dev.remoteagent.domain.Folder
 import dev.remoteagent.domain.FolderCommand
+import dev.remoteagent.domain.OptionDetail
 import dev.remoteagent.domain.Permission
 import dev.remoteagent.domain.Question
 import dev.remoteagent.domain.QuestionItem
@@ -475,6 +476,26 @@ private class QuestionItemBody(
     val prompt: String = "",
     val options: List<String> = emptyList(),
     val multiple: Boolean = false,
+    val details: List<OptionDetailBody> = emptyList(),
+) {
+    /** Tamanho diferente descarta tudo: uma descrição nunca cai na opção errada. */
+    fun item(): QuestionItem =
+        QuestionItem(
+            prompt = prompt,
+            options = options,
+            multiple = multiple,
+            details =
+                details
+                    .takeIf { list -> list.size == options.size }
+                    .orEmpty()
+                    .map { detail -> OptionDetail(detail.description, detail.recommended) },
+        )
+}
+
+@Serializable
+private class OptionDetailBody(
+    val description: String = "",
+    val recommended: Boolean = false,
 )
 
 @Serializable
@@ -529,7 +550,7 @@ fun questionFrom(
         Question(
             id = parsed.id,
             title = parsed.title,
-            items = parsed.questions.map { item -> QuestionItem(item.prompt, item.options, item.multiple) },
+            items = parsed.questions.map { body -> body.item() },
         ),
     )
 }

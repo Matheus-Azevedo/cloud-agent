@@ -2,10 +2,11 @@ package dev.remoteagent.application
 
 import dev.remoteagent.domain.Question
 
-/** O cartão da pergunta. `picked` guarda, para cada pergunta, as posições das opções marcadas. */
+/** O cartão da pergunta. Por pergunta, `picked` guarda as posições das opções marcadas e `written`, o texto livre. */
 data class QuestionForm(
     val question: Question,
     val picked: Map<Int, Set<Int>> = emptyMap(),
+    val written: Map<Int, String> = emptyMap(),
     val sending: Sending? = null,
 ) {
     enum class Sending { Answer, Skip }
@@ -15,16 +16,23 @@ data class QuestionForm(
     val skipLabel: String = "Pular"
     val continueLabel: String = "Continuar"
     val canAnswer: Boolean =
-        sending == null && question.items.indices.all { item -> picked[item].orEmpty().isNotEmpty() }
+        sending == null &&
+            question.items.withIndex().all { (index, item) ->
+                if (item.open) written[index].orEmpty().isNotBlank() else picked[index].orEmpty().isNotEmpty()
+            }
 
-    /** Uma resposta por pergunta. Várias opções vão num texto só, na ordem da lista. */
+    /** Uma resposta por pergunta. Várias opções vão num texto só, na ordem da lista; o texto livre, sem espaço nas pontas. */
     val answers: List<String> =
         question.items.mapIndexed { index, item ->
-            picked[index]
-                .orEmpty()
-                .sorted()
-                .mapNotNull { option -> item.options.getOrNull(option) }
-                .joinToString(", ")
+            if (item.open) {
+                written[index].orEmpty().trim()
+            } else {
+                picked[index]
+                    .orEmpty()
+                    .sorted()
+                    .mapNotNull { option -> item.options.getOrNull(option) }
+                    .joinToString(", ")
+            }
         }
 
     fun pick(
@@ -44,6 +52,11 @@ data class QuestionForm(
         return copy(picked = picked + (item to after))
     }
 
+    fun write(
+        item: Int,
+        text: String,
+    ): QuestionForm = if (sending != null) this else copy(written = written + (item to text))
+
     fun answered(skip: Boolean): AnsweredQuestion =
         AnsweredQuestion(
             id = question.id,
@@ -56,6 +69,8 @@ data class QuestionForm(
 
     companion object {
         const val SKIPPED: String = "Pulada"
+        const val RECOMMENDED: String = "Recomendada"
+        const val WRITE_HINT: String = "Escreva a resposta"
     }
 }
 

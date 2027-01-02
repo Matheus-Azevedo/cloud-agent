@@ -3,11 +3,13 @@ package dev.remoteagent.data.api
 import dev.remoteagent.application.QuestionOutcome
 import dev.remoteagent.application.QuestionRead
 import dev.remoteagent.application.localSecret
+import dev.remoteagent.domain.OptionDetail
 import dev.remoteagent.domain.Question
 import dev.remoteagent.domain.QuestionItem
 import okhttp3.Request
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class QuestionResponseTest {
@@ -30,6 +32,34 @@ class QuestionResponseTest {
             QuestionRead.Pending(Question("pergunta-3", "Antes de seguir", listOf(item))),
             questionFrom(200, body),
         )
+    }
+
+    private fun firstItem(fields: String): QuestionItem {
+        val body = """{"id":"pergunta-4","questions":[{"prompt":"Qual banco?",$fields}]}"""
+        return (questionFrom(200, body) as QuestionRead.Pending).question.items.single()
+    }
+
+    @Test
+    fun questionWithoutOptionsIsOpen() {
+        assertTrue(firstItem(""""options":[]""").open)
+        assertFalse(firstItem(""""options":["SQLite"]""").open)
+    }
+
+    @Test
+    fun detailsFollowTheOptions() {
+        val options = """"options":["SQLite","Postgres"]"""
+        val both = """$options,"details":[{"description":"Sem servidor","recommended":true},{}]"""
+
+        assertEquals(listOf(OptionDetail("Sem servidor", true), OptionDetail()), firstItem(both).details)
+        assertEquals(emptyList<OptionDetail>(), firstItem(options).details)
+    }
+
+    @Test
+    fun detailsOfAnotherSizeAreIgnored() {
+        val item = firstItem(""""options":["SQLite","Postgres"],"details":[{"recommended":true}]""")
+
+        assertEquals(emptyList<OptionDetail>(), item.details)
+        assertEquals(listOf("SQLite", "Postgres"), item.options)
     }
 
     @Test
