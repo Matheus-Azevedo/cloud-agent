@@ -6,7 +6,7 @@ plugins {
 }
 
 // O número interno sai daqui: 0.1.0 vira 100 e 1.2.3 vira 10203. Cada parte vai até 99.
-val appVersion = "0.2.0"
+val appVersion = "0.3.0"
 val versionParts = appVersion.split(".").map { part -> part.toInt() }
 require(versionParts.size == 3 && versionParts.all { part -> part in 0..99 }) { "Versão fora da forma 1.2.3: $appVersion" }
 
